@@ -499,7 +499,15 @@ $("#eml").onchange = async (event) => {
     requireField(f && f.size <= 65536 && /\.eml$/i.test(f.name));
     const text = await f.text();
     requireField(text.length > 0);
-    field.value = text;
+    const normalized = text.replace(/\r\n?/g, "\n");
+    const header = normalized.split("\n\n", 1)[0];
+    requireField(header.length <= 32768 && /^from:/im.test(header));
+    const attachments = normalized
+      .slice(header.length)
+      .replace(/\n[ \t]+/g, " ")
+      .split("\n")
+      .filter((l) => /^content-disposition:/i.test(l));
+    field.value = [header, "", ...attachments].join("\n");
     kind.value = "mail";
     detect();
     $("#error").textContent = "";

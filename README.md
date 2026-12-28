@@ -4,7 +4,7 @@ Cole um link suspeito para entender, com evidências em português ou inglês, p
 
 ![Tela inicial real do VerificarSite com campo de endereço e três exemplos](docs/images/interface.png)
 
-[English](README.en.md) · [Como o risco é calculado](docs/metodologia.md) · [Contrato da API](docs/openapi.yaml)
+[Usar no navegador](https://danielhsec.github.io/VerificarSite/) · [English](README.en.md) · [Como o risco é calculado](docs/metodologia.md) · [Contrato da API](docs/openapi.yaml)
 
 ## Início rápido
 
@@ -30,6 +30,8 @@ Abra [127.0.0.1:5000](http://127.0.0.1:5000) e escolha **Mensagem de banco** par
 
 ## Exemplo de resultado
 
+![Mensagem fictícia, escolha de um link e evidências de risco](docs/images/fluxo.gif)
+
 Em outro terminal, com o ambiente virtual ativado, teste uma imitação em domínio reservado.
 
 ```bash
@@ -49,9 +51,13 @@ curl -H 'Content-Type: application/json' -d '{"url":"https://nubank.pix-confirma
 | 4 | Inconclusivo |
 | 5 | Falha interna |
 
-Use `--lang en` para ler em inglês. O relatório JSON é bilíngue e segue o [esquema 1.0](docs/report-v1.schema.json) na CLI, API e exportação. Mudanças de DNS, data e conteúdo podem alterar consultas distintas.
+Use `--lang en` para ler em inglês. O relatório JSON de análise completa é bilíngue e segue o [esquema 1.0](docs/report-v1.schema.json) na CLI, API e exportação. As ferramentas sem rede usam o [esquema tools-1.0](docs/tools-v1.schema.json). Mudanças de DNS, data e conteúdo podem alterar consultas distintas.
 
 ## O que verifica
+
+- [No navegador](docs/ferramentas.md), cole mensagem, Pix ou boleto, abra QR ou arquivo .eml ou pratique com 20 situações. O Pages examina apenas texto e arquivos locais. Escolha cada link antes da consulta completa na instalação local.
+- Em alertas, revise um rascunho de denúncia sem envio automático. A análise local mostra o contato de abuso quando declarado pelo RDAP.
+- Na CLI, use `verificarsite --lote lista.txt --csv` ou `--json` para até 20 URLs autorizadas. Para um domínio administrado por você, `verificarsite --marca-propria minhaloja.test` demonstra a consulta de até três variações por DNS. O sufixo .test não faz consultas externas.
 
 - Domínio registrável pela Public Suffix List, punycode, alguns homógrafos, grafia de marcas, Pix, boleto, fatura, rastreio, IP, porta, encurtador e credenciais.
 - DNS, idade pelo RDAP, TLS, redirecionamentos, cabeçalhos, atributos de cookies e contato em security.txt.
@@ -69,6 +75,8 @@ Flask com Waitress e a CLI chamam [o motor](verificarsite/engine.py). A [valida�
 
 ## Segurança e privacidade
 
+Examine o tipo detectado. Só a confirmação de um link na instalação local ou Minha marca inicia consultas. Os relatórios exportados podem conter dados de pagamento, links e nomes. Mantenha-os privados.
+
 O resolvedor recebe nomes DNS. O registro RDAP recebe o domínio. Fora de .br, o motor busca o catálogo da IANA. Cada destino e redirecionamento vê o IP de saída e o respectivo caminho e parâmetros. O navegador do usuário não abre o site analisado. Não há telemetria ou histórico persistente no servidor. O shell pode guardar comandos e os arquivos exportados contêm domínios.
 
 Mantenha o acesso em loopback. Cada conexão usa um IP público validado e verifica novamente o destino em cada salto. Credenciais e portas fora de 80 e 443 impedem a consulta. Leia o [modelo de ameaças](docs/threat-model.md) e o [canal de segurança](SECURITY.md).
@@ -77,6 +85,6 @@ A [reputação opcional](docs/metodologia.md#reputação-opcional) fica desligad
 
 ## Como contribuir
 
-Consulte [CONTRIBUTING](CONTRIBUTING.md), [como adicionar uma verificação](docs/nova-verificacao.md), [o código de conduta](CODE_OF_CONDUCT.md) e [o roteiro](ROADMAP.md). Para preparar apenas os exemplos estáticos, siga o [guia do Pages](docs/pages.md).
+Consulte [CONTRIBUTING](CONTRIBUTING.md), [como adicionar uma verificação](docs/nova-verificacao.md), [o código de conduta](CODE_OF_CONDUCT.md) e [o roteiro](ROADMAP.md). Para gerar o cliente estático, siga o [guia do Pages](docs/pages.md).
 
 Daniel Abreu · [GitHub](https://github.com/DanielHSec) · [Contato](mailto:contato@danielhabreu.dev) · [MIT](LICENSE) · [Manrope (OFL)](verificarsite/static/Manrope-LICENSE.txt)

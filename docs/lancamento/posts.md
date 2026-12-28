@@ -27,3 +27,9 @@ One design choice worth reviewing is the connection boundary. The client checks 
 The small labeled dataset covers URL rules only. I'd welcome review of false positives on legitimate payment or login flows. Please use made-up .test domains and never post private URLs or tokens.
 
 https://github.com/DanielHSec/VerificarSite
+
+## Complemento para o lançamento seguinte
+
+A primeira amostra de 32 exemplos deixou passar falsos positivos em sites oficiais. Em uma validação separada e offline, dois dos 60 legítimos ainda despertaram atenção, nenhum ficou em risco alto e 54 de 60 imitações geraram alerta. Os oito erros continuam no conjunto. [Veja a análise](calibracao.md).
+
+The original 32 examples missed false positives on official domains. On a separate offline validation set, two of 60 legitimate cases triggered caution, none triggered high risk, and 54 of 60 synthetic imitations were flagged. All eight errors remain in the dataset. This is a test of lexical rules, not a field accuracy estimate.

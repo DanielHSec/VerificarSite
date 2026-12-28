@@ -191,5 +191,6 @@
         }
       }
     }
-  }
+  },
+  "description": "Análise completa de URL ou consulta NS local. O contato RDAP opcional tem id abuse e categoria registry."
 }

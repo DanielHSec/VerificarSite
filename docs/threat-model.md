@@ -18,3 +18,9 @@ Proteger a rede local, o serviço de metadados da nuvem, recursos da máquina, d
 Um GET pode registrar a visita, consumir um link de uso único ou ter efeito no serviço de destino. Há exposição do IP de saída. URLs podem incluir dados no próprio subdomínio. A máquina, os serviços DNS e a rede de saída precisam ser confiáveis. Endereços globalmente roteáveis podem apontar para serviços internos de uma organização. Uma política de saída independente continua recomendada.
 
 O limite de espera assíncrono não interrompe código síncrono em execução. Documentos complexos ainda consomem CPU. O limite de requisições é local ao processo. Não exponha esta versão diretamente à Internet. Tecnologia de assistência, outros navegadores, Windows e redes de produção exigem validações próprias.
+
+## Arquivos e mensagens
+
+Todo conteúdo colado ou selecionado é hostil. Leitores locais usam nós de texto, sem renderização de MIME ou navegação de QR. PNG e JPEG passam por limites de tamanho e dimensões antes da decodificação. O navegador ainda precisa de atualizações de segurança. Declarações de anexos podem estar incompletas. O remetente pode forjar cabeçalhos e dados do pagamento. Confirme em canal independente.
+
+Ao escolher um link, a aplicação o devolve ao campo para revisão. O rascunho nunca dispara uma denúncia. A análise de marca exige confirmação do responsável e restringe o DNS a três nomes. O lote usa até duas análises concorrentes e não exporta URLs brutas em CSV. Extensões, capturas, área de transferência e arquivos locais estão fora do controle do serviço. Não compartilhe exportações sem revisar. O Pages entrega arquivos a partir do GitHub, não aceita submissões nem oferece API.
