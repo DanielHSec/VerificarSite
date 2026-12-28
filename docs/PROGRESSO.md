@@ -12,3 +12,6 @@ Validação corrigida. 19 testes passaram. Próxima etapa é o transporte.
 
 Transporte assíncrono com IP fixado, h11 e dnspython. 68 testes passaram.
 Próximo passo é integrar o motor às interfaces.
+
+Motor comum, API, CLI e primeira tela testados em Chromium local.
+Continuar com regras e demonstrações.
