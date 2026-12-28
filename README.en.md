@@ -61,7 +61,7 @@ Each finding includes evidence, applied weight, explanation, advice and a refere
 
 ## Limitations
 
-No verdict establishes legitimacy. The tool does not run target JavaScript, submit forms, test vulnerabilities, scan downloads or verify payment recipients. New sites may be legitimate. Scams can use valid HTTPS. The [synthetic sample](docs/metodologia.md#amostra-sintética) evaluates URL rules alone.
+No verdict establishes legitimacy. The tool does not run target JavaScript, submit forms, test vulnerabilities, scan downloads or verify payment recipients. New sites may be legitimate. Scams can use valid HTTPS. The [synthetic sample](docs/metodologia.md#validação-reservada-em-27122026) mainly evaluates URL rules under controlled conditions.
 
 ## Architecture
 

@@ -61,7 +61,7 @@ Cada achado inclui evidência, peso aplicado, explicação, recomendação e ref
 
 ## Limites
 
-Nenhum resultado comprova legitimidade. A ferramenta não executa JavaScript do destino, envia formulários, testa vulnerabilidades, examina downloads nem verifica o beneficiário de um Pix. Sites novos podem ser legítimos. Uma página fraudulenta pode usar HTTPS válido. A [amostra sintética](docs/metodologia.md#amostra-sintética) mede apenas as regras de URL.
+Nenhum resultado comprova legitimidade. A ferramenta não executa JavaScript do destino, envia formulários, testa vulnerabilidades, examina downloads nem verifica o beneficiário de um Pix. Sites novos podem ser legítimos. Uma página fraudulenta pode usar HTTPS válido. A [amostra sintética](docs/metodologia.md#validação-reservada-em-27122026) mede principalmente regras de endereço em condições controladas.
 
 ## Arquitetura
 
