@@ -24,6 +24,7 @@ jobs:
       - run: python -m pip install --no-deps . && python -m pip check
       - run: ruff check . && ruff format --check . && mypy verificarsite
       - run: python -m pytest -q && python -m scripts.measure
+      - run: python -m scripts.calibrate holdout
       - if: matrix.python == '3.13'
         run: |
           python -m playwright install --with-deps chromium
@@ -38,17 +39,7 @@ jobs:
           persist-credentials: false
       - run: |
           docker build -t verificarsite .
-          docker run --rm -d --name vs --read-only --tmpfs /tmp -p 127.0.0.1:5000:5000 verificarsite
-          trap 'docker stop vs' EXIT
-          for _ in {1..45}; do
-            state=$(docker inspect --format '{{.State.Health.Status}}' vs)
-            if [ "$state" = healthy ]; then break; fi
-            sleep 1
-          done
-          test "$state" = healthy || { docker logs vs; exit 1; }
-          curl -fsS http://127.0.0.1:5000/health
-          test "$(docker exec vs id -u)" = 10001
-          curl -fsS -H 'Content-Type: application/json' -d '{"url":"nubank-pix.test"}' http://127.0.0.1:5000/api/v1/analises | python -c 'import json,sys; assert json.load(sys.stdin)["verdict"]=="high"'
+          bash scripts/container.sh verificarsite
   codeql:
     runs-on: ubuntu-latest
     permissions:
@@ -63,3 +54,117 @@ jobs:
           languages: python,javascript-typescript
           build-mode: none
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          output: ${{ runner.temp }}/sarif
+          wait-for-processing: true
+      - run: python3 scripts/check_sarif.py "$RUNNER_TEMP/sarif"
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: bash scripts/smoke.sh
+  release:
+    needs: [checks, install, codeql, container]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'DanielHSec/VerificarSite'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git diff --quiet HEAD^1 HEAD -- release.txt && exit 0
+          tag=$(cat release.txt)
+          case "$tag" in v1.0.0|v1.1.0) ;; *) exit 1 ;; esac
+          grep -Fx "version = \"${tag#v}\"" pyproject.toml
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
+            gh release create "$tag" --target "$GITHUB_SHA" --title "VerificarSite $tag" --notes-file "docs/lancamento/$tag.md"
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+  clone:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - env:
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          git clone --branch "$TAG" --depth 1 https://github.com/DanielHSec/VerificarSite.git tested
+          cd tested
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash scripts/smoke.sh
+  image:
+    needs: [release,clone]
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/danielhsec/verificarsite:${{ needs.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          docker build --label "org.opencontainers.image.source=https://github.com/DanielHSec/VerificarSite" --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$IMAGE" .
+          bash scripts/container.sh "$IMAGE"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker push "$IMAGE"
+          docker image rm "$IMAGE"
+          docker pull "$IMAGE"
+          bash scripts/container.sh "$IMAGE"
+  pages:
+    needs: [release,clone]
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: |
+          python -m pip install --require-hashes -r requirements.lock
+          python -m scripts.pages
+          cp release.txt dist/pages/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: dist/pages
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: site
+      - env:
+          SITE: ${{ steps.site.outputs.page_url }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors "${SITE%/}/release.txt" | cmp - release.txt
+          curl -fsS "${SITE%/}/static/demos.json" | cmp - dist/pages/static/demos.json
