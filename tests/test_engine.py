@@ -176,3 +176,15 @@ def test_reputation_opt_in(monkeypatch):
             follow=False,
             key="fixture",
         )
+
+
+def test_schema():
+    from pathlib import Path
+
+    from jsonschema import Draft202012Validator
+
+    schema = json.loads(Path("docs/report-v1.schema.json").read_text("utf-8"))
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+    for result in [*fixtures(), asyncio.run(analyze("site.test"))]:
+        validator.validate(result)
