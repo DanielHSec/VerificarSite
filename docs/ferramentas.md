@@ -46,3 +46,9 @@ Decide on 20 fictional cases, such as a caller requesting your login code. Hang 
 Somente para domínio próprio registrável ASCII, até 253 caracteres, primeiro rótulo de 4 a 60 caracteres. Na instalação local escolha Minha marca ou use `verificarsite --marca-propria minhaloja.test`. O exemplo reservado não consulta DNS. Até três consultas NS em série separadas por um segundo. Não há conexão com os sites. Veja os registros nas evidências técnicas. Inconclusivo por definição.
 
 For your own registrable domain only, up to 253 ASCII characters with a 4–60 character first label. Local only. Three NS checks at most, one second apart. Reserved samples are never queried. DNS alone cannot establish registration, availability or fraud.
+
+## Lote / Batch
+
+`verificarsite --lote lista.txt --csv` ou `verificarsite --batch lista.txt --json`. Use um arquivo UTF-8 com uma URL autorizada por linha, por exemplo loja.test e biblioteca.test. Até 20 linhas úteis, 2.048 caracteres por endereço e 45.000 bytes por arquivo. Duas análises simultâneas, na ordem original. Sem mensagens ou códigos de pagamento. JSON é o padrão. CSV omite caminhos, parâmetros e valores de formulários. Saídas 0 completo, 4 parcial, 2 entrada inválida.
+
+Supply one authorized URL per line. UTF-8, 20 entries, 2,048 characters per URL, 45,000 bytes per file. Two concurrent analyses in input order. JSON by default or CSV without raw URLs. Exit 0 for complete processing, 4 for partial and 2 for invalid input.

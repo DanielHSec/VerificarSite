@@ -2,14 +2,23 @@ import argparse
 import asyncio
 import json
 import sys
+from pathlib import Path
 
+from . import batch
 from .engine import analyze
 from .similar import watch
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="VerificarSite")
-    parser.add_argument("url")
+    parser.add_argument("url", nargs="?")
+    parser.add_argument(
+        "--lote",
+        "--batch",
+        type=Path,
+        help="Arquivo de até 20 URLs / File with up to 20 URLs",
+    )
+    parser.add_argument("--csv", action="store_true")
     parser.add_argument(
         "--marca-propria",
         action="store_true",
@@ -18,6 +27,25 @@ def main() -> int:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--lang", choices=["pt", "en"], default="pt")
     args = parser.parse_args()
+    if args.lote:
+        if args.url or args.marca_propria or (args.csv and args.json):
+            parser.error("Opções incompatíveis / Incompatible options")
+        try:
+            rows = asyncio.run(batch.load(args.lote))
+        except (ValueError, OSError):
+            print('{"error":{"code":"input"}}', file=sys.stderr)
+            return 2
+        if args.csv:
+            sys.stdout.write(batch.csv_text(rows))
+        else:
+            print(json.dumps(rows))
+        return (
+            4
+            if any("error" in r or r.get("coverage", {}).get("failed") for r in rows)
+            else 0
+        )
+    if not args.url or args.csv:
+        parser.error("Informe URL ou --lote / Specify URL or --batch")
     try:
         result = asyncio.run((watch if args.marca_propria else analyze)(args.url))
     except ValueError:
