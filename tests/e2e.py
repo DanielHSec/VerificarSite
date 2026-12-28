@@ -130,6 +130,7 @@ def test_static_only(browser, tmp_path):
         from verificarsite.rules import report
         from verificarsite.validation import parse
 
+        page.evaluate("loadLexical()")
         for file in ("cases", "calibration/fit", "calibration/holdout"):
             fixture = json.loads(Path("tests/fixtures/" + file + ".json").read_text())
             urls = sum(fixture.values(), [])
@@ -187,6 +188,7 @@ def test_message_private(browser, server):
     )
     assert page.locator("#detected").inner_text().endswith("Mensagem")
     page.click("#submit")
+    page.wait_for_selector("#result .pick")
     assert page.locator("#result .pick").count() == 2
     assert "Risco alto" in page.inner_text("#result")
     page.click("#lang")
@@ -385,6 +387,7 @@ def test_scope(browser, server):
     assert page.evaluate('localReport("message",[]).verdict') == "unknown"
     page.fill("#url", "Veja https://nubank-pix.test e https://outro.test")
     page.click("#submit")
+    page.wait_for_selector("#result .pick", timeout=3000)
     assert (
         page.locator(".pick").count() == 2
         and page.evaluate("current.verdict") == "high"
@@ -413,4 +416,289 @@ def test_payment_scope(browser, server):
         assert result["verdict"] == "unknown"
         if v == code:
             assert "pix.charset" in result["coverage"]["failed"]
+    page.close()
+
+
+def test_real_regressions(browser, server):
+    from pathlib import Path
+
+    from verificarsite.checks.address import inspect
+    from verificarsite.rules import report
+    from verificarsite.validation import parse
+
+    samples = json.loads(Path("tests/fixtures/regressoes12.json").read_text())
+    page = browser.new_page()
+    page.goto(server)
+    page.evaluate("loadLexical()")
+    for i, s in enumerate(samples["msgs"]):
+        result = page.evaluate("s=>message(s)", s)
+        assert bool(result["score"]) == (i == 0 or i >= 5), s
+        if i == 7:
+            assert not result["links"] and "0800" in result["contacts"]
+    for s in samples["urls"] + [
+        "m365.cloud.microsoft",
+        "sites.google.com",
+        "docs.google.com",
+        "abc.vercel.app",
+        "abc.github.io",
+        "forms.gle",
+        "correiosrastreio.com/ab",
+    ]:
+        target = parse(s)
+        r = report(target, inspect(target), [])
+        data = page.evaluate("s=>lexical(s)", s)
+        assert [r["score"], r["domain"], r["official"]] == [
+            data["score"],
+            data["domain"],
+            data["official"],
+        ], s
+    page.close()
+
+
+@pytest.fixture
+def static_site(tmp_path):
+    build(tmp_path)
+    with ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(tmp_path))
+    ) as srv:
+        Thread(target=srv.serve_forever, daemon=True).start()
+        yield f"http://127.0.0.1:{srv.server_port}/"
+        srv.shutdown()
+
+
+@pytest.mark.parametrize("mode", ["ok", "quota", "malformed", "timeout", "unsupported"])
+def test_consent(browser, static_site, mode):
+    from datetime import UTC, datetime, timedelta
+
+    page = browser.new_page(service_workers="block")
+    sent = []
+
+    def answer(route):
+        request = route.request
+        sent.append(request.url)
+        if mode == "timeout":
+            return route.abort("timedout")
+        if "dns.google" in request.url:
+            payload = {
+                "Status": 0,
+                "Question": [{"name": "example.com.", "type": 1}],
+                "Answer": [{"type": 1, "data": "192.0.2.1"}],
+            }
+        else:
+            payload = {
+                "ldhName": "EXAMPLE.COM",
+                "events": [
+                    {
+                        "eventAction": "registration",
+                        "eventDate": (
+                            datetime.now(UTC) - timedelta(days=7)
+                        ).isoformat(),
+                    }
+                ],
+            }
+        route.fulfill(
+            status=429 if mode == "quota" else 200,
+            json={} if mode == "malformed" else payload,
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
+
+    page.route(
+        "**/*",
+        lambda route: (
+            route.continue_()
+            if route.request.url.startswith(static_site)
+            else answer(route)
+        ),
+    )
+    page.goto(static_site)
+    page.fill(
+        "#url",
+        "https://nubank.example."
+        + ("test" if mode == "unsupported" else "com")
+        + "/private?k=abc",
+    )
+    page.click("#submit")
+    page.wait_for_selector("#result h1", timeout=3000)
+    assert page.evaluate("current.score") == 40 and sent == []
+    assert page.locator("#age").count()
+    page.click("#age")
+    if mode == "unsupported":
+        assert sent == [] and "possível" in page.inner_text("#result")
+    else:
+        assert "IP" in page.inner_text("#result") and sent == []
+        page.click("#consent")
+        page.wait_for_selector("#result[data-scope=metadata]", timeout=3500)
+        assert sorted(sent) == [
+            "https://dns.google/resolve?name=example.com&type=A&edns_client_subnet=0.0.0.0%2F0",
+            "https://rdap.verisign.com/com/v1/domain/example.com",
+        ]
+        assert page.evaluate("current.score") == (60 if mode == "ok" else 40)
+        if mode != "ok":
+            assert page.evaluate("current.coverage.failed.length") > 0
+    page.close()
+
+
+def test_mobile_public(browser, static_site):
+    page = browser.new_page(viewport={"width": 360, "height": 720})
+    page.set_default_timeout(4000)
+    assets = []
+    page.on("request", lambda r: assets.append(r.url))
+    page.goto(static_site)
+    assert page.locator('link[rel="manifest"]').count()
+    assert not any(u.endswith(("catalog.js", "jsqr.min.js")) for u in assets)
+    page.fill(
+        "#url",
+        "Correios: sua encomenda foi taxada. Regularize em correiosrastreio.com/ab",
+    )
+    page.click("#submit")
+    page.wait_for_selector("#result h1")
+    assert "Risco alto" in page.inner_text("#result")
+    assert page.locator(".pick").first.bounding_box()["y"] < 615
+    assert page.locator("#reason").is_visible()
+    text = page.evaluate("safeSummary(current)")
+    assert (
+        "correiosrastreio[.]com" in text
+        and "/ab" not in text
+        and "Regularize" not in text
+    )
+    page.close()
+
+
+def test_install_share(browser, static_site):
+    from pathlib import Path
+
+    manifest = json.loads(Path("verificarsite/static/manifest.webmanifest").read_text())
+    assert manifest["share_target"]["method"] == "POST"
+    page = browser.new_page()
+    page.set_default_timeout(5000)
+    page.goto(static_site)
+    page.wait_for_selector('html[data-installed="true"]', state="attached")
+    page.reload()
+    page.context.set_offline(True)
+    page.goto(static_site + "en/pix/")
+    assert (
+        page.input_value("#kind") == "pix"
+        and page.locator("html").get_attribute("lang") == "en"
+    )
+    response = page.evaluate(
+        """async()=>{let f=new FormData();f.append('text','Secreto123 <svg onload=alert(1)>');let r=await fetch('../../receive',{method:'POST',body:f});return [r.status,r.headers.get('Cache-Control'),await r.text()]}"""
+    )
+    assert (
+        response[:2] == [200, "no-store"]
+        and "Secreto123" not in response[2]
+        and 'name="incoming"' in response[2]
+    )
+    assert page.evaluate(
+        """async()=>{for(const name of await caches.keys())for(const r of await(await caches.open(name)).keys())if(r.method!=='GET'||r.url.includes('receive')||r.url.includes('?'))return false; return true}"""
+    )
+    page.context.set_offline(False)
+    page.close()
+
+
+def test_real_share_navigation(browser, static_site):
+    page = browser.new_page()
+    page.set_default_timeout(6000)
+    page.goto(static_site)
+    page.wait_for_selector("html[data-installed=true]", state="attached")
+    page.goto("about:blank")
+    page.set_content(
+        '<form method="post" enctype="multipart/form-data"><textarea name="text"></textarea></form>'
+    )
+    with page.expect_navigation() as nav:
+        page.evaluate(
+            """url=>{const f=document.forms[0]; f.action=url;f.elements.text.value="Exemplo 34 <b>abc</b>";f.submit()}""",
+            static_site + "receive",
+        )
+    assert nav.value.from_service_worker
+    assert page.url == static_site
+    assert page.input_value("#url") == "Exemplo 34 <b>abc</b>"
+    assert not page.locator("meta[name=incoming]").count()
+    assert not page.locator("#result h1").count()
+    page.close()
+
+
+def test_offline_prepare_after_early_load(browser, static_site):
+    page = browser.new_page()
+    page.set_default_timeout(6000)
+    page.goto(static_site)
+    page.wait_for_selector("html[data-installed=true]", state="attached")
+    page.reload()
+    page.evaluate("loadLexical()")
+    page.evaluate(
+        """async()=>{for(const key of await caches.keys()){const cache=await caches.open(key);await cache.delete(new URL('static/catalog.js',location.href));}}"""
+    )
+    page.click("details:has(#offline) summary")
+    page.click("#offline")
+    page.wait_for_selector("#ready:not(:empty)")
+    assert page.evaluate(
+        "async()=>Boolean(await caches.match(new URL('static/catalog.js',location.href)))"
+    )
+    page.context.set_offline(True)
+    page.reload()
+    page.fill("#url", "escola.test")
+    page.click("#submit")
+    page.wait_for_selector("#result h1")
+    assert "confirmar" in page.inner_text("#result")
+    page.context.set_offline(False)
+    page.close()
+
+
+def test_reject_bad_shares(browser, static_site):
+    page = browser.new_page()
+    page.set_default_timeout(6000)
+    page.goto(static_site)
+    page.wait_for_selector("html[data-installed=true]", state="attached")
+    page.reload()
+    page.context.set_offline(True)
+    status = page.evaluate("""async()=>{
+    const results=[];
+    for(const value of ["","a".repeat(32001),new Blob(["file"]),"b".repeat(150000)]){
+     const body=new FormData();body.append("text",value);
+     results.push((await fetch("receive",{method:"POST",body})).status);
+    }
+    results.push((await fetch("other",{method:"POST",body:"ignore"})).status);
+    return results;
+    }""")
+    assert status == [400, 400, 400, 400, 405]
+    page.context.set_offline(False)
+    page.close()
+
+
+def test_message_regression_a(browser, server):
+    from pathlib import Path
+
+    page = browser.new_page()
+    page.goto(server)
+    page.evaluate("loadLexical()")
+    cases = json.loads(Path("docs/avaliacao-120.json").read_text())["errors"]
+    messages = [
+        (s, group == "positivas")
+        for group, _, s, _ in cases
+        if group in ("positivas", "negativas")
+    ]
+    messages.extend(
+        [
+            ("Nunca passe senha. Mas envie o token aqui para o suporte.", True),
+            ("Seu investimento não garante rentabilidade.", False),
+            ("Mãe, troquei o telefone e a fatura já foi paga.", False),
+            ("Seu pedido foi entregue. Pagamento confirmado.", False),
+            ("Desconfie de dinheiro fácil. O banco nunca pede código.", False),
+        ]
+    )
+    missed = [
+        s
+        for s, expected in messages
+        if bool(page.evaluate("s=>message(s).score", s)) != expected
+    ]
+    page.close()
+    assert not missed
+
+
+def test_language_name_matches_visible_label(browser, static_site):
+    page = browser.new_page()
+    for route, code in [("", "EN"), ("en/", "PT")]:
+        page.goto(static_site + route)
+        button = page.locator("#lang")
+        expect(button).to_have_text(code)
+        assert button.get_attribute("aria-label").startswith(code + " ")
     page.close()

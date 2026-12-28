@@ -1,6 +1,5 @@
 import re
 import unicodedata
-from urllib.parse import unquote
 
 import idna
 
@@ -9,6 +8,7 @@ from ..catalog import BRANDS as BRANDS
 from ..catalog import COMMON as COMMON
 from ..catalog import CONFIG as CONFIG
 from ..catalog import LURES as LURES
+from ..catalog import infrastructure_suffix
 from ..catalog import owners as owners
 from ..rules import Finding, bi, finding
 from ..validation import Target, under
@@ -79,59 +79,131 @@ def tokens(text: str) -> list[str]:
     return re.findall(r"[^\W_]+", text.lower(), re.UNICODE)
 
 
+THEMES = set(CONFIG["themes"])
+WORDS = THEMES | LURES | set(CONFIG["connectors"])
+FORMS = {alias: skeleton(alias) for alias in ALIASES}
+
+
+def split_known(token: str) -> list[str] | None:
+    # Require full coverage. Walk backwards so a failed suffix is visited only once.
+    parts: dict[int, list[str]] = {len(token): []}
+    for start in reversed(range(len(token))):
+        for end in range(len(token), start, -1):
+            if end in parts and token[start:end] in WORDS:
+                parts[start] = [token[start:end], *parts[end]]
+                break
+    return parts.get(0)
+
+
 def brand_signal(t: Target, name: str) -> list[Finding]:
-    parts = tokens(name)
-    candidates = {word: compact(word) for word in parts}
-    # Only complete adjacent words can form a compound brand.
-    for index in range(len(parts)):
-        for size in (2, 3, 4):
-            combined = "".join(parts[index : index + size])
-            if compact(combined) in ALIASES:
-                candidates[combined] = compact(combined)
-    terms = {compact(w) for w in tokens(name + " " + unquote(t.path))}
-    lure = next(iter(sorted(terms & LURES)), "")
+    suffix = infrastructure_suffix(t.host)
+    if suffix:
+        name = ".".join(name.split(".")[: -(suffix.count(".") + 1)])
+    labels = tokens(name)
+    candidates = set(labels)
+    for i in range(len(labels)):
+        for n in (2, 3, 4):
+            joined = "".join(labels[i : i + n])
+            if joined in ALIASES or joined in THEMES:
+                candidates.add(joined)
+    terms: set[str] = set()
+    for word in candidates:
+        terms.update(split_known(compact(word)) or [])
+    official_gov = under(t.host, ("gov.br", "gov"))
+    if official_gov:
+        terms -= {"gov", "govbr"}
     recognized = owners(t.host)
+    if under(t.host, ("gov.br",)):
+        # A local public agency can share the government's namespace.
+        recognized.update(CONFIG["public_agencies"])
     matches = []
-    for word, normalized in candidates.items():
+    for word in sorted(candidates):
         shape = skeleton(word)
+        normalized = compact(word)
         for alias, key in ALIASES.items():
             if key in recognized:
                 continue
-            similar = shape == skeleton(alias)
-            masked = similar and word != alias
-            if (
-                (alias in COMMON or len(alias) < 4)
-                and not lure
-                and not (masked and len(alias) >= 4)
-            ):
-                continue
+            common = alias in COMMON or len(alias) < 4
+            masked = shape == FORMS[alias] and word != alias
+            context = terms.copy()
             if masked:
-                matches.append((3, key, "homograph"))
+                rank = 3
             elif word == alias:
-                matches.append((2, key, "brand"))
+                rank = 2
             elif (
-                len(alias) >= 5
-                and len(normalized) >= 4
-                and alias not in COMMON
+                not common
+                and len(alias) >= 5
+                and len(normalized) == len(alias) + 1
                 and nearby(alias, normalized)
             ):
-                matches.append((1, key, "typo"))
-    if not matches:
-        return [
-            finding(
-                "brand",
-                bi(
-                    f"Sem imitação reconhecida em {t.domain}",
-                    f"No recognized imitation in {t.domain}",
-                ),
-                "ok",
+                # A trailing or leading extra letter also contains the full alias.
+                rank = 1
+            elif alias in normalized:
+                start = normalized.index(alias)
+                before = split_known(normalized[:start])
+                after = split_known(normalized[start + len(alias) :])
+                if before is None or after is None:
+                    continue
+                context.update(before + after)
+                rank = 2
+            elif (
+                not common
+                and len(alias) >= 5
+                and len(normalized) >= 4
+                and ("-" not in name or terms & LURES)
+                and nearby(alias, normalized)
+            ):
+                rank = 1
+            else:
+                continue
+            lure = min(context & LURES, default="")
+            if common and not lure and not (masked and len(alias) >= 4):
+                continue
+            matches.append((rank, key, lure))
+    if matches:
+        rank, brand, lure = max(matches)
+        code = ("", "typo", "brand", "homograph")[rank]
+        result = [finding(code, f"{t.host} ≠ {BRANDS[brand][0]}", "sinal")]
+        if lure:
+            result.append(finding("lure", brand + " + " + lure, "sinal"))
+        return result
+    if (
+        not official_gov
+        and not recognized
+        and (
+            terms & THEMES
+            or (
+                terms
+                & {"encomenda", "entrega", "pacote", "pedido", "encomendas", "pacotes"}
+                and terms
+                & {
+                    "taxada",
+                    "taxado",
+                    "taxadas",
+                    "taxados",
+                    "retida",
+                    "retido",
+                    "taxa",
+                    "taxas",
+                    "tributacao",
+                    "alfandega",
+                    "liberacao",
+                    "importacao",
+                }
             )
-        ]
-    _, brand, code = max(matches)
-    result = [finding(code, f"{t.host} ≠ {BRANDS[brand][0]}", "sinal")]
-    if lure:
-        result.append(finding("lure", brand + " + " + lure, "sinal"))
-    return result
+        )
+    ):
+        return [finding("theme", t.host, "sinal")]
+    return [
+        finding(
+            "brand",
+            bi(
+                f"Sem imitação reconhecida em {t.domain}",
+                f"No recognized imitation in {t.domain}",
+            ),
+            "ok",
+        )
+    ]
 
 
 def inspect(t: Target) -> list[Finding]:

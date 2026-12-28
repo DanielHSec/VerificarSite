@@ -246,6 +246,14 @@
         "code",
         "metadata"
       ]
+    },
+    "contacts": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 30
+      }
     }
   }
 }

@@ -1,5 +1,0 @@
-# v1.2.0
-
-Base 6f88588. Auditoria estática reproduzida, protocolo e amostra selados antes da detecção. O contrato 2.0 separa catálogo, escopo e evidência. As ferramentas de texto ficam neutras na ausência de sinal. Pagamento íntegro exige conferência pelo banco.
-
-Próxima ação: regressões de detecção de endereços e situações em mensagens. Pendentes consulta opcional, fluxo móvel, revisão, validação única e portão de publicação. Não ajustar com a validação.

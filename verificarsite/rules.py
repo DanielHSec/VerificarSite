@@ -495,7 +495,19 @@ VERDICTS = {
 # Technical observations cannot create a scam warning on their own.
 CONTEXT = {"hidden", "refresh", "changed", "encoded", "title"}
 IDENTITY = {"typo", "homograph", "mixed", "brand"}
-ESSENTIAL = {"A", "AAAA", "tls", "route", "registration", "sensitive", "body"}
+ESSENTIAL = {"A", "AAAA", "tls", "route", "registration", "sensitive"}
+RULES["registration_date"] = replace(RULES["registration"], weight=0)
+RULES["theme"] = Rule(
+    "url",
+    40,
+    bi("Tema de serviço público ou cobrança", "Public service or fee wording"),
+    bi(
+        "O nome usa termos de benefícios, governo, taxas ou entregas fora de gov.br. Um serviço particular pode usar os mesmos termos.",
+        "The name mentions public services, benefits, fees or deliveries outside gov.br. Private services can use the same terms.",
+    ),
+    OFFICIAL,
+    BRAND,
+)
 RULES["similar"] = Rule(
     "dns",
     0,

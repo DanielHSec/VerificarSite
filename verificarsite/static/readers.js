@@ -72,72 +72,286 @@ function localReport(kind, findings, action = advice, links = []) {
     chain: [],
   };
 }
-function message(raw) {
-  if (raw.length > 32000) throw Error();
+// Match situations, never assign points for a currency, a deadline or a brand by itself.
+function situations(raw, hasLink, hasPhone) {
+  const text = raw
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/\s+/g, " ");
+  const has = (re) => re.test(text);
+  // Conditional threats such as "caso não pague" are not safety advice.
+  const adviceText = text.replace(/\b(caso|se|quando) (?:vc |voce |o cliente )?nao /g, " ");
+  const preventive =
+    /\b(nunca|jamais|(?:sao |e )?(?:sinais?|indicios?) de (?:golpe|fraude)|nao (?:garante|pedimos|pede|solicitamos|solicita|informe|envie|compartilhe|passe|pague|faca|ligue|clique|instale|forneca)|cuidado com|desconfie|alerta de golpe|never (?:share|ask|send)|do not share)\b/.test(adviceText);
+  const request = has(
+    /\b(cliqu|acesse|acessar|confirme|confirmar|toque|abr[ai]|valid[ae]|verifiqu|verif[iy]|atuali[zs]|regulariz|quite|quitar|pagu|pagamento|pix|boleto|deposite|transfer|transfir|manda|mande|envie|informe|passe|digite|preciso|precisando|ajud|chama|chame|ligue|retorne|disque|responda|preencha|cadast|solicit|resgat|saque|liber|instal|baix[ea]|link|pay|call|open|click|reply|send)/,
+  );
+  const money = has(
+    /r\s*\$|\b(pix|conta|paga|pagu|boleto|transfer|transfir|dinheir|emprest|grana|reais|deposit|ajud|favor|quebra um galho|socorr|urgente|money|lend|bill|pay|help)/,
+  );
+  const relative = has(
+    /\b(mano|mana|irmao|irma|vovo|net[ao]|sobrinh[ao]|mae|maezinha|maezoca|mamae|mainha|ma[e]+|pai|papai|painho|paiz[aã]o|filh[ao]|filhinh[ao]|tia|tio|vo|irma[oa]?|prima?|primo|amor|mom|mum|dad|son|daughter)\b/,
+  );
+  const changed =
+    has(
+      /\b(troq|mud[ae]|mudei|novo|nova|nov[ao] numero|outro|outra|perdi|perdeu|roub|furt|quebr|estrag|queim|danific|pifou|molh|caiu|salv|adicion|clon|sem acesso|sem celular|emprestad|new number|lost my|broke my)/,
+    ) &&
+    has(
+      /\b(este|esse|essa|aqui|num|nro|nr|tel|cel|chip|zap|whats|wpp|contato|aparelho|fone|phone|number)/,
+    );
+  const call =
+    hasPhone ||
+    has(
+      /\b(ligu|liga|disqu|telefon|retorn|entre em contato|central|chame|fale com|contate|contato|atendimento|whats|call)/,
+    );
+  const event = has(
+    /\b(compr|transa|transfer|debito|tentativa|movimenta|saque|cartao|pix|operacao|acesso|invasao|invadid|purchase|charge)/,
+  );
+  const denial = has(
+    /\b(nao (?:foi|reconhe|autoriz|realiz|fez|efetu|confirma|e voce|e vc)|desconhec|indevid|contest|suspeit|fraude|invasao|invadid|cancel|estorn|bloquei|negue|not you|didn.t)/,
+  );
+  const delivery = has(
+    /\b(correio|encom|entreg|pacot|objet|rastrei|remessa|mercadoria|alfandeg|postal|pedido|transportadora|shipping|delivery|parcel|package)/,
+  );
+  const fee = has(
+    /\b(tax|tribut|impost|pendenc|pendente|retid|apreendid|alfande|aduanei|liber|cobranc|pagu|pix|desembara|regulariz|reentrega|frete|pagamento|multa|tarifa|fee|customs|postage)/,
+  );
+  const work = has(
+    /\b(vag[ao]|emprego|contrat|selec|trabalh|renda extra|home.?office|remot|tarefa|miss[oõ]|job|work from home|hiring|freela)/,
+  );
+  const task = has(
+    /\b(curt|lik[e]|avali|video|coment|seguind|inscrev|tarefa|cliques|postagens|pesquisas|compartilhando|testar produto|assistindo|reviews?)/,
+  );
+  const easy = has(
+    /\b(ganh|gan[ea]|receba|dinheiro facil|comissa|renda|por dia|ao dia|diari|por hora|reais|remuner|pagamos|pagamento|salario|deposit|taxa|antecipad|sem experiencia|whats|telegram|earn|daily|paid)|r\s*\$/,
+  );
+  const prize = has(
+    /\b(ganhou|ganhaste|venceu|vencedor|sortead|premiad|contemplad|premi[oa]|brinde|sorteio|vale.?compr|cupom|presente|parabens|cashback|winner|prize|won a)/,
+  );
+  const lock = has(
+    /\b(bloqu|suspens|suspend|suspen[ds]|cancel|restri[ct]|desativ|encerr|inativ|expir|perder|limitad|banid|irregular|locked|suspended|blocked)/,
+  );
+  const account = has(
+    /\b(conta|cadastro|cartao|banco|acesso|cpf|chave|pix|perfil|senha|whats|email|instagram|netflix|assinatura|account|card|bank)/,
+  );
+  const traffic = has(
+    /\b(cnh|multa|detran|habilitacao|carteira de motorista|ipva|infracao|infracoes|pontuacao|licenciamento)/,
+  );
+  const invest = has(
+    /\b(invest|aplic[ea]|aplicacao|rentabil|rendiment|renda|rende|lucro|retorno|cripto|bitcoin|trader|capital|robo|dobr|dinheiro|multiplic|pix|deposite|profit|return|crypto)/,
+  );
+  const promise = has(
+    /\b(garant|(?:retorno|lucro|ganho) certo|sem (?:chance|risco) de perda|sem risco|risco zero|sem perder|certeiro|dobr|tripli|multiplic|na hora|guaranteed|risk.free)|%\s*(?:ao dia|por dia|diario|garant|ao mes|em \d)/,
+  );
+  const support = has(
+    /\b(suporte|tecnic|atend|banco|equipe|seguranca|central|funcionario|analista|dispositivo|invasao|invadid|virus|fraude|whats|operador|support|helpdesk|security)/,
+  );
+  const secrets = has(
+    /\b(cod(?:igo)?|token|sms|senha|cvv|pin|acesso remoto|acessar remot|any.?desk|team.?viewer|rustdesk|app|aplicativo|programa|tela|password|passcode|verification code|remote access)/,
+  );
+  const give = has(
+    /\b(informe|envi[ae]|mand[ae]|pass[ea]|digit[ae]|fornec|diga|fale|compartilh|encaminh|precisamos|solicita|confirme|confirmar|repass|instal|baix[ea]|autoriz|permit|libere|send|provide|download|install|share)/,
+  );
+  const go = request || hasLink || hasPhone;
+  const transferDemand = has(
+    /\b(paga|pagu|emprest|pix|transf|manda|mande|deposi|dinheiro|ajud|send|pay|lend|help)/,
+  );
+  const noCall = has(
+    /\b(sem ligar|nao (?:me )?lig|nao (?:posso|consigo) (?:falar|atender)|nao da pra (?:falar|atender)|dont call|do not call)/,
+  );
+  const advance = has(
+    /\b(pague|pagar|deposite|antecipe|transfira|envie (?:um )?pix|pay upfront)/,
+  );
+  const settled = has(
+    /\b(pagamento (?:confirmado|recebido|aprovado|efetuado)|ja (?:foi )?pag[ao]|ja quitei|taxa (?:paga|quitada)|pago com sucesso)/,
+  ) && !advance && !hasLink;
   const out = [];
-  const rules = [
-    [
-      "urgency",
-      /\b(urgente?|agora|hoje|imediatamente|immediately|now|today|minutos?|minutes?)\b/i,
-      bi("Urgência", "Urgency"),
-      bi(
-        "Prazos curtos reduzem o tempo para conferir a história.",
-        "Short deadlines leave less time to check the story.",
-      ),
-      10,
-    ],
-    [
-      "pressure",
-      /\b(bloquead[oa]|cancelad[oa]|suspens[ao]|bloqueio|perder|blocked|suspended|cancelled|lose)\b/i,
-      bi("Pressão", "Pressure"),
-      bi(
-        "A ameaça de perda pode induzir uma decisão precipitada.",
-        "Threats of loss can push you to act too quickly.",
-      ),
-      15,
-    ],
-    [
-      "secrets",
-      /\b(cpf|senha|token|cvv|cartão|password|passcode|código de (?:acesso|segurança|verificação)|verification code|credit card)\b/i,
-      bi("Possível pedido de dados", "Possible request for data"),
-      bi(
-        "A menção a credenciais merece revisão. Um aviso preventivo também pode usar essas palavras.",
-        "Review mentions of credentials. A reminder may also use these words.",
-      ),
-      25,
-    ],
-    [
-      "payment",
-      /\b(pague|pix|boleto|depósito|transfira|pagamento|transfer|pay|payment)\b/i,
-      bi("Possível cobrança", "Possible payment request"),
-      bi(
-        "Verifique quem receberia o dinheiro antes de pagar.",
-        "Confirm who would receive the money before paying.",
-      ),
-      15,
-    ],
-  ];
-  for (const [id, re, title, why, weight] of rules) {
-    const m = raw.match(re);
-    if (m) out.push(finding(id, title, m[0], why, weight));
+  function add(ok, id, pt, en, why, english, act, action, weight = 45) {
+    if (ok)
+      out.push(
+        finding(
+          id,
+          bi(pt, en),
+          bi(why, english),
+          bi(why, english),
+          weight,
+          anti,
+          bi(act, action),
+        ),
+      );
   }
+  if (
+    !preventive ||
+    hasLink ||
+    hasPhone ||
+    ((give || advance) && has(/\b(mas|porem|exceto|somente|agora|aqui)\b/))
+  ) {
+    add(
+      money && !settled && (
+        (changed && (relative || has(/\b(urgente|pix|transfer|emprest)/))) ||
+        (relative && noCall && transferDemand)
+      ),
+      "relative",
+      "Possível falso parente",
+      "Possible family impersonation",
+      "Alguém pede ajuda ou dinheiro usando outro contato ou evitando uma ligação.",
+      "Someone asks for help or money from a different number or avoids a call.",
+      "Ligue para o número antigo antes de ajudar.",
+      "Call their previous number first.",
+      65,
+    );
+    add(
+      event && denial && call,
+      "center",
+      "Possível falsa central",
+      "Possible fake call center",
+      "O aviso de transação direciona a contestação a outro contato.",
+      "A transaction alert directs disputes to a contact in the message.",
+      "Confira o extrato e use o telefone impresso no cartão.",
+      "Check the statement and call the number on your card.",
+      65,
+    );
+    add(
+      delivery && fee && go && !settled,
+      "parcel",
+      "Cobrança para liberar encomenda",
+      "Parcel release fee",
+      "A mensagem usa uma entrega para pedir uma taxa ou regularização.",
+      "A delivery is used to demand a fee or clearance.",
+      "Confira o rastreio no aplicativo da transportadora. Não pague pelo link.",
+      "Use the carrier’s app to track the parcel. Do not pay via the link.",
+      65,
+    );
+    add(
+      (work && advance) || (work || task) &&
+        easy &&
+        (task ||
+          has(
+            /\b(telegram|whats|taxa|antecipad|pague|deposite|por dia|diaria|sem experiencia|daily)/,
+          ) ||
+          hasLink),
+      "jobs",
+      "Possível falsa vaga",
+      "Possible job scam",
+      "Uma oferta promete pagamento fácil ou cobra para começar.",
+      "A job promises easy pay or requires an advance fee.",
+      "Confirme a vaga com a empresa. Não antecipe dinheiro.",
+      "Verify the vacancy with the company. Never pay upfront.",
+    );
+    add(
+      prize &&
+        go &&
+        has(
+          /\b(resgat|tax|pix|cliqu|pagu|liber|cadastr|cpf|receb|saque|claim|retir|acesse|confirme|frete|envie|link)|https?:/,
+        ),
+      "prize",
+      "Prêmio condicionado",
+      "Conditional prize",
+      "O suposto prêmio exige uma ação, dados ou pagamento.",
+      "A supposed prize asks for action, data or payment.",
+      "Confira o regulamento diretamente com o organizador.",
+      "Contact the organizer independently.",
+    );
+    add(
+      lock && account && go && !settled,
+      "lock",
+      "Ameaça de bloqueio",
+      "Account lock threat",
+      "A ameaça de perder acesso pressiona você a agir.",
+      "A threat of losing access pressures you to act.",
+      "Abra o app pelo ícone e confira os avisos da conta.",
+      "Open the app independently and check alerts.",
+      65,
+    );
+    add(
+      traffic &&
+        (go || lock) &&
+        has(
+          /\b(regular|susp|pagu|pix|desc|infr|pont|ultim|venc|quit|multa|bloq|cance|urg|pend|evit)/,
+        ),
+      "traffic",
+      "Multa ou habilitação",
+      "Traffic or licence demand",
+      "Uma suposta pendência de trânsito pede providência imediata.",
+      "A traffic violation is used to prompt immediate action.",
+      "Consulte o Detran do seu estado pelo endereço oficial.",
+      "Check directly with your transport authority.",
+    );
+    add(
+      invest &&
+        promise &&
+        has(
+          /\b(invest|retorno|renda|rende|dinheiro|lucro|ganh|dobr|tripli|pix|aplique|deposit|cripto|capital|profit|return)|%|r\s*\$/,
+        ),
+      "returns",
+      "Retorno garantido",
+      "Guaranteed return",
+      "Uma oferta financeira promete ganho certo ou multiplicação rápida.",
+      "A financial offer promises guaranteed or rapid returns.",
+      "Não transfira dinheiro. Verifique a instituição no Banco Central ou na CVM.",
+      "Do not transfer funds. Verify the institution with the regulator.",
+      65,
+    );
+    add(
+      secrets &&
+        give &&
+        (support ||
+          has(
+            /\b(codigo|token|senha|pin|anydesk|remoto|tela|password|verification code)/,
+          )),
+      "support",
+      "Possível falso suporte",
+      "Possible support impersonation",
+      "O contato pede credenciais, código ou acesso ao aparelho.",
+      "The contact requests credentials, a code or access to the device.",
+      "Não compartilhe códigos nem instale aplicativos por orientação do contato.",
+      "Do not share codes or install software at the sender’s request.",
+      65,
+    );
+  }
+  return out;
+}
+function message(raw) {
+  requireField(raw.trim() && raw.length <= 32000);
   const urls = new Set();
-  for (const token of raw.split(/[\s<>"']+/)) {
-    if (token.length > 2050) continue;
-    let s = token.replace(/^[([{]+/, "").replace(/[.,!?:;)\]}]+$/, "");
-    if (
-      !/^(?:https?:\/\/|[\p{L}\d-]+\.[\p{L}\d-]+)/iu.test(s) ||
-      s.length > 2048
-    )
-      continue;
+  for (const token of raw.split(/[\s<>"'“”]+/)) {
+    let s = token.replace(/^[([{]+/, "").replace(/[.,!?:;)\]}…]+$/, "");
+    if (!/^(?:https?:\/\/|[\p{L}\d-]+\.[\p{L}\d-]+)/iu.test(s)) continue;
+    if (s.length > 2048) throw Error();
     try {
-      const u = new URL(/^https?:/i.test(s) ? s : "https://" + s);
-      if (u.hostname.includes(".")) urls.add(s);
+      const scheme = /^https?:\/\//i.test(s);
+      const u = new URL(scheme ? s : "https://" + s);
+      if (
+        u.hostname.includes(".") &&
+        (scheme || /\.[a-z][a-z0-9-]+\.?$/i.test(u.hostname))
+      )
+        urls.add(s);
     } catch {
       continue;
     }
     if (urls.size > 80) throw Error();
   }
+  const contacts = [
+    ...new Set(
+      raw
+        .replace(/https?:\/\/\S+/gi, " ")
+        .match(
+          /(?<!\d)(?:0(?:800|300)(?:[ .-]?\d{3}[ .-]?\d{4})?|(?:\+?55\s*)?(?:\(?[1-9]\d\)?[ .-]?)?(?:9\d{4}|[2-5]\d{3})[ .-]?\d{4})(?!\d)/g,
+        ) || [],
+    ),
+  ].slice(0, 20);
+  const out = situations(raw, urls.size > 0, contacts.length > 0);
+  if (contacts.length)
+    out.push(
+      finding(
+        "phone",
+        bi("Contato não verificado", "Unverified contact"),
+        contacts.join(" · "),
+        advice,
+      ),
+    );
   out.push(
     finding(
       "links",
@@ -195,6 +409,13 @@ function message(raw) {
       ),
     );
   }
-  return localReport("message", out, advice, Array.from(urls).slice(0, 10));
+  const report = localReport(
+    "message",
+    out,
+    out.find((f) => f.weight)?.recommendation || advice,
+    Array.from(urls).slice(0, 10),
+  );
+  report.contacts = contacts;
+  return report;
 }
 readers.set("message", message);
