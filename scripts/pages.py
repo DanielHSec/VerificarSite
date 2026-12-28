@@ -26,6 +26,13 @@ def build(folder: Path) -> None:
     (folder / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: " + SITE + "sitemap.xml\n", "utf-8"
     )
+    public_files = [static / "catalog.js", folder / "manifest.webmanifest"]
+    for source in Path("verificarsite/static").iterdir():
+        if (
+            source.suffix in {".css", ".js", ".png", ".woff2", ".json"}
+            and source.is_file()
+        ):
+            public_files.append(static / source.name)
     urls = []
     with app.app_context():
         for i, lang in enumerate(("pt-BR", "en")):
@@ -59,6 +66,7 @@ def build(folder: Path) -> None:
                     csp=CSP,
                 )
                 (folder / path).mkdir(exist_ok=True, parents=True)
+                public_files.append(folder / path / "index.html")
                 (folder / path / "index.html").write_text(
                     html.replace('"static/', '"' + prefix + "static/"), "utf-8"
                 )
@@ -71,10 +79,7 @@ def build(folder: Path) -> None:
     assets = {
         file.relative_to(folder).as_posix(): "sha256-"
         + base64.b64encode(hashlib.sha256(file.read_bytes()).digest()).decode()
-        for file in sorted(folder.rglob("*"))
-        if file.suffix
-        in {".html", ".css", ".js", ".png", ".woff2", ".json", ".webmanifest"}
-        and file != folder / "sw.js"
+        for file in sorted(public_files)
     }
     script = Path("scripts/worker.js").read_text()
     payload = json.dumps(assets, sort_keys=True)

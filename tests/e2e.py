@@ -615,3 +615,50 @@ def test_real_share_navigation(browser, static_site):
     assert not page.locator("meta[name=incoming]").count()
     assert not page.locator("#result h1").count()
     page.close()
+
+
+def test_offline_prepare_after_early_load(browser, static_site):
+    page = browser.new_page()
+    page.set_default_timeout(6000)
+    page.goto(static_site)
+    page.wait_for_selector("html[data-installed=true]", state="attached")
+    page.reload()
+    page.evaluate("loadLexical()")
+    page.evaluate(
+        """async()=>{for(const key of await caches.keys()){const cache=await caches.open(key);await cache.delete(new URL('static/catalog.js',location.href));}}"""
+    )
+    page.click("details:has(#offline) summary")
+    page.click("#offline")
+    page.wait_for_selector("#ready:not(:empty)")
+    assert page.evaluate(
+        "async()=>Boolean(await caches.match(new URL('static/catalog.js',location.href)))"
+    )
+    page.context.set_offline(True)
+    page.reload()
+    page.fill("#url", "escola.test")
+    page.click("#submit")
+    page.wait_for_selector("#result h1")
+    assert "confirmar" in page.inner_text("#result")
+    page.context.set_offline(False)
+    page.close()
+
+
+def test_reject_bad_shares(browser, static_site):
+    page = browser.new_page()
+    page.set_default_timeout(6000)
+    page.goto(static_site)
+    page.wait_for_selector("html[data-installed=true]", state="attached")
+    page.reload()
+    page.context.set_offline(True)
+    status = page.evaluate("""async()=>{
+    const results=[];
+    for(const value of ["","a".repeat(32001),new Blob(["file"]),"b".repeat(150000)]){
+     const body=new FormData();body.append("text",value);
+     results.push((await fetch("receive",{method:"POST",body})).status);
+    }
+    results.push((await fetch("other",{method:"POST",body:"ignore"})).status);
+    return results;
+    }""")
+    assert status == [400, 400, 400, 400, 405]
+    page.context.set_offline(False)
+    page.close()

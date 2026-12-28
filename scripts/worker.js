@@ -107,3 +107,19 @@ self.addEventListener("fetch", (e) => {
   if (!path || path.endsWith("/")) path += "index.html";
   if (Object.hasOwn(ASSETS, path)) e.respondWith(asset(path));
 });
+
+// Ensure that a script loaded before activation is also in this cache version.
+self.addEventListener("message", (event) => {
+  if (
+    event.data !== "prepare" ||
+    !event.source?.url?.startsWith(scope) ||
+    !event.ports[0]
+  )
+    return;
+  event.waitUntil(
+    Promise.all(lazy.map(asset)).then(
+      () => event.ports[0].postMessage(true),
+      () => event.ports[0].postMessage(false),
+    ),
+  );
+});

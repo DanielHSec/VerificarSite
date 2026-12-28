@@ -818,8 +818,21 @@ if (demoOnly) {
       });
     async function prepare() {
       try {
-        await ready;
-        await Promise.all([loadLexical(), loadFile("jsqr.min.js")]);
+        const registration = await ready;
+        await new Promise((resolve, reject) => {
+          const channel = new MessageChannel();
+          const timer = setTimeout(() => {
+            channel.port1.close();
+            reject(Error());
+          }, 15000);
+          channel.port1.onmessage = ({ data }) => {
+            clearTimeout(timer);
+            channel.port1.close();
+            if (data === true) resolve();
+            else reject(Error());
+          };
+          registration.active.postMessage("prepare", [channel.port2]);
+        });
         $("#ready").textContent = bi(
           "Pronto para uso offline neste dispositivo.",
           "Ready for offline use on this device.",
