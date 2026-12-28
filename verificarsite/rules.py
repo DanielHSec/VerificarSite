@@ -495,6 +495,17 @@ VERDICTS = {
 CONTEXT = {"hidden", "refresh", "changed", "encoded", "title"}
 IDENTITY = {"typo", "homograph", "mixed", "brand"}
 ESSENTIAL = {"A", "AAAA", "tls", "route", "registration", "sensitive", "body"}
+RULES["similar"] = Rule(
+    "dns",
+    0,
+    bi("Domínio semelhante", "Similar domain"),
+    bi(
+        "Somente a presença de servidores de nomes é observada.",
+        "Only the presence of name servers is checked.",
+    ),
+    CHECK,
+    DNS,
+)
 RULES["abuse"] = Rule(
     "registry",
     0,

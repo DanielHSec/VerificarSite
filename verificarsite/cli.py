@@ -4,16 +4,22 @@ import json
 import sys
 
 from .engine import analyze
+from .similar import watch
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="VerificarSite")
     parser.add_argument("url")
+    parser.add_argument(
+        "--marca-propria",
+        action="store_true",
+        help="Confirma domínio próprio. Consulta NS de até três variações.",
+    )
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--lang", choices=["pt", "en"], default="pt")
     args = parser.parse_args()
     try:
-        result = asyncio.run(analyze(args.url))
+        result = asyncio.run((watch if args.marca_propria else analyze)(args.url))
     except ValueError:
         print(
             '{"error":{"code":"url"}}' if args.json else "URL inválida / Invalid URL",

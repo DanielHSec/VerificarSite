@@ -8,6 +8,7 @@ from werkzeug.exceptions import HTTPException
 
 from .checks.reputation import enabled
 from .engine import analyze
+from .similar import watch
 
 app = Flask(__name__)
 app.config.update(
@@ -66,6 +67,7 @@ def health() -> Response:
     return jsonify(status="ok")
 
 
+@app.post("/api/v1/marca")
 @app.post("/api/v1/analises")
 def api() -> Response | tuple[Response, int]:
     now = time.monotonic()
@@ -76,17 +78,19 @@ def api() -> Response | tuple[Response, int]:
             return error("limit", 429)
         recent.append(now)
     data = request.get_json(silent=True)
+    brand = request.path == "/api/v1/marca"
     if (
         request.mimetype != "application/json"
         or not isinstance(data, dict)
-        or set(data) != {"url"}
+        or set(data) != ({"url", "owner"} if brand else {"url"})
+        or (brand and data.get("owner") is not True)
         or not isinstance(data["url"], str)
     ):
         return error("request", 400)
     if not slots.acquire(blocking=False):
         return error("busy", 429)
     try:
-        return jsonify(asyncio.run(analyze(data["url"])))
+        return jsonify(asyncio.run((watch if brand else analyze)(data["url"])))
     except ValueError:
         return error("url", 422)
     finally:

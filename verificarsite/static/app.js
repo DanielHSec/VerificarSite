@@ -6,6 +6,11 @@ let lang = "pt";
 let current;
 let active = false;
 const copy = {
+  similar: ["Minha marca · DNS", "My brand · DNS"],
+  owner: [
+    "Ao analisar, confirmo que administro este domínio. O DNS receberá até três variações. Nenhum site será aberto.",
+    "By analyzing I confirm I manage this domain. DNS will receive up to three variants. No site will be opened.",
+  ],
   loadmail: ["Abrir .eml", "Open .eml"],
   mail: ["E-mail", "Email"],
   boleto: ["Boleto", "Payment slip"],
@@ -288,7 +293,7 @@ function render(data, focus = true) {
     window.scrollTo(0, 0);
   }
 }
-async function request(index) {
+async function request(index, brand = false) {
   if (active) return;
   active = true;
   const controller = new AbortController();
@@ -304,7 +309,7 @@ async function request(index) {
   try {
     if (!demo && demoOnly) throw Error();
     const response = await fetch(
-      demo ? "static/demos.json" : "/api/v1/analises",
+      demo ? "static/demos.json" : brand ? "/api/v1/marca" : "/api/v1/analises",
       {
         signal: controller.signal,
         credentials: "omit",
@@ -313,7 +318,10 @@ async function request(index) {
           : {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ url: $("#url").value }),
+              body: JSON.stringify({
+                url: $("#url").value,
+                ...(brand ? { owner: true } : {}),
+              }),
             }),
       },
     );
@@ -367,7 +375,11 @@ function detect() {
     ? t("detected") + " · " + t(k === "url" ? "link" : k)
     : "";
   $("#privacy span").textContent = t(
-    !demoOnly && k === "url" ? "privacy" : "private",
+    k === "similar"
+      ? "owner"
+      : !demoOnly && k === "url"
+        ? "privacy"
+        : "private",
   );
   $("#provider").hidden = k !== "url";
   return k;
@@ -384,6 +396,7 @@ function analyzeInput() {
   $("#error").textContent = "";
   $("#error").dataset.reason = "";
   if (!raw || field.value.length > 65536) return invalid();
+  if (k === "similar" && !demoOnly) return request(undefined, true);
   if (k === "url") {
     if (
       raw.length > 2048 ||
