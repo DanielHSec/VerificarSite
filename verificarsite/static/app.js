@@ -6,6 +6,12 @@ let lang = "pt";
 let current;
 let active = false;
 const copy = {
+  pix: ["Pix", "Pix"],
+  qr: ["Ler QR", "Read QR"],
+  qrError: [
+    "Escolha um PNG ou JPEG com QR de link ou Pix, até 4 MiB e 4 MP.",
+    "Choose a PNG or JPEG with a URL or Pix QR, up to 4 MiB and 4 MP.",
+  ],
   kind: ["Tipo", "Type"],
   auto: ["Automático", "Automatic"],
   link: ["Link", "Link"],
@@ -335,6 +341,7 @@ const field = $("#url"),
 function classify(raw) {
   if (kind.value !== "auto") return kind.value;
   if (!raw) return "url";
+  if (raw.startsWith("000201")) return "pix";
   return !/\s/.test(raw) && /^(?:https?:\/\/|[^/@]+\.)/iu.test(raw)
     ? "url"
     : "message";
@@ -440,3 +447,19 @@ window.addEventListener("afterprint", () =>
 );
 $("#print").onclick = () => window.print();
 translate();
+$("#image").onclick = () => $("#qr").click();
+$("#qr").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  try {
+    const raw = await readQR(file);
+    field.value = raw;
+    kind.value = "auto";
+    $("#error").textContent = "";
+    $("#error").dataset.reason = "";
+    detect();
+    field.focus();
+  } catch {
+    invalid("qrError");
+  }
+};
