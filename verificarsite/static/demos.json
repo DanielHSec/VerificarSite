@@ -13,7 +13,7 @@
       "pt": "Não envie dados nem faça pagamentos por este link.",
       "en": "Do not submit information or pay through this link."
     },
-    "score": 180,
+    "score": 160,
     "coverage": {
       "completed": 26,
       "total": 26,
@@ -563,9 +563,9 @@
       {
         "id": "title",
         "category": "content",
-        "state": "sinal",
-        "severity": "medium",
-        "weight": 20,
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
         "title": {
           "pt": "Marca no título",
           "en": "Brand in page title"

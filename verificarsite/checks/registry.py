@@ -7,6 +7,8 @@ from ..rules import Finding, bi, failed, finding
 
 async def data(url: str) -> dict:
     page = await fetch(url, follow=False)
+    if page.partial:
+        raise Failure("size")
     if page.status != 200:
         raise Failure("quota" if page.status == 429 else "registry")
     result = json.loads(page.body)

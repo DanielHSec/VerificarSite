@@ -8,20 +8,22 @@ Os pesos são escolhas de projeto. As referências explicam formatos e mecanismo
 | --- | --- |
 | Soma de 60 ou mais | Risco alto |
 | Soma de 1 a 59 | Atenção |
-| Soma zero e alguma falha | Inconclusivo |
-| Soma zero sem falhas | Nenhum sinal relevante encontrado |
+| Soma zero e falha essencial | Inconclusivo |
+| Soma zero sem falha essencial | Nenhum sinal relevante encontrado |
 
 Só `sinal` soma pontos. `ok`, `informativo` e `falhou` valem zero. A configuração técnica nunca subtrai pontos. Uma falha não anula os sinais já observados. É possível perder um sinal desconhecido quando uma fonte fica indisponível. Por isso o relatório exibe a cobertura e os motivos. O denominador conta os achados emitidos naquela análise, incluindo falhas. Regras condicionais que não dispararam, consultas sem aplicação e reputação desativada não têm linhas próprias. Compare as evidências, não os denominadores.
 
 A severidade de cada achado é informativa para peso zero, baixa de 1 a 19, média de 20 a 49 e alta a partir de 50. A soma pode ultrapassar 100. Os IDs de sinais de URL não se repetem na pontuação quando há novos saltos.
 
+São essenciais A, AAAA, resposta HTTP, TLS quando aplicável, data de registro, formulário sensível e leitura integral do corpo. Os demais dados DNS, security.txt e a reputação são complementares. O relatório preserva indícios conhecidos mesmo quando há falhas. Na recusa de TLS, expiração segundo o relógio local, nome incorreto e certificado autoassinado recebem um alerta de conexão. Problemas de cadeia ou início de validade ficam informativos.
+
+Mudança de domínio, título com marca, codificação, meta refresh e iframe oculto só pesam na presença de outro sinal de 25 pontos ou mais fora desse grupo e diferente de certificado. Grafia, homógrafo, mistura e marca compartilham o maior peso. O título não soma novamente quando a identidade já contou. A combinação de marca, domínio recente e formulário sensível acumula evidências distintas. Os pesos da tabela são máximos por regra.
+
 ## Como ler o endereço
 
 Em `nubank.pix-confirmacao.test`, a parte registrável é `pix-confirmacao.test`. Quem controla esse nome pode criar o prefixo `nubank`. A [Public Suffix List](https://publicsuffix.org/) vem no pacote travado, incluindo sufixos privados. O domínio registrável por si só não identifica uma pessoa jurídica.
 
-A [lista de marcas](../verificarsite/brands.json) usa os próprios endereços oficiais como fontes. Compara o host com a raiz ou subdomínios exatos. Fora deles, testa por ordem da lista a primeira correspondência de marca, homógrafo ou grafia próxima. Considera uma inserção, remoção, substituição ou transposição adjacente para marcas com ao menos cinco caracteres. O conjunto de caracteres semelhantes é parcial. Avalia mistura latina, grega e cirílica em cada rótulo. Punycode isolado é informativo.
-
-Termos associados a marcas incluem Pix, boleto, fatura, rastreio e senha. O caminho participa da busca, mas não é incluído no relatório. Oito sequências percentuais ou uma codificação dupla acionam a regra de codificação. IP, portas diferentes de 80 e 443, encurtadores conhecidos e texto antes de @ têm regras próprias.
+O [catálogo](../verificarsite/brands.json) tem 96 marcas. Cada URL em sources indica a própria página institucional ou de serviço. references acrescenta evidências de outros endereços da organização. A lista não é exaustiva. Verifique o titular antes de incluir novos domínios. Usamos palavras inteiras e até quatro palavras adjacentes, com aliases, aproximações visuais e termos de solicitação. Palavras comuns exigem reforço, como pedido de pagamento ou substituição visual. Não há bônus por domínio oficial. Um formulário que envia dados para fora ainda merece atenção.
 
 ## Rede e conteúdo
 
@@ -29,7 +31,7 @@ A e AAAA vêm da resolução efetivamente usada para autorizar a primeira conex�
 
 Os saltos mostram apenas origem e status. O certificado e os cabeçalhos descrevem a última resposta. Cookies são contados por atributos. A presença de uma diretiva não garante que seja eficaz. O contato de segurança usa exclusivamente o caminho padronizado em HTTPS. Um 404 nesse caminho é ausência observada. Em HTTP, a verificação fica incompleta.
 
-O parser lê HTML estático como UTF-8 com substituição. Considera base, action, formaction, associação por form e alguns nomes de campos de cartão. Não reproduz o DOM de todos os navegadores. Provedores de pagamento legítimos, logins federados, títulos jornalísticos e encurtadores podem disparar alertas.
+Respostas acima do limite preservam TLS, cabeçalhos e até 1 MiB de corpo descomprimido. O restante não entra na análise. HTTP 403 é tratado como bloqueio da leitura automática, sem tentativa de contorno. O parser lê HTML estático como UTF-8 com substituição. Considera base, action, formaction, associação por form e alguns nomes de campos de cartão. Não reproduz o DOM de todos os navegadores. Provedores de pagamento legítimos, logins federados, títulos jornalísticos e encurtadores podem disparar alertas.
 
 ## Catálogo de regras
 
@@ -74,18 +76,32 @@ Atualize com `python -m scripts.methodology`.
 | `SPF` | dns | 0 | Política de envio de e-mail. | [Fonte](https://www.rfc-editor.org/rfc/rfc7208) |
 | `DMARC` | dns | 0 | Política de autenticação de mensagens. | [Fonte](https://www.rfc-editor.org/rfc/rfc7489) |
 | `DNSSEC` | dns | 0 | Registro DS observado. Não valida a cadeia. | [Fonte](https://www.rfc-editor.org/rfc/rfc4034) |
+| `certificate` | http | 25 | O TLS não confirmou a identidade do destino. Confira o relógio e a rede antes de atribuir a causa ao site. | [Fonte](https://www.rfc-editor.org/rfc/rfc9525) |
+| `body` | http | 0 | O trecho recebido pode omitir formulários ou outros sinais. | [Fonte](https://www.rfc-editor.org/rfc/rfc9110) |
 <!-- rules -->
+
+## Validação reservada em 27/12/2026
+
+Os arquivos em [tests/fixtures/calibration](../tests/fixtures/calibration) foram congelados antes das mudanças. A calibração tem 50 endereços legítimos e 50 imitações. O conjunto separado de validação contém outros 60 endereços legítimos e 60 imitações. Nenhuma URL exata se repete entre os conjuntos. Os nomes das marcas podem se repetir.
+
+| Grupo | Risco alto | Atenção | Inconclusivo | Nenhum sinal relevante |
+| --- | ---: | ---: | ---: | ---: |
+| Calibração legítimos antes | 7 | 9 | 3 | 31 |
+| Calibração legítimos depois | 0 | 0 | 0 | 50 |
+| Calibração imitações antes | 18 | 4 | 0 | 28 |
+| Calibração imitações depois | 42 | 3 | 0 | 5 |
+| Validação legítimos | 0 | 2 | 0 | 58 |
+| Validação imitações | 46 | 8 | 0 | 6 |
+
+A taxa de Atenção nos legítimos foi 2/60 (3,33%). A sensibilidade para qualquer alerta nas imitações foi 54/60 (90%). Os falsos positivos foram santander.es e github.blog. As seis imitações perdidas não continham uma marca óbvia. Mantivemos os casos e os critérios após medir.
+
+Use `python -m scripts.calibrate fit` e `python -m scripts.calibrate holdout`. As imitações são nomes fictícios em .test. As evidências da calibração representam em HTML mínimo os sinais relatados na auditoria. A validação usa um título neutro e não simula falhas de rede. Mede principalmente regras de endereço com conteúdo controlado. Não representa desempenho em tráfego real. O comando manual `python -m scripts.live` usa somente os legítimos, em série, com pausa de seis segundos, fora do CI. Revise a lista primeiro. Os servidores recebem as respectivas requisições.
+
+A auditoria externa relatou 6 altos, 17 atenções, 16 inconclusivos e 6 sem sinais em 45 legítimos. A lista completa e as respostas originais não estavam disponíveis. Com apenas Office e o título Microsoft, reproduzimos Atenção em vez do risco alto relatado. Não extrapolamos o resultado dos 21 legítimos nomeados para o grupo de 45.
 
 ## Amostra sintética
 
-Execute `python -m scripts.measure` na raiz. A [amostra](../tests/fixtures/cases.json) contém 16 casos rotulados como legítimos e 16 maliciosos, todos em .test. O rótulo descreve uma situação fictícia.
-
-| Limiar lexical | VP | FP | VN | FN |
-| --- | ---: | ---: | ---: | ---: |
-| Qualquer alerta, 1 ponto | 14 | 1 | 15 | 2 |
-| Risco alto, 60 pontos | 13 | 0 | 16 | 3 |
-
-No primeiro limiar, `blog.apple.test` é um alerta indevido e `minha-entrega.test` e `conta-bloqueada.test` passam sem alerta. No segundo, a grafia `nuubank.test` também fica abaixo do corte. Os casos foram escritos para exercitar regras conhecidas. Não são independentes, aleatórios ou representativos de mensagens reais. Não medem a qualidade de RDAP, TLS, HTML ou reputação.
+A amostra lexical original de 32 endereços continua em [cases.json](../tests/fixtures/cases.json). Execute `python -m scripts.measure`. Após a mudança, houve 14 VP, zero FP, 16 VN e dois FN no limiar de um ponto. Com 60 pontos houve 13 VP, zero FP, 16 VN e três FN.
 
 ## Reputação opcional
 

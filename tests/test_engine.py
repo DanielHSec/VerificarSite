@@ -216,3 +216,26 @@ def test_hostile_terminal_characters():
     page = Page(parse("site.test"), 200, {"referrer-policy": ["\x1b[31m\u202eevil"]})
     evidence = next(f.evidence["pt"] for f in http.inspect(page) if f.id == "referrer")
     assert "\x1b" not in evidence and "\u202e" not in evidence
+
+
+def test_partial_html_retains_positive_evidence():
+    page = Page(
+        parse("https://8.8.8.8"),
+        200,
+        {"content-type": ["text/html"]},
+        b'<form action="https://outro.test"><input type=password></form>',
+        "TLSv1.3",
+        True,
+    )
+    from verificarsite.rules import finding
+
+    with (
+        patch("verificarsite.engine.fetch", return_value=page),
+        patch.object(http, "security", return_value=finding("security", "404")),
+    ):
+        result = asyncio.run(analyze(page.target.url))
+        assert result["verdict"] == "high" and result["coverage"]["failed"] == ["body"]
+        assert any(
+            f["id"] == "tls" and f["evidence"]["pt"] == "TLSv1.3"
+            for f in result["findings"]
+        )

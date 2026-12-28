@@ -16,7 +16,13 @@ def redirects(chain: list[Page]) -> list[Finding]:
     items: list[Finding] = []
     seen: set[str] = set()
     for prev, page in zip(chain, chain[1:]):
-        if prev.target.domain != page.target.domain and "changed" not in seen:
+        if (
+            prev.target.domain != page.target.domain
+            and "changed" not in seen
+            and not (
+                address.owners(prev.target.host) & address.owners(page.target.host)
+            )
+        ):
             items.append(
                 finding(
                     "changed", prev.target.domain + " → " + page.target.domain, "sinal"
@@ -48,7 +54,9 @@ def inspect(page: Page) -> list[Finding]:
     out = [
         finding("route", str(page.status))
         if 200 <= page.status < 300
-        else failed("route", "response", str(page.status)),
+        else failed(
+            "route", "robots" if page.status == 403 else "response", str(page.status)
+        ),
         finding("tls", page.tls or bi("HTTP sem TLS.", "HTTP without TLS.")),
     ]
     for code, header in HEADERS.items():
@@ -77,6 +85,8 @@ def inspect(page: Page) -> list[Finding]:
 async def security(origin: str) -> Finding:
     try:
         page = await fetch(origin + "/.well-known/security.txt", follow=False)
+        if page.partial:
+            raise Failure("size")
         if page.status == 404:
             return finding("security", "HTTP 404")
         if page.status != 200 or not page.header("content-type").lower().startswith(

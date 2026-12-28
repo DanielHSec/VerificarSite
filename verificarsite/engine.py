@@ -3,7 +3,7 @@ from typing import Any
 
 from .checks import address, content, dns, http, registry, reputation
 from .network import TOTAL, Failure, Page, fetch
-from .rules import Finding, failed, report
+from .rules import Finding, bi, failed, finding, report
 from .validation import parse
 
 PAGE_CHECKS = (*http.CODES, *content.CODES, "security")
@@ -16,9 +16,41 @@ async def visit(
         page = await fetch(url, chain, answers=answers)
     except Failure as exc:
         detail = str(exc.args[1]) if len(exc.args) > 1 else ""
-        return [failed(code, exc.args[0], detail) for code in PAGE_CHECKS]
+        failed_items = [failed(code, exc.args[0], detail) for code in PAGE_CHECKS]
+        if exc.args[0] == "certificate":
+            reasons = {
+                "10": bi(
+                    "Expirado segundo o relógio local",
+                    "Expired according to local clock",
+                ),
+                "18": bi("Certificado autoassinado", "Self-signed certificate"),
+                "62": bi("Nome incorreto", "Hostname mismatch"),
+                "64": bi("IP incorreto", "IP mismatch"),
+                "9": bi(
+                    "Ainda não válido. Confira o relógio.",
+                    "Not yet valid. Check local clock.",
+                ),
+            }
+            reason = reasons.get(
+                detail,
+                bi(
+                    "Cadeia de confiança não confirmada.",
+                    "Trust chain could not be verified.",
+                ),
+            )
+            failed_items.insert(
+                0,
+                finding(
+                    "certificate",
+                    reason,
+                    "sinal" if detail in {"10", "18", "62", "64"} else "informativo",
+                ),
+            )
+        return failed_items
     completed.extend(http.inspect(page))
     completed.extend(content.inspect(page))
+    if page.partial:
+        completed.append(failed("body", "size"))
     if page.target.scheme == "https":
         completed.append(await http.security(page.target.origin))
     else:

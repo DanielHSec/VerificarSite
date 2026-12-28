@@ -16,6 +16,8 @@ async def lookup(domain: str) -> Finding:
         page = await fetch(
             VT + "/api/v3/domains/" + domain, follow=False, key=os.environ["VT_API_KEY"]
         )
+        if page.partial:
+            raise Failure("size")
         if page.status != 200:
             return failed("reputation", "quota" if page.status == 429 else "response")
         stats = json.loads(page.body)["data"]["attributes"]["last_analysis_stats"]

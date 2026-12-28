@@ -33,6 +33,7 @@ class Page:
     headers: dict[str, list[str]] = field(default_factory=dict)
     body: bytes = b""
     tls: str = ""
+    partial: bool = False
 
     def header(self, name: str) -> str:
         return self.headers.get(name, [""])[0]
@@ -132,20 +133,45 @@ def certificate(writer: asyncio.StreamWriter) -> str:
     )
 
 
-def decode(data: bytes, encoding: str) -> bytes:
-    if len(data) > MAX_BODY:
-        raise Failure("size")
+def decode_prefix(
+    data: bytes, encoding: str, truncated: bool = False
+) -> tuple[bytes, bool]:
+    """Bound encoded input and decoded output independently, including compressed bombs."""
+    truncated = truncated or len(data) > MAX_BODY
+    data = data[:MAX_BODY]
     if encoding in ("", "identity"):
-        return data
+        return data, truncated
     if encoding not in ("gzip", "deflate"):
         raise Failure("encoding")
     decoder = zlib.decompressobj(31 if encoding == "gzip" else 15)
-    output = decoder.decompress(data, MAX_BODY + 1)
-    if len(output) > MAX_BODY or decoder.unconsumed_tail:
-        raise Failure("size")
-    if not decoder.eof or decoder.unused_data:
+    output = decoder.decompress(data, MAX_BODY)
+    if decoder.unused_data:
         raise Failure("encoding")
-    return output
+    if (
+        truncated
+        or decoder.unconsumed_tail
+        or (not decoder.eof and len(output) == MAX_BODY)
+    ):
+        return output, True
+    if not decoder.eof:
+        raise Failure("encoding")
+    return output, False
+
+
+def decode(data: bytes, encoding: str) -> bytes:
+    body, partial = decode_prefix(data, encoding)
+    if partial:
+        raise Failure("size")
+    return body
+
+
+def finish(page: Page, data: bytearray, truncated: bool) -> Page:
+    page.body, page.partial = decode_prefix(
+        bytes(data),
+        ",".join(page.headers.get("content-encoding", [])).lower(),
+        truncated,
+    )
+    return page
 
 
 async def exchange(target: Target, ip: str, key: str = "") -> Page:
@@ -178,6 +204,8 @@ async def exchange(target: Target, ip: str, key: str = "") -> Page:
                 chunk = await reader.read(16384)
                 received += len(chunk)
                 if received > MAX_BODY + 2 * MAX_HEADERS:
+                    if page:
+                        return finish(page, data, True)
                     raise Failure("size")
                 client.receive_data(chunk)
             elif isinstance(event, h11.Response):
@@ -189,15 +217,12 @@ async def exchange(target: Target, ip: str, key: str = "") -> Page:
                 if page.status in REDIRECTS:
                     return page
             elif isinstance(event, h11.Data):
-                data.extend(event.data)
-                if len(data) > MAX_BODY:
-                    raise Failure("size")
+                available = MAX_BODY - len(data)
+                data.extend(event.data[:available])
+                if len(event.data) > available and page:
+                    return finish(page, data, True)
             elif isinstance(event, h11.EndOfMessage) and page:
-                page.body = decode(
-                    bytes(data),
-                    ",".join(page.headers.get("content-encoding", [])).lower(),
-                )
-                return page
+                return finish(page, data, False)
             elif not isinstance(event, h11.InformationalResponse):
                 raise Failure("response")
     finally:

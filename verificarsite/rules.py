@@ -1,7 +1,7 @@
 """Deterministic policy. Never subtract points for hygiene or missing data."""
 
 import unicodedata
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 from .validation import Target
@@ -491,12 +491,70 @@ VERDICTS = {
 }
 
 
+# Technical observations cannot create a scam warning on their own.
+CONTEXT = {"hidden", "refresh", "changed", "encoded", "title"}
+IDENTITY = {"typo", "homograph", "mixed", "brand"}
+ESSENTIAL = {"A", "AAAA", "tls", "route", "registration", "sensitive", "body"}
+RULES["certificate"] = Rule(
+    "http",
+    25,
+    bi("Certificado recusado", "Certificate rejected"),
+    bi(
+        "O TLS não confirmou a identidade do destino. Confira o relógio e a rede antes de atribuir a causa ao site.",
+        "TLS could not establish the destination identity. Check local time and network before blaming the site.",
+    ),
+    STOP,
+    TLS,
+)
+RULES["body"] = Rule(
+    "http",
+    0,
+    bi("Leitura parcial", "Partial read"),
+    bi(
+        "O trecho recebido pode omitir formulários ou outros sinais.",
+        "The captured prefix may omit forms or other signals.",
+    ),
+    CHECK,
+    HTTP,
+)
+ERRORS["robots"] = bi(
+    "O site bloqueou a leitura automática.", "The site blocked automated reading."
+)
+
+
+def calibrate(items: list[Finding]) -> list[Finding]:
+    anchors = {
+        f.id for f in items if f.weight >= 25 and f.id not in CONTEXT | {"certificate"}
+    }
+    identity = max((f.weight for f in items if f.id in IDENTITY), default=0)
+    seen = set()
+    out = []
+    for f in items:
+        if not f.weight:
+            out.append(f)
+            continue
+        group = "identity" if f.id in IDENTITY else f.id
+        suppressed = (
+            group in seen
+            or (f.id in IDENTITY and f.weight < identity)
+            or (f.id in CONTEXT and not anchors)
+            or (f.id == "title" and identity > 0)
+        )
+        if suppressed:
+            out.append(replace(f, weight=0, severity="info", state="informativo"))
+        else:
+            seen.add(group)
+            out.append(f)
+    return out
+
+
 def report(
     target: Target,
     items: list[Finding],
     chain: list[dict[str, Any]],
     demo: bool = False,
 ) -> dict[str, Any]:
+    items = calibrate(items)
     missing = [f.id for f in items if f.state == "falhou"]
     score = sum(f.weight for f in items)
     result = (
@@ -505,7 +563,7 @@ def report(
         else "attention"
         if score
         else "unknown"
-        if missing
+        if ESSENTIAL.intersection(missing)
         else "clear"
     )
     label, action = VERDICTS[result]

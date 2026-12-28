@@ -1,0 +1,19 @@
+{
+  "santander.com": {"title":"Santander"},
+  "amazon.co.uk": {"title":"Amazon"},
+  "amazon.de": {"title":"Amazon"},
+  "mercadopago.com": {"title":"Mercado Pago"},
+  "paypal.me": {"title":"PayPal"},
+  "office.com": {"title":"Microsoft"},
+  "pt.wikipedia.org/wiki/Nubank": {"title":"Nubank"},
+  "gov.br": {"markup":"<iframe hidden></iframe>"},
+  "correios.com.br": {"markup":"<iframe hidden></iframe>"},
+  "paypal.com": {"markup":"<iframe hidden></iframe>"},
+  "youtube.com": {"markup":"<iframe hidden></iframe>"},
+  "g1.globo.com": {"markup":"<iframe hidden></iframe>"},
+  "serasa.com.br": {"markup":"<iframe hidden></iframe>"},
+  "outlook.com": {"redirect":"outlook.live.com"},
+  "wikipedia.org": {"failure":"security"},
+  "picpay.com": {"failure":"security"},
+  "sp.gov.br": {"failure":"security"}
+}

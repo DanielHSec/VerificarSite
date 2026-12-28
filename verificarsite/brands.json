@@ -1,21 +1,522 @@
 {
-  "version": 1,
+  "version": 2,
   "sources": {
-    "nubank": ["https://nubank.com.br/"],
-    "itau": ["https://www.itau.com.br/"],
-    "bradesco": ["https://banco.bradesco/", "https://www.bradesco.com.br/"],
-    "santander": ["https://www.santander.com.br/"],
-    "caixa": ["https://www.caixa.gov.br/"],
-    "bancodobrasil": ["https://www.bb.com.br/"],
-    "correios": ["https://www.correios.com.br/"],
-    "govbr": ["https://www.gov.br/"],
-    "mercadolivre": ["https://www.mercadolivre.com.br/"],
-    "mercadopago": ["https://www.mercadopago.com.br/"],
-    "magalu": ["https://www.magazineluiza.com.br/", "https://www.magalu.com/"],
-    "amazon": ["https://www.amazon.com.br/", "https://www.amazon.com/"],
-    "apple": ["https://www.apple.com/", "https://www.icloud.com/"],
-    "paypal": ["https://www.paypal.com/"],
-    "google": ["https://www.google.com/", "https://www.google.com.br/"],
-    "microsoft": ["https://www.microsoft.com/", "https://microsoftonline.com/", "https://www.live.com/"]
-  }
+    "nubank": [
+      "https://nubank.com.br/",
+      "https://nu.com.br/",
+      "https://nu.com.mx/",
+      "https://nu.com.co/"
+    ],
+    "itau": [
+      "https://itau.com.br/",
+      "https://itau.com.uy/",
+      "https://itau.cl/",
+      "https://itau.com.py/"
+    ],
+    "bradesco": [
+      "https://banco.bradesco/",
+      "https://bradesco.com.br/"
+    ],
+    "santander": [
+      "https://santander.com.br/",
+      "https://santander.com/",
+      "https://santander.co.uk/",
+      "https://bancosantander.es/",
+      "https://santander.pt/",
+      "https://santander.com.mx/"
+    ],
+    "caixa": [
+      "https://caixa.gov.br/"
+    ],
+    "bancodobrasil": [
+      "https://bb.com.br/"
+    ],
+    "correios": [
+      "https://correios.com.br/"
+    ],
+    "govbr": [
+      "https://gov.br/"
+    ],
+    "mercadolivre": [
+      "https://mercadolivre.com.br/",
+      "https://mercadolibre.com/",
+      "https://mercadolibre.com.ar/",
+      "https://mercadolibre.com.mx/"
+    ],
+    "mercadopago": [
+      "https://mercadopago.com.br/",
+      "https://mercadopago.com/",
+      "https://mercadopago.com.ar/",
+      "https://mercadopago.com.mx/"
+    ],
+    "magalu": [
+      "https://magazineluiza.com.br/",
+      "https://magalu.com/"
+    ],
+    "amazon": [
+      "https://amazon.com.br/",
+      "https://amazon.com/",
+      "https://amazon.co.uk/",
+      "https://amazon.de/",
+      "https://amazon.fr/",
+      "https://amazon.it/",
+      "https://amazon.es/",
+      "https://amazon.co.jp/",
+      "https://amazon.ca/",
+      "https://amazon.com.au/",
+      "https://amazon.in/",
+      "https://amazon.nl/",
+      "https://amazon.com.mx/",
+      "https://amazon.com.tr/",
+      "https://amazon.ae/",
+      "https://amazon.pl/",
+      "https://amazon.se/",
+      "https://amazon.sg/",
+      "https://amazon.sa/",
+      "https://amazon.eg/",
+      "https://amazon.com.be/",
+      "https://amazon.ie/",
+      "https://amazon.co.za/"
+    ],
+    "apple": [
+      "https://apple.com/",
+      "https://icloud.com/"
+    ],
+    "paypal": [
+      "https://paypal.com/",
+      "https://paypal.me/"
+    ],
+    "google": [
+      "https://google.com/",
+      "https://google.com.br/",
+      "https://google.co.uk/",
+      "https://google.de/",
+      "https://google.fr/",
+      "https://google.es/",
+      "https://google.co.jp/"
+    ],
+    "microsoft": [
+      "https://microsoft.com/",
+      "https://microsoftonline.com/",
+      "https://live.com/",
+      "https://office.com/",
+      "https://outlook.com/",
+      "https://office365.com/",
+      "https://microsoft365.com/",
+      "https://cloud.microsoft/",
+      "https://outlook.office.com/",
+      "https://hotmail.com/"
+    ],
+    "picpay": [
+      "https://picpay.com/"
+    ],
+    "bancointer": [
+      "https://inter.co/",
+      "https://bancointer.com.br/"
+    ],
+    "sicoob": [
+      "https://sicoob.com.br/"
+    ],
+    "sicredi": [
+      "https://sicredi.com.br/"
+    ],
+    "serasa": [
+      "https://serasa.com.br/",
+      "https://serasaexperian.com.br/"
+    ],
+    "receitafederal": [
+      "https://receita.fazenda.gov.br/",
+      "https://receita.economia.gov.br/",
+      "https://gov.br/receitafederal/"
+    ],
+    "meuinss": [
+      "https://inss.gov.br/",
+      "https://meu.inss.gov.br/",
+      "https://gov.br/inss/"
+    ],
+    "detran": [
+      "https://detran.sp.gov.br/",
+      "https://detran.rj.gov.br/",
+      "https://detran.mg.gov.br/",
+      "https://detran.pr.gov.br/",
+      "https://detran.rs.gov.br/",
+      "https://detran.ba.gov.br/"
+    ],
+    "c6bank": [
+      "https://c6bank.com.br/"
+    ],
+    "pagbank": [
+      "https://pagbank.com.br/",
+      "https://pagseguro.uol.com.br/"
+    ],
+    "neon": [
+      "https://neon.com.br/"
+    ],
+    "bancopan": [
+      "https://bancopan.com.br/"
+    ],
+    "banrisul": [
+      "https://banrisul.com.br/"
+    ],
+    "safra": [
+      "https://safra.com.br/"
+    ],
+    "btgpactual": [
+      "https://btgpactual.com/"
+    ],
+    "xp": [
+      "https://xpi.com.br/"
+    ],
+    "stone": [
+      "https://stone.com.br/"
+    ],
+    "sumup": [
+      "https://sumup.com/",
+      "https://sumup.com.br/"
+    ],
+    "willbank": [
+      "https://willbank.com.br/"
+    ],
+    "wise": [
+      "https://wise.com/"
+    ],
+    "revolut": [
+      "https://revolut.com/"
+    ],
+    "stripe": [
+      "https://stripe.com/"
+    ],
+    "mastercard": [
+      "https://mastercard.com/",
+      "https://mastercard.com.br/"
+    ],
+    "visa": [
+      "https://visa.com/",
+      "https://visa.com.br/"
+    ],
+    "bancocentral": [
+      "https://bcb.gov.br/"
+    ],
+    "tse": [
+      "https://tse.jus.br/"
+    ],
+    "dhl": [
+      "https://dhl.com/"
+    ],
+    "fedex": [
+      "https://fedex.com/"
+    ],
+    "ups": [
+      "https://ups.com/"
+    ],
+    "jadlog": [
+      "https://jadlog.com.br/"
+    ],
+    "loggi": [
+      "https://loggi.com/"
+    ],
+    "totalexpress": [
+      "https://totalexpress.com.br/"
+    ],
+    "shopee": [
+      "https://shopee.com.br/",
+      "https://shopee.sg/",
+      "https://shopee.com.my/",
+      "https://shopee.co.id/",
+      "https://shopee.ph/",
+      "https://shopee.co.th/",
+      "https://shopee.vn/"
+    ],
+    "shein": [
+      "https://shein.com/"
+    ],
+    "americanas": [
+      "https://americanas.com.br/"
+    ],
+    "carrefour": [
+      "https://carrefour.com.br/",
+      "https://carrefour.com/"
+    ],
+    "kabum": [
+      "https://kabum.com.br/"
+    ],
+    "ifood": [
+      "https://ifood.com.br/"
+    ],
+    "rappi": [
+      "https://rappi.com.br/",
+      "https://rappi.com/"
+    ],
+    "uber": [
+      "https://uber.com/",
+      "https://ubereats.com/"
+    ],
+    "airbnb": [
+      "https://airbnb.com/",
+      "https://airbnb.com.br/"
+    ],
+    "booking": [
+      "https://booking.com/"
+    ],
+    "netshoes": [
+      "https://netshoes.com.br/"
+    ],
+    "fastshop": [
+      "https://fastshop.com.br/"
+    ],
+    "claro": [
+      "https://claro.com.br/",
+      "https://claro.com.co/"
+    ],
+    "vivo": [
+      "https://vivo.com.br/"
+    ],
+    "oi": [
+      "https://oi.com.br/"
+    ],
+    "tim": [
+      "https://tim.com.br/",
+      "https://tim.it/"
+    ],
+    "telefonica": [
+      "https://telefonica.com/",
+      "https://telefonica.com.br/"
+    ],
+    "netflix": [
+      "https://netflix.com/"
+    ],
+    "spotify": [
+      "https://spotify.com/"
+    ],
+    "disneyplus": [
+      "https://disneyplus.com/",
+      "https://disney.com/"
+    ],
+    "globoplay": [
+      "https://globo.com/"
+    ],
+    "primevideo": [
+      "https://primevideo.com/"
+    ],
+    "youtube": [
+      "https://youtube.com/",
+      "https://youtu.be/"
+    ],
+    "whatsapp": [
+      "https://whatsapp.com/",
+      "https://wa.me/"
+    ],
+    "facebook": [
+      "https://facebook.com/",
+      "https://fb.com/",
+      "https://messenger.com/"
+    ],
+    "instagram": [
+      "https://instagram.com/"
+    ],
+    "tiktok": [
+      "https://tiktok.com/"
+    ],
+    "linkedin": [
+      "https://linkedin.com/"
+    ],
+    "telegram": [
+      "https://telegram.org/",
+      "https://t.me/"
+    ],
+    "discord": [
+      "https://discord.com/",
+      "https://discord.gg/"
+    ],
+    "twitter": [
+      "https://x.com/",
+      "https://twitter.com/"
+    ],
+    "pinterest": [
+      "https://pinterest.com/"
+    ],
+    "reddit": [
+      "https://reddit.com/"
+    ],
+    "github": [
+      "https://github.com/"
+    ],
+    "gitlab": [
+      "https://gitlab.com/"
+    ],
+    "dropbox": [
+      "https://dropbox.com/"
+    ],
+    "adobe": [
+      "https://adobe.com/"
+    ],
+    "samsung": [
+      "https://samsung.com/"
+    ],
+    "openai": [
+      "https://openai.com/",
+      "https://chatgpt.com/"
+    ],
+    "zoom": [
+      "https://zoom.us/",
+      "https://zoom.com/"
+    ],
+    "mozilla": [
+      "https://mozilla.org/",
+      "https://firefox.com/"
+    ],
+    "cloudflare": [
+      "https://cloudflare.com/"
+    ],
+    "oracle": [
+      "https://oracle.com/"
+    ],
+    "steam": [
+      "https://steampowered.com/",
+      "https://steamcommunity.com/"
+    ],
+    "playstation": [
+      "https://playstation.com/"
+    ],
+    "nintendo": [
+      "https://nintendo.com/"
+    ],
+    "yahoo": [
+      "https://yahoo.com/"
+    ],
+    "canva": [
+      "https://canva.com/"
+    ]
+  },
+  "references": {
+    "paypal.me": "https://www.paypal.com/paypalme",
+    "bancosantander.es": "https://www.bancosantander.es/aviso-legal",
+    "mercadopago.com": "https://www.mercadopago.com/index.html",
+    "microsoftonline.com": "https://login.microsoftonline.com/",
+    "cloud.microsoft": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-unified-domains",
+    "amazon.de": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.fr": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.es": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.co.uk": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.it": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.co.jp": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.ca": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.com": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.in": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.com.mx": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "amazon.com.au": "https://docs.business.amazon.com/docs/amazon-business-urls"
+  },
+  "aliases": {
+    "bancointer": [
+      "inter"
+    ],
+    "meuinss": [
+      "inss"
+    ],
+    "receitafederal": [
+      "receita"
+    ],
+    "magalu": [
+      "magazineluiza"
+    ],
+    "apple": [
+      "appleid",
+      "icloud"
+    ],
+    "facebook": [
+      "messenger"
+    ],
+    "microsoft": [
+      "outlook",
+      "hotmail"
+    ],
+    "google": [
+      "gmail"
+    ],
+    "pagbank": [
+      "pagseguro"
+    ],
+    "globoplay": [
+      "globo"
+    ],
+    "mercadolivre": [
+      "mercadolibre"
+    ],
+    "instagram": [
+      "insta"
+    ]
+  },
+  "common": [
+    "caixa",
+    "inter",
+    "claro",
+    "vivo",
+    "oi",
+    "apple",
+    "receita",
+    "neon",
+    "stone",
+    "wise",
+    "visa",
+    "tim",
+    "xp",
+    "zoom",
+    "booking",
+    "discord",
+    "steam",
+    "ups",
+    "globo"
+  ],
+  "lures": [
+    "pix",
+    "boleto",
+    "fatura",
+    "rastreio",
+    "rastrear",
+    "pagamento",
+    "resgate",
+    "login",
+    "entrega",
+    "taxa",
+    "senha",
+    "atualizar",
+    "atualize",
+    "atualiza",
+    "seguranca",
+    "suporte",
+    "multa",
+    "faturas",
+    "token",
+    "premio",
+    "premios",
+    "cpf",
+    "confirmar",
+    "confirma",
+    "cadastro",
+    "recarga",
+    "chave",
+    "desconto",
+    "promocao",
+    "saldo",
+    "desbloqueio",
+    "desbloquear",
+    "beneficio",
+    "cartao",
+    "limpanome",
+    "validacao",
+    "verificar",
+    "acesso",
+    "entrar",
+    "autenticacao",
+    "validar",
+    "conta",
+    "contas",
+    "beneficio",
+    "recuperar",
+    "renovacao",
+    "pendente",
+    "urgente",
+    "encomenda",
+    "premio"
+  ]
 }
