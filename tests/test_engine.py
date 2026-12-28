@@ -239,3 +239,21 @@ def test_partial_html_retains_positive_evidence():
             f["id"] == "tls" and f["evidence"]["pt"] == "TLSv1.3"
             for f in result["findings"]
         )
+
+
+def test_only_abuse_contacts():
+    fields = [["email", {}, "text", "user@private.test"]]
+    person = {"roles": ["registrant"], "vcardArray": ["vcard", fields]}
+    abuse = {
+        "roles": ["abuse"],
+        "vcardArray": ["vcard", [["email", {}, "text", "abuse@provider.test"]]],
+    }
+    assert registry.abuse_contact({"entities": [person]}) is None
+    assert (
+        registry.abuse_contact({"entities": [{"entities": [abuse]}]})
+        == "abuse@provider.test"
+    )
+    fields[0][3] = "abuse@provider.test\r\nBcc: address@another.test"
+    person["roles"] = ["abuse"]
+    assert registry.abuse_contact({"entities": [person]}) is None
+    assert registry.abuse_contact({"entities": [None, {"vcardArray": 1}]}) is None

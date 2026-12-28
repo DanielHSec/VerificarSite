@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import UTC, datetime
 
 from ..network import Failure, fetch
@@ -17,7 +18,7 @@ async def data(url: str) -> dict:
     return result
 
 
-async def registration(domain: str) -> Finding:
+async def registration(domain: str, contacts: list[Finding] | None = None) -> Finding:
     try:
         base = "https://rdap.registro.br/"
         if not domain.endswith(".br"):
@@ -33,6 +34,8 @@ async def registration(domain: str) -> Finding:
         result = await data(base.rstrip("/") + "/domain/" + domain)
         if result["ldhName"].lower().rstrip(".") != domain:
             return failed("registration", "registry")
+        if contacts is not None and (mail := abuse_contact(result)):
+            contacts.append(finding("abuse", mail))
         raw = next(
             e["eventDate"]
             for e in result["events"]
@@ -58,3 +61,37 @@ async def registration(domain: str) -> Finding:
         RecursionError,
     ):
         return failed("registration", "registry")
+
+
+def abuse_contact(record: dict, depth: int = 0) -> str | None:
+    """Read only explicit abuse-role mailboxes. Ignore registrant contacts."""
+    entities = record.get("entities")
+    if depth > 2 or not isinstance(entities, list):
+        return None
+    for obj in entities[:30]:
+        if not isinstance(obj, dict):
+            continue
+        roles, card = obj.get("roles"), obj.get("vcardArray")
+        if (
+            isinstance(roles, list)
+            and "abuse" in roles
+            and isinstance(card, list)
+            and len(card) == 2
+            and card[0] == "vcard"
+            and isinstance(card[1], list)
+        ):
+            for row in card[1][:40]:
+                if (
+                    isinstance(row, list)
+                    and len(row) == 4
+                    and row[0] == "email"
+                    and isinstance(row[3], str)
+                    and re.fullmatch(
+                        r"[A-Za-z0-9_.+-]{1,64}@[A-Za-z0-9.-]{1,180}\.[A-Za-z]{2,24}",
+                        row[3],
+                    )
+                ):
+                    return row[3]
+        if nested := abuse_contact(obj, depth + 1):
+            return nested
+    return None

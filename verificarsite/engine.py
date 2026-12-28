@@ -67,10 +67,13 @@ async def analyze(raw: str) -> dict[str, Any]:
         codes = () if t.literal else ("A", "AAAA", *dns.TYPES, "registration")
         items.extend(failed(k, "blocked") for k in (*codes, *PAGE_CHECKS))
     else:
+        contacts: list[Finding] = []
         jobs: dict[str, asyncio.Task[Finding]] = {}
         if not t.literal:
             jobs = {k: asyncio.create_task(dns.record(t.domain, k)) for k in dns.TYPES}
-            jobs["registration"] = asyncio.create_task(registry.registration(t.domain))
+            jobs["registration"] = asyncio.create_task(
+                registry.registration(t.domain, contacts)
+            )
             if reputation.enabled():
                 jobs["reputation"] = asyncio.create_task(reputation.lookup(t.domain))
         completed: list[Finding] = []
@@ -90,6 +93,7 @@ async def analyze(raw: str) -> dict[str, Any]:
             failed(k, "timeout") if v in pending else v.result()
             for k, v in jobs.items()
         )
+        items.extend(contacts)
         if site in pending:
             done = {f.id for f in completed}
             items.extend(completed)

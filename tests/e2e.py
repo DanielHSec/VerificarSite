@@ -287,3 +287,16 @@ def test_mail(browser, server):
     )
     assert not posts
     page.close()
+
+
+def test_kit(browser, server):
+    page = browser.new_page()
+    page.goto(server)
+    page.fill("#url", "https://nubank-pix.test/x?secret=token")
+    page.click("#submit")
+    page.wait_for_selector("#result h1", timeout=3000)
+    assert page.locator("#draft").count() == 1
+    draft = page.input_value("#draft")
+    assert "nubank-pix.test" in draft and "secret" not in draft and "token" not in draft
+    assert not page.locator("#result form,#result a[href^='mailto:']").count()
+    page.close()

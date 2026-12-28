@@ -230,6 +230,7 @@ function render(data, focus = true) {
     row.append(col, info);
     out.append(row);
   }
+  if (signals.length && !data.demo) kit(data, signals, out);
   if (data.chain.length) {
     out.append(node("h2", t("steps")));
     const steps = node("ol", "", "hops");
@@ -492,3 +493,76 @@ $("#eml").onchange = async (event) => {
     invalid();
   }
 };
+
+function kit(data, signals, out) {
+  const choose = (pt, en) => (lang === "pt" ? pt : en);
+  const box = node("details");
+  box.append(node("summary", choose("Preparar denúncia", "Prepare a report")));
+  const addr = data.findings.find((f) => f.id === "abuse");
+  box.append(
+    node(
+      "p",
+      choose(
+        "Confirme o contato de abuso no RDAP. ",
+        "Verify the abuse contact in RDAP. ",
+      ) +
+        (addr?.evidence[lang] ||
+          choose("Contato indisponível.", "Contact unavailable.")),
+    ),
+  );
+  const guide = node(
+    "a",
+    choose("Como notificar o CERT.br", "CERT.br reporting guide"),
+  );
+  guide.href = "https://cert.br/docs/notificacoes/";
+  guide.target = "_blank";
+  guide.rel = "noopener noreferrer";
+  box.append(
+    guide,
+    node(
+      "p",
+      choose(
+        "Se houve pagamento, avise o banco pelo aplicativo oficial. Denuncie também na plataforma que recebeu a mensagem.",
+        "If you paid, contact your bank through its official app. Report the message in the receiving platform too.",
+      ),
+    ),
+  );
+  const label = node(
+    "label",
+    choose(
+      "Revise e copie. Nada será enviado.",
+      "Review and copy. Nothing will be sent.",
+    ),
+  );
+  label.htmlFor = "draft";
+  const draft = node("textarea");
+  draft.id = "draft";
+  draft.rows = 7;
+  draft.maxLength = 4096;
+  draft.spellcheck = false;
+  draft.autocomplete = "off";
+  draft.value = [
+    choose(
+      "Solicito revisão de uma possível fraude.",
+      "Please review a possible scam.",
+    ),
+    data.host || data.kind,
+    ...signals
+      .slice(0, 10)
+      .map(
+        (f) =>
+          f.id +
+          " · " +
+          f.title[lang] +
+          (data.kind
+            ? ""
+            : " · " + f.evidence[lang].replace(/[\r\n]/g, " ").slice(0, 140)),
+      ),
+    choose(
+      "Estes indícios não comprovam fraude.",
+      "These findings do not prove fraud.",
+    ),
+  ].join("\n");
+  box.append(label, draft);
+  out.append(box);
+}
