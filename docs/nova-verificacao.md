@@ -8,8 +8,12 @@ Acrescente em tests/test_engine.py e rode `python -m pytest -q tests/test_engine
 
 ```python
 def test_html_language():
-    page = Page(parse("escola.test"), 200, {"content-type": ["text/html"]},
-                b'<html lang="pt-BR"><title>Escola</title></html>')
+    page = Page(
+        parse("escola.test"),
+        200,
+        {"content-type": ["text/html"]},
+        b'<html lang="pt-BR"><title>Escola</title></html>',
+    )
     item = next(f for f in content.inspect(page) if f.id == "language")
     assert item.evidence["pt"] == "pt-BR"
     assert item.weight == 0
@@ -21,9 +25,12 @@ Em verificarsite/rules.py, após a definição de RULES, adicione uma entrada. A
 
 ```python
 RULES["language"] = Rule(
-    "content", 0, bi("Idioma declarado", "Declared language"),
+    "content",
+    0,
+    bi("Idioma declarado", "Declared language"),
     bi("O atributo lang indica o idioma.", "The lang attribute indicates language."),
-    TECH, "https://html.spec.whatwg.org/multipage/dom.html#attr-lang",
+    TECH,
+    "https://html.spec.whatwg.org/multipage/dom.html#attr-lang",
 )
 ```
 
