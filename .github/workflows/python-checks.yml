@@ -116,7 +116,7 @@ jobs:
           set -euo pipefail
           git diff --quiet HEAD^1 HEAD -- release.txt && exit 0
           tag=$(cat release.txt)
-          case "$tag" in v1.0.0|v1.1.0) ;; *) exit 1 ;; esac
+          case "$tag" in v1.0.0|v1.1.0|v1.2.0) ;; *) exit 1 ;; esac
           grep -Fx "version = \"${tag#v}\"" pyproject.toml
           if ! gh release view "$tag" >/dev/null 2>&1; then
             test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
@@ -198,7 +198,7 @@ jobs:
           SITE: ${{ steps.site.outputs.page_url }}
         run: |
           set -euo pipefail
-          for path in release.txt index.html static/demos.json static/catalog.js static/app.js; do
+          for path in release.txt index.html manifest.webmanifest sw.js static/demos.json static/catalog.js static/app.js static/readers.js static/lexical.js; do
             for delay in 1 2 4 8 16; do
               if curl -fsS "${SITE%/}/$path?rev=$GITHUB_SHA" | cmp - "dist/pages/$path"; then break; fi
               sleep "$delay"
