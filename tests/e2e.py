@@ -662,3 +662,33 @@ def test_reject_bad_shares(browser, static_site):
     assert status == [400, 400, 400, 400, 405]
     page.context.set_offline(False)
     page.close()
+
+
+def test_message_regression_a(browser, server):
+    from pathlib import Path
+
+    page = browser.new_page()
+    page.goto(server)
+    page.evaluate("loadLexical()")
+    cases = json.loads(Path("docs/avaliacao-120.json").read_text())["errors"]
+    messages = [
+        (s, group == "positivas")
+        for group, _, s, _ in cases
+        if group in ("positivas", "negativas")
+    ]
+    messages.extend(
+        [
+            ("Nunca passe senha. Mas envie o token aqui para o suporte.", True),
+            ("Seu investimento não garante rentabilidade.", False),
+            ("Mãe, troquei o telefone e a fatura já foi paga.", False),
+            ("Seu pedido foi entregue. Pagamento confirmado.", False),
+            ("Desconfie de dinheiro fácil. O banco nunca pede código.", False),
+        ]
+    )
+    missed = [
+        s
+        for s, expected in messages
+        if bool(page.evaluate("s=>message(s).score", s)) != expected
+    ]
+    page.close()
+    assert not missed
