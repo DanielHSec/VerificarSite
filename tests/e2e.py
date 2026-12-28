@@ -692,3 +692,13 @@ def test_message_regression_a(browser, server):
     ]
     page.close()
     assert not missed
+
+
+def test_language_name_matches_visible_label(browser, static_site):
+    page = browser.new_page()
+    for route, code in [("", "EN"), ("en/", "PT")]:
+        page.goto(static_site + route)
+        button = page.locator("#lang")
+        expect(button).to_have_text(code)
+        assert button.get_attribute("aria-label").startswith(code + " ")
+    page.close()

@@ -231,7 +231,7 @@ function translate() {
   });
   $("#lang").lang = lang === "pt" ? "en" : "pt-BR";
   $("#lang").textContent = lang === "pt" ? "EN" : "PT";
-  $("#lang").ariaLabel = lang === "pt" ? "English" : "Português";
+  $("#lang").ariaLabel = lang === "pt" ? "EN · English" : "PT · Português";
   $("#theme").ariaLabel = t(
     root.classList.contains("light") ? "dark" : "light",
   );
