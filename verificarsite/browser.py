@@ -20,6 +20,8 @@ def catalog_js() -> str:
         aliases=address.ALIASES,
         common=sorted(address.COMMON),
         lures=sorted(address.LURES),
+        themes=address.CONFIG["themes"],
+        connectors=address.CONFIG["connectors"],
         short=address.SHORT,
         local=LOCAL,
         shapes={chr(key): value for key, value in address.CONFUSABLES.items()},

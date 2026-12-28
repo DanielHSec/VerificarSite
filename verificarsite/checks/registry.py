@@ -37,10 +37,15 @@ async def registration(domain: str, contacts: list[Finding] | None = None) -> Fi
         if contacts is not None and (mail := abuse_contact(result)):
             contacts.append(finding("abuse", mail))
         raw = next(
-            e["eventDate"]
-            for e in result["events"]
-            if e["eventAction"] == "registration"
+            (
+                e.get("eventDate")
+                for e in result.get("events", [])
+                if e.get("eventAction") == "registration"
+            ),
+            None,
         )
+        if not raw:
+            return failed("registration_date", "registry")
         age = (datetime.now(UTC) - datetime.fromisoformat(raw)).days
         if age < 0:
             return failed("registration", "registry")

@@ -47,49 +47,112 @@ const aliases = Object.entries(catalog.aliases).map(([alias, key]) => [
   shape(alias),
 ]);
 const words = (s) => s.toLowerCase().match(/[\p{Letter}\p{Number}]+/gu) || [];
-function identity(name, path, owns) {
+const vocabulary = new Set([
+  ...catalog.lures,
+  ...catalog.themes,
+  ...catalog.connectors,
+]);
+function splitKnown(word) {
+  const parts = new Map([[word.length, []]]);
+  for (let i = word.length - 1; i >= 0; i--) {
+    for (let j = word.length; j > i; j--) {
+      if (parts.has(j) && vocabulary.has(word.slice(i, j))) {
+        parts.set(i, [word.slice(i, j), ...parts.get(j)]);
+        break;
+      }
+    }
+  }
+  return parts.get(0);
+}
+function identity(name, owns) {
   const tokens = words(name),
     opts = new Set(tokens);
   for (let i = 0; i < tokens.length; i++)
     for (let n = 2; n <= 4; n++) {
       const combo = tokens.slice(i, i + n).join("");
-      if (Object.hasOwn(catalog.aliases, compact(combo))) opts.add(combo);
+      if (
+        Object.hasOwn(catalog.aliases, combo) ||
+        catalog.themes.includes(combo)
+      )
+        opts.add(combo);
     }
-  const lure = words(name + " " + path)
-    .map(compact)
-    .filter((w) => catalog.lures.includes(w))
-    .sort()[0];
+  const terms = new Set([...opts].flatMap((w) => splitKnown(compact(w)) || []));
+  const gov = owns(["gov.br", "gov"]);
+  if (gov) {
+    terms.delete("gov");
+    terms.delete("govbr");
+  }
   let best;
+  const lures = [...terms].filter((w) => catalog.lures.includes(w));
   for (const word of opts) {
     const norm = compact(word),
       look = shape(word);
     for (const [alias, key, form] of aliases) {
       if (owns(catalog.brands[key])) continue;
       const hidden = form === look && alias !== word,
-        common = catalog.common.includes(alias);
-      if (
-        (common || alias.length < 4) &&
-        !lure &&
-        !(hidden && alias.length >= 4)
+        common = catalog.common.includes(alias) || alias.length < 4;
+      let rank,
+        context = [...lures];
+      if (hidden) rank = 3;
+      else if (word === alias) rank = 2;
+      else if (norm.includes(alias)) {
+        const at = norm.indexOf(alias),
+          before = splitKnown(norm.slice(0, at)),
+          after = splitKnown(norm.slice(at + alias.length));
+        if (!before || !after) continue;
+        context.push(...before, ...after);
+        rank = 2;
+      } else if (
+        !common &&
+        alias.length >= 5 &&
+        norm.length >= 4 &&
+        (!name.includes("-") || lures.length) &&
+        near(alias, norm)
       )
-        continue;
-      const rank = hidden
-        ? 3
-        : alias === word
-          ? 2
-          : alias.length >= 5 &&
-              norm.length >= 4 &&
-              !common &&
-              near(alias, norm)
-            ? 1
-            : 0;
+        rank = 1;
+      else continue;
+      const lure =
+        context.filter((w) => catalog.lures.includes(w)).sort()[0] || "";
+      if (common && !lure && !(hidden && alias.length >= 4)) continue;
       if (
-        rank &&
-        (!best || rank > best.rank || (rank === best.rank && key > best.key))
+        !best ||
+        rank > best.rank ||
+        (rank === best.rank &&
+          (key > best.key || (key === best.key && lure > best.lure)))
       )
         best = { rank, key, lure };
     }
   }
+  const any = (list) => list.some((w) => terms.has(w));
+  if (
+    !best &&
+    !gov &&
+    !Object.values(catalog.brands).some(owns) &&
+    (any(catalog.themes) ||
+      (any([
+        "encomenda",
+        "entrega",
+        "pacote",
+        "pedido",
+        "encomendas",
+        "pacotes",
+      ]) &&
+        any([
+          "taxada",
+          "taxado",
+          "taxadas",
+          "taxados",
+          "retida",
+          "retido",
+          "taxa",
+          "taxas",
+          "tributacao",
+          "alfandega",
+          "liberacao",
+          "importacao",
+        ])))
+  )
+    return { theme: true };
   return best;
 }
 function lexical(raw) {
@@ -154,9 +217,11 @@ function lexical(raw) {
           /\p{Script=Greek}/u,
         ].filter((re) => re.test(label)).length > 1,
     );
-  const match = !ip && identity(name, decodeURIComponent(path), owns);
-  if (mixed) add("mixed", host, match ? "informativo" : "sinal");
-  if (match) {
+  const match = !ip && identity(name, owns);
+  if (mixed)
+    add("mixed", host, match && !match.theme ? "informativo" : "sinal");
+  if (match?.theme) add("theme", host);
+  else if (match) {
     add(
       ["", "typo", "brand", "homograph"][match.rank],
       host + " ≠ " + catalog.brands[match.key][0],

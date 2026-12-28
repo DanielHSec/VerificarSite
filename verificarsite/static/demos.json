@@ -93,8 +93,8 @@
           "en": "Brand paired with a request"
         },
         "evidence": {
-          "pt": "nubank + pix",
-          "en": "nubank + pix"
+          "pt": "nubank + confirmacao",
+          "en": "nubank + confirmacao"
         },
         "explanation": {
           "pt": "O endereço usa uma marca não confirmada junto a um termo de pagamento, acesso ou entrega.",
