@@ -1,0 +1,9 @@
+# Continuidade
+
+Base f9d3b5e. Os 12 testes existentes passaram. Em seguida, os seis casos de
+normalização indevida e a ausência de IDNA visível falharam no teste de regressão.
+A licença MIT e a identidade preto/violeta serão preservadas.
+
+Próximo passo é separar a normalização da autorização de acesso antes de
+adicionar a rede. Depois vêm motor, três interfaces, cobertura, CI e lançamento.
+Sem publicação. Usar apenas dados sintéticos nos testes.
