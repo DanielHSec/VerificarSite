@@ -206,6 +206,23 @@ function render(data, focus = true) {
         ]
       : []),
   );
+  if (data.official) {
+    const { source, brand, verified } = data.official;
+    const ref = node("a", new URL(source).hostname);
+    ref.href = source;
+    ref.rel = "noreferrer";
+    ref.target = "_blank";
+    const line = node(
+      "p",
+      brand +
+        " · " +
+        (lang === "pt" ? "Catálogo conferido em " : "Catalogue reviewed on ") +
+        verified +
+        " · ",
+    );
+    line.append(ref);
+    out.append(line);
+  }
   if (data.fields)
     for (const [key, value] of data.fields) {
       const row = node("p", "", "fact");
@@ -258,11 +275,17 @@ function render(data, focus = true) {
     node(
       "strong",
       (cov.failed.length ? t("partial") + " · " : "") +
-        cov.completed +
-        "/" +
-        cov.total +
-        " " +
-        t("done"),
+        (data.kind
+          ? (data.scope === "code"
+              ? bi(
+                  "Só estrutura e dígitos. Beneficiário não verificado.",
+                  "Structure and digits only. Recipient unverified.",
+                )
+              : bi(
+                  "Só texto. Site, redirecionamentos e remetente não verificados.",
+                  "Text only. Site, redirects and sender unverified.",
+                ))[lang]
+          : cov.completed + "/" + cov.total + " " + t("done")),
     ),
   );
   const failures = new Map();
@@ -281,12 +304,7 @@ function render(data, focus = true) {
       (f) => (f.category === "hygiene") === hygiene && !f.weight,
     )) {
       const item = node("details");
-      item.append(
-        node(
-          "summary",
-          f.title[lang] + " · " + t(f.state) + " · " + f.id + " (+0)",
-        ),
-      );
+      item.append(node("summary", f.title[lang] + " · " + t(f.state)));
       explain(f, item);
       out.append(item);
     }

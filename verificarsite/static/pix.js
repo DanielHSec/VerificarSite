@@ -39,13 +39,20 @@ function crc16(text) {
   return crc.toString(16).padStart(4, "0").toUpperCase();
 }
 function pix(text) {
+  requireField(text.length <= 1024);
+  text = text.replace(/^[ \r\n\t]+|[ \r\n\t]+$/g, "");
   requireField(
     text.length <= 1024 &&
-      /^[ -~]+$/.test(text) &&
+      /^[ -~À-ÖØ-öø-ÿ]+$/.test(text) &&
       text.startsWith("000201") &&
       /6304[\da-f]{4}$/i.test(text),
   );
   const tags = parseTLV(text);
+  requireField(
+    Object.entries(tags).every(
+      ([k, v]) => ["59", "60"].includes(k) || /^[ -~]+$/.test(v),
+    ),
+  );
   const ids = Object.keys(tags)
     .filter((x) => +x >= 26 && +x <= 51)
     .map((x) => parseTLV(tags[x]))
@@ -114,6 +121,22 @@ function pix(text) {
         "falhou",
       ),
     );
+  if (/[^ -~]/.test(text))
+    items.push(
+      finding(
+        "pix.charset",
+        bi("Caracteres acentuados", "Accented characters"),
+        bi("Leitura tolerante", "Tolerant parsing"),
+        bi(
+          "O CRC usa o texto original em UTF-8. A compatibilidade com o banco não foi verificada.",
+          "The CRC uses the original UTF-8 text. Bank compatibility is unverified.",
+        ),
+        0,
+        bcb,
+        verifyPay,
+        "falhou",
+      ),
+    );
   const report = localReport(
     "pix",
     items,
@@ -137,6 +160,7 @@ function pix(text) {
       amount ? money(Number(amount)) : absent,
     ],
   ];
+  report.fields.splice(0, 0, report.fields.pop());
   return report;
 }
 readers.set("pix", pix);

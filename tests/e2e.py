@@ -167,7 +167,7 @@ def test_static_only(browser, tmp_path):
             assert page.evaluate("current.kind") == kind
             validate(
                 page.evaluate("current"),
-                json.loads(Path("docs/tools-v1.schema.json").read_text()),
+                json.loads(Path("docs/tools-v2.schema.json").read_text()),
             )
             page.click("#back")
         assert all(url.startswith(origin) and "/api/" not in url for url in requests)
@@ -376,4 +376,41 @@ def test_own_brand(browser, server):
     page.click("#submit")
     page.wait_for_selector("#result h1", timeout=3000)
     assert "reservado" in page.inner_text("#result")
+    page.close()
+
+
+def test_scope(browser, server):
+    page = browser.new_page()
+    page.goto(server)
+    assert page.evaluate('localReport("message",[]).verdict') == "unknown"
+    page.fill("#url", "Veja https://nubank-pix.test e https://outro.test")
+    page.click("#submit")
+    assert (
+        page.locator(".pick").count() == 2
+        and page.evaluate("current.verdict") == "high"
+    )
+    assert "verificações concluídas" not in page.inner_text("#result")
+    page.close()
+
+
+def test_payment_scope(browser, server):
+    import binascii
+    from pathlib import Path
+
+    page = browser.new_page()
+    page.goto(server)
+    base = Path("tests/fixtures/tools")
+    text = (base / "static.txt").read_text().strip()
+    accented = text[:-4].replace("5909LOJA DEMO", "5904JOÃO")
+    code = accented + format(binascii.crc_hqx(accented.encode(), 65535), "04X")
+    for k, v in [
+        ("pix", text + "\n"),
+        ("pix", code),
+        ("boleto", (base / "boletos.txt").read_text().splitlines()[0]),
+    ]:
+        result = page.evaluate("([k,v])=>readers.get(k)(v)", [k, v])
+        assert result["label"]["pt"] == "Código íntegro. Confira quem vai receber"
+        assert result["verdict"] == "unknown"
+        if v == code:
+            assert "pix.charset" in result["coverage"]["failed"]
     page.close()

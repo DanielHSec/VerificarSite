@@ -1,11 +1,15 @@
-import json
 import re
 import unicodedata
-from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
 
 import idna
 
+from ..catalog import ALIASES as ALIASES
+from ..catalog import BRANDS as BRANDS
+from ..catalog import COMMON as COMMON
+from ..catalog import CONFIG as CONFIG
+from ..catalog import LURES as LURES
+from ..catalog import owners as owners
 from ..rules import Finding, bi, finding
 from ..validation import Target, under
 
@@ -59,24 +63,6 @@ def nearby(a: str, b: str) -> bool:
                 a[i : i + 2] == b[i : i + 2][::-1] and a[i + 2 :] == b[i + 2 :]
             )
     return True
-
-
-CONFIG = json.loads(
-    Path(__file__).parents[1].joinpath("brands.json").read_text("utf-8")
-)
-BRANDS = {
-    key: tuple(urlsplit(url).netloc.removeprefix("www.") for url in urls)
-    for key, urls in CONFIG["sources"].items()
-}
-ALIASES = {
-    alias: key for key in BRANDS for alias in (key, *CONFIG["aliases"].get(key, []))
-}
-COMMON = set(CONFIG["common"])
-LURES = set(CONFIG["lures"])
-
-
-def owners(host: str) -> set[str]:
-    return {k for k, v in BRANDS.items() if under(host, v)}
 
 
 def skeleton(word: str) -> str:

@@ -4,6 +4,7 @@ import unicodedata
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
+from .catalog import recognize
 from .validation import Target
 
 URL = "https://url.spec.whatwg.org/"
@@ -589,8 +590,20 @@ def report(
         else "clear"
     )
     label, action = VERDICTS[result]
+    official = recognize(target, chain)
+    if official and not score:
+        label = bi(
+            "Endereço oficial reconhecido · " + official["brand"],
+            "Official address recognized · " + official["brand"],
+        )
+        action = bi(
+            "O domínio consta no catálogo. Confira o pedido no aplicativo antes de agir.",
+            "The domain is listed. Verify the request in the app before acting.",
+        )
     return {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
+        "scope": "demo" if demo else "network",
+        "official": official,
         "demo": demo,
         "host": target.host,
         "domain": target.domain,

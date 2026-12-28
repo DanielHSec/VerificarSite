@@ -32,22 +32,31 @@ function finding(
 function localReport(kind, findings, action = advice, links = []) {
   const score = findings.reduce((s, f) => s + f.weight, 0);
   const failed = findings.filter((f) => f.state === "falhou").map((f) => f.id);
-  const verdict =
-    score >= 60
-      ? "high"
-      : score
-        ? "attention"
-        : failed.length
-          ? "unknown"
-          : "clear";
+  const verdict = score >= 60 ? "high" : score ? "attention" : "unknown";
+  const payment = ["pix", "boleto"].includes(kind);
   const label = {
     high: bi("Risco alto", "High risk"),
     attention: bi("Atenção", "Caution"),
     clear: bi("Nenhum sinal relevante encontrado", "No relevant signs found"),
-    unknown: bi("Inconclusivo", "Inconclusive"),
+    unknown: payment
+      ? bi(
+          "Código íntegro. Confira quem vai receber",
+          "Code intact. Check the recipient",
+        )
+      : kind === "url"
+        ? bi(
+            "Não dá para confirmar só pelo endereço",
+            "The address alone is not enough",
+          )
+        : bi(
+            "Não dá para confirmar só pelo texto",
+            "Text alone cannot confirm this",
+          ),
   }[verdict];
   return {
-    schema_version: "tools-1.0",
+    schema_version: "tools-2.0",
+    scope: payment ? "code" : "text",
+    official: null,
     kind,
     score,
     action,
@@ -127,7 +136,7 @@ function message(raw) {
     } catch {
       continue;
     }
-    if (urls.size > 10) break;
+    if (urls.size > 80) throw Error();
   }
   out.push(
     finding(
@@ -144,6 +153,48 @@ function message(raw) {
       urls.size > 10 ? "falhou" : "informativo",
     ),
   );
+  let strongest = 0;
+  const hits = [];
+  for (const url of urls) {
+    try {
+      const checked = lexical(url);
+      if (checked.score) {
+        strongest = Math.max(strongest, checked.score);
+        hits.push(...checked.findings.filter((f) => f.weight));
+      }
+    } catch {
+      out.push(
+        finding(
+          "unread",
+          bi("Endereço incompleto", "Incomplete address"),
+          bi("Leitura indisponível", "Cannot parse"),
+          advice,
+          0,
+          anti,
+          advice,
+          "falhou",
+        ),
+      );
+    }
+  }
+  if (hits.length) {
+    const top = hits.sort((a, b) => b.weight - a.weight)[0];
+    out.push(
+      finding(
+        "link",
+        top.title,
+        bi(
+          ...["pt", "en"].map((lang) =>
+            hits.map((f) => f.evidence[lang]).join(" · "),
+          ),
+        ),
+        top.explanation,
+        strongest,
+        top.reference,
+        top.recommendation,
+      ),
+    );
+  }
   return localReport("message", out, advice, Array.from(urls).slice(0, 10));
 }
 readers.set("message", message);

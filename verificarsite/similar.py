@@ -65,6 +65,7 @@ async def watch(raw: str) -> dict[str, Any]:
                 )
             )
     result = report(t, items, [])
+    result.update(scope="dns", official=None)
     result["verdict"] = "unknown"
     result["label"] = bi("Inconclusivo", "Inconclusive")
     result["action"] = bi(

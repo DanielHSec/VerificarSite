@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "sources": {
     "nubank": [
       "https://nubank.com.br/",
@@ -29,7 +29,8 @@
       "https://caixa.gov.br/"
     ],
     "bancodobrasil": [
-      "https://bb.com.br/"
+      "https://bb.com.br/",
+      "https://bancodobrasil.com.br/"
     ],
     "correios": [
       "https://correios.com.br/"
@@ -93,7 +94,9 @@
       "https://google.de/",
       "https://google.fr/",
       "https://google.es/",
-      "https://google.co.jp/"
+      "https://google.co.jp/",
+      "https://gmail.com/",
+      "https://google.pt/"
     ],
     "microsoft": [
       "https://microsoft.com/",
@@ -404,7 +407,11 @@
     "amazon.com": "https://docs.business.amazon.com/docs/amazon-business-urls",
     "amazon.in": "https://docs.business.amazon.com/docs/amazon-business-urls",
     "amazon.com.mx": "https://docs.business.amazon.com/docs/amazon-business-urls",
-    "amazon.com.au": "https://docs.business.amazon.com/docs/amazon-business-urls"
+    "amazon.com.au": "https://docs.business.amazon.com/docs/amazon-business-urls",
+    "gmail.com": "https://support.google.com/mail/answer/56256",
+    "google.pt": "https://www.google.com/supported_domains",
+    "office.com": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges",
+    "bancodobrasil.com.br": "https://blog.bb.com.br/zumbis-os-falsos-boletos-que-voltam-da-cova-e-da-sua-caixa-de-entrada/"
   },
   "aliases": {
     "bancointer": [
@@ -518,5 +525,59 @@
     "urgente",
     "encomenda",
     "premio"
-  ]
+  ],
+  "catalog_review": "2026-12-27",
+  "shared": [
+    "sites.google.com",
+    "docs.google.com",
+    "forms.google.com",
+    "drive.google.com",
+    "groups.google.com",
+    "calendar.google.com",
+    "forms.gle",
+    "github.io",
+    "vercel.app",
+    "appspot.com",
+    "blogspot.com",
+    "github.com",
+    "gitlab.com",
+    "onedrive.live.com",
+    "sway.office.com",
+    "forms.office.com",
+    "forms.cloud.microsoft",
+    "sharepoint.com",
+    "pages.dev",
+    "notion.site",
+    "netlify.app",
+    "dropbox.com",
+    "youtube.com",
+    "youtu.be",
+    "instagram.com",
+    "facebook.com",
+    "twitter.com",
+    "x.com",
+    "tiktok.com",
+    "linkedin.com",
+    "paypal.me",
+    "medium.com",
+    "wa.me",
+    "discord.com",
+    "t.me",
+    "reddit.com",
+    "pinterest.com",
+    "twitch.tv"
+  ],
+  "names": {
+    "bancodobrasil": "Banco do Brasil",
+    "itau": "Itaú",
+    "govbr": "Gov.br",
+    "bancointer": "Banco Inter",
+    "mercadolivre": "Mercado Livre",
+    "mercadopago": "Mercado Pago",
+    "receitafederal": "Receita Federal",
+    "meuinss": "Meu INSS",
+    "whatsapp": "WhatsApp",
+    "picpay": "PicPay",
+    "paypal": "PayPal"
+  }
 }

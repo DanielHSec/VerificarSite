@@ -178,6 +178,28 @@ function lexical(raw) {
       "Only the text was checked. Avoid submitting data. Install locally to inspect the site.",
     ),
   );
+  if (
+    !owns(catalog.shared) &&
+    !items.some((f) => ["credentials", "port"].includes(f.id))
+  ) {
+    const site = Object.keys(catalog.official)
+      .filter((d) => owns([d]))
+      .sort((a, b) => b.length - a.length)[0];
+    if (site) {
+      result.official = catalog.official[site];
+      const brand = result.official.brand;
+      if (!result.score) {
+        result.label = bi(
+          "Endereço oficial reconhecido · " + brand,
+          "Official address recognized · " + brand,
+        );
+        result.action = bi(
+          "Só conferimos o domínio no catálogo. O link pode redirecionar. Confirme o pedido pelo aplicativo.",
+          "Only the domain matched the catalogue. The link may redirect. Confirm the request in the app.",
+        );
+      }
+    }
+  }
   result.host = host;
   result.domain = ip ? host : registrable(host);
   return result;

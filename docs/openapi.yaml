@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VerificarSite
-  version: 1.1.0
+  version: 1.2.0
   description: Análises locais. O resultado não certifica a legitimidade de um site.
 servers:
   - url: http://127.0.0.1:5000
@@ -30,7 +30,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "./report-v1.schema.json"
+                $ref: "./report-v2.schema.json"
         "400":
           $ref: "#/components/responses/Error"
         "403":
@@ -68,7 +68,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "./report-v1.schema.json"
+                $ref: "./report-v2.schema.json"
         "400":
           $ref: "#/components/responses/Error"
         "403":

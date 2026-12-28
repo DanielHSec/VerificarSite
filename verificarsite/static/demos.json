@@ -1,6 +1,8 @@
 [
   {
-    "schema_version": "1.0",
+    "schema_version": "2.0",
+    "scope": "demo",
+    "official": null,
     "demo": true,
     "host": "nubank.pix-confirmacao.test",
     "domain": "pix-confirmacao.test",
@@ -659,7 +661,9 @@
     ]
   },
   {
-    "schema_version": "1.0",
+    "schema_version": "2.0",
+    "scope": "demo",
+    "official": null,
     "demo": true,
     "host": "portal.correios-envio.test",
     "domain": "correios-envio.test",
@@ -1267,7 +1271,9 @@
     ]
   },
   {
-    "schema_version": "1.0",
+    "schema_version": "2.0",
+    "scope": "demo",
+    "official": null,
     "demo": true,
     "host": "biblioteca.test",
     "domain": "biblioteca.test",
