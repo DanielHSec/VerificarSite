@@ -34,3 +34,9 @@ Use the sample or paste headers. Limits are 64 KiB per file, 65,536 characters, 
 Em um alerta como o de nubank-pix.test, abra Preparar denúncia. Revise até dez sinais e o contato de abuso quando declarado no RDAP. Verifique se o contato corresponde ao domínio relevante da cadeia. Remova dados pessoais do rascunho de até 4.096 caracteres. Copie somente depois de revisar. Sem envio automático.
 
 On alerts such as nubank-pix.test, open Prepare a report. Verify the reported abuse contact for the relevant domain, remove personal details and copy manually. Up to ten signals and 4,096 characters. No automatic delivery. [CERT.br](https://cert.br/docs/notificacoes/)
+
+## Golpe ou legítimo? / Scam or legitimate?
+
+Vinte situações inteiramente fictícias. Decida, leia a justificativa e avance. Por exemplo, alguém pede o código de acesso por telefone. Interrompa a ligação. Cada acerto vale um ponto. Não há campo de entrada livre nem envio. Sair antes do fim descarta o progresso.
+
+Decide on 20 fictional cases, such as a caller requesting your login code. Hang up. Feedback follows each choice. Each correct answer earns one point. Copy the final score manually. Exiting discards progress.

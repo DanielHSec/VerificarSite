@@ -300,3 +300,21 @@ def test_kit(browser, server):
     assert "nubank-pix.test" in draft and "secret" not in draft and "token" not in draft
     assert not page.locator("#result form,#result a[href^='mailto:']").count()
     page.close()
+
+
+def test_quiz(browser, server):
+    page = browser.new_page(viewport={"width": 360, "height": 800})
+    page.set_default_timeout(2500)
+    page.goto(server)
+    page.click("#train")
+    for i in range(20):
+        assert f"{i + 1}/20" in page.inner_text("#game")
+        assert page.evaluate("document.documentElement.scrollWidth") == 360
+        page.click("#suspect")
+        assert page.locator("#why").inner_text()
+        assert page.locator("#suspect").is_disabled()
+        page.click("#next")
+    assert "/20" in page.input_value("#points")
+    page.click("#quit")
+    assert page.locator("#url").is_visible()
+    page.close()
