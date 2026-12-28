@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools==82.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verificarsite"
+version = "1.0.0"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[project.scripts]
+verificarsite = "verificarsite.cli:main"
+verificarsite-web = "verificarsite.web:serve"
+
+[tool.setuptools.packages.find]
+include = ["verificarsite*"]
+
+[tool.setuptools.package-data]
+verificarsite = ["static/*", "templates/*", "*.json"]
+
+[tool.mypy]
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

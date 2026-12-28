@@ -5,7 +5,9 @@ from url_validation import normalize_public_url
 
 class URLValidationTests(unittest.TestCase):
     def test_domain_gets_https(self):
-        self.assertEqual(normalize_public_url("  exemplo.com.br "), "https://exemplo.com.br")
+        self.assertEqual(
+            normalize_public_url("  exemplo.com.br "), "https://exemplo.com.br"
+        )
 
     def test_preserves_public_url(self):
         self.assertEqual(
@@ -37,7 +39,13 @@ class URLValidationTests(unittest.TestCase):
             normalize_public_url("https://user:secret@example.com")
 
     def test_rejects_blank_and_malformed(self):
-        for value in ("", "https://", "not-a-domain", "https://a..com", "https://example.com:abc"):
+        for value in (
+            "",
+            "https://",
+            "not-a-domain",
+            "https://a..com",
+            "https://example.com:abc",
+        ):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 normalize_public_url(value)
 

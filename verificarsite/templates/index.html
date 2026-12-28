@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR" data-mode="{{ mode }}" data-vt="{{ vt }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Leia os sinais de golpe em um link e descubra qual é o domínio de destino."
+    />
+    <title>VerificarSite</title>
+    <link rel="stylesheet" href="static/style.css" />
+    <script defer src="static/app.js"></script>
+  </head>
+  <body>
+    <header class="bar wrap">
+      <a class="brand" href="./" aria-label="VerificarSite">
+        <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M1 7h8l8 15L29 2h7L17 35z" fill="currentColor" />
+          <path d="M13 7h8l-4 7z" fill="currentColor" />
+        </svg>
+        <span>Verificar<b>Site</b></span>
+      </a>
+      <div class="tools">
+        <button id="lang" lang="en" aria-label="English">EN</button>
+        <button id="theme" aria-label="Tema claro">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+            />
+          </svg>
+        </button>
+        <a
+          class="github"
+          href="https://github.com/DanielHSec/VerificarSite"
+          rel="noreferrer"
+          >GitHub <span aria-hidden="true">→</span></a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript
+        >Ative JavaScript para usar a interface. Enable JavaScript to use the
+        interface.</noscript
+      >
+      <section id="start">
+        <div class="intro">
+          <div>
+            <h1 data-t="headline">Esse link é golpe?</h1>
+            <p data-t="lead">
+              Descubra para onde o link leva e quais sinais merecem atenção
+              antes de clicar.
+            </p>
+          </div>
+          <svg class="illustration" viewBox="0 0 320 200" aria-hidden="true">
+            <defs>
+              <pattern
+                id="dots"
+                width="6"
+                height="6"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle
+                  cx="2"
+                  cy="2"
+                  r="1.2"
+                  fill="currentColor"
+                  opacity=".48"
+                />
+              </pattern>
+              <pattern
+                id="hatch"
+                width="4"
+                height="4"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(35)"
+              >
+                <path d="M0 0v4" stroke="currentColor" stroke-width="2" />
+              </pattern>
+            </defs>
+            <ellipse
+              cx="166"
+              cy="102"
+              rx="144"
+              ry="73"
+              fill="url(#dots)"
+              transform="rotate(-15 166 102)"
+            />
+            <g fill="none" stroke="currentColor" opacity=".7">
+              <path
+                d="M36 82V56h26m197 91h26v-26M67 157h16m-8-8v16m196-106h12m-6-6v12"
+              />
+            </g>
+            <g
+              transform="translate(147 94) rotate(-32)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                id="links"
+                d="M-10-27h-54a27 27 0 0 0 0 54h45q16 0 22-12M10 27h54a27 27 0 0 0 0-54H20Q5-27-2-16M-35 0h70"
+                fill="none"
+              />
+              <use href="#links" stroke="var(--bg)" stroke-width="23" />
+              <use href="#links" stroke="currentColor" stroke-width="19" />
+              <use href="#links" stroke="var(--bg)" stroke-width="15" />
+              <use href="#links" stroke="url(#hatch)" stroke-width="13" />
+            </g>
+            <g transform="translate(164 85)">
+              <path
+                d="M45 44l48 48"
+                stroke="var(--bg)"
+                stroke-width="23"
+                stroke-linecap="round"
+              />
+              <path
+                d="M45 44l48 48"
+                stroke="currentColor"
+                stroke-width="15"
+                stroke-linecap="round"
+              />
+              <circle r="60" fill="none" stroke="var(--bg)" stroke-width="14" />
+              <circle
+                r="60"
+                stroke="currentColor"
+                stroke-width="7"
+                fill="none"
+              />
+              <circle r="51" stroke="currentColor" fill="none" opacity=".6" />
+            </g>
+          </svg>
+        </div>
+        <form id="analyze">
+          <label for="url" data-t="label">Endereço do site</label>
+          <div class="field">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"
+              />
+            </svg>
+            <input
+              type="text"
+              id="url"
+              inputmode="url"
+              maxlength="2048"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+              aria-describedby="privacy error"
+              placeholder="Cole ou digite o link aqui"
+            />
+            <button class="primary" id="submit">
+              <span data-t="go">Analisar link</span
+              ><span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p role="alert" id="error"></p>
+          <div id="privacy">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
+            <p>
+              <span data-t="privacy"></span> <strong id="provider"></strong>
+            </p>
+          </div>
+        </form>
+        <section class="examples">
+          <div class="line">
+            <h2 data-t="try">Experimente um exemplo</h2>
+            <span data-t="offline">Demonstrações sem rede</span>
+          </div>
+          <div class="choices">
+            <button data-demo="0">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 9h20L12 3zM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20" /></svg
+              ><span data-t="bank"></span><span aria-hidden="true">→</span>
+            </button>
+            <button data-demo="1">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5V13"
+                /></svg
+              ><span data-t="package"></span><span aria-hidden="true">→</span>
+            </button>
+            <button data-demo="2">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15"
+                /></svg
+              ><span data-t="library"></span><span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </section>
+      </section>
+      <p role="status" id="status"></p>
+      <article id="report" hidden>
+        <div class="line actions">
+          <button id="back" data-t="again"></button>
+          <div>
+            <button id="save" data-t="save"></button
+            ><button id="print" data-t="print"></button>
+          </div>
+        </div>
+        <div id="result"></div>
+      </article>
+    </main>
+    <footer class="wrap">
+      <span data-t="warning"></span
+      ><a href="mailto:contato@danielhabreu.dev">contato@danielhabreu.dev</a>
+    </footer>
+  </body>
+</html>

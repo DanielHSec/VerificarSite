@@ -1,0 +1,14 @@
+{
+  "legitimate": [
+    "universidade.test", "minha-loja.test", "meu-banco.test", "livros.test/boleto",
+    "café.test", "pix.test", "intranet-publica.test", "guia.test/correios",
+    "receitas.test", "login.estudante.test", "blog.apple.test", "fatura.cooperativa.test",
+    "noticias.test", "exemplo.test", "consulta.clinica.test", "loja.roupas.test"
+  ],
+  "malicious": [
+    "nubank.pix-pendente.test", "correios-rastreio.test", "itau-boleto.test", "gov.br.entrega.test",
+    "bradesco-fatura.test", "cartao.caixa.test/login", "paypal.login.test", "аррӏе.test",
+    "аpple.test", "nuubank.test", "micros0ft.test", "amazon-pagamento.test",
+    "santander-pix.test", "mercadolivre-taxa.test", "minha-entrega.test", "conta-bloqueada.test"
+  ]
+}

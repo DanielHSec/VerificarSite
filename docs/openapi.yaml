@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: VerificarSite
+  version: 1.0.0
+  description: Análises locais. O resultado não certifica a legitimidade de um site.
+servers:
+  - url: http://127.0.0.1:5000
+paths:
+  /api/v1/analises:
+    post:
+      operationId: analyze
+      summary: Analisa um endereço. Aceita no máximo 20 pedidos por minuto e 3 análises simultâneas por processo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  minLength: 1
+                  maxLength: 2048
+                  examples: [https://nubank.pix-confirmacao.test]
+      responses:
+        "200":
+          description: Relatório bilíngue, inclusive quando as verificações são parciais.
+          content:
+            application/json:
+              schema:
+                $ref: "./report-v1.schema.json"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "413":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+components:
+  responses:
+    Error:
+      description: Erro do aplicativo. request indica corpo inválido, origin bloqueia outra origem, url indica entrada recusada, limit e busy indicam saturação e internal representa falha interna.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code]
+                properties:
+                  code:
+                    type: string
+                    enum: [request, origin, url, limit, busy, internal]
