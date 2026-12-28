@@ -7,7 +7,7 @@ from urllib.parse import urljoin
 from ..network import Page
 from ..rules import Finding, bi, failed, finding
 from ..validation import parse, under
-from .address import BRANDS, compact
+from .address import BRANDS, compact, tokens
 
 CODES = ("refresh", "hidden", "title", "sensitive")
 NO = bi("Não observado no HTML.", "Not observed in HTML.")
@@ -128,7 +128,8 @@ def inspect(page: Page) -> list[Finding]:
         (
             b
             for b, domains in BRANDS.items()
-            if b in compact(parser.title) and not under(page.target.host, domains)
+            if b in {compact(w) for w in tokens(parser.title)}
+            and not under(page.target.host, domains)
         ),
         "",
     )
