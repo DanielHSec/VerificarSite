@@ -749,3 +749,185 @@ select {
     margin-top: 26px;
   }
 }
+.practice {
+  border-block: 1px solid var(--line);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 0 14px;
+  position: relative;
+  padding: 12px 0;
+}
+.practice #train {
+  margin: 0;
+  font-size: clamp(19px, 3.5vw, 26px);
+  text-decoration: none;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-align: left;
+}
+.practice #train::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.practice span,
+.pages,
+.guides a,
+.sharebtn {
+  font-size: 15px;
+  color: var(--muted);
+}
+.practice span {
+  text-align: right;
+}
+.pages {
+  display: flex;
+  gap: 6px 22px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+}
+.pages a,
+.guides a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.guides a {
+  display: flex;
+}
+#reason:not(:empty) {
+  font-size: clamp(17px, 3vw, 22px);
+  font-weight: 750;
+  margin: 4px 0 12px;
+  max-width: 60ch;
+}
+#result .advice {
+  max-width: 64ch;
+  color: var(--muted);
+}
+#result .pick {
+  display: block;
+  margin: 18px 0 6px;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.sharebtn {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.share textarea {
+  width: 100%;
+  color: var(--ink);
+  background: var(--surface);
+}
+#result .fact strong {
+  font-size: 1.15rem;
+}
+#result .signal h3 {
+  line-height: 1.3;
+}
+@media (max-width: 610px) {
+  main.wrap {
+    padding-top: 22px;
+  }
+  #result h1 {
+    font-size: clamp(30px, 8vw, 36px);
+    margin: 8px 0;
+  }
+  .actions {
+    margin-bottom: 12px;
+  }
+  .host {
+    margin: 12px 0;
+  }
+  .practice span {
+    max-width: 120px;
+    font-size: 14px;
+  }
+  .practice {
+    margin: 18px 0 6px;
+  }
+  .pages {
+    gap: 4px 14px;
+  }
+  .pages a {
+    font-size: 14px;
+  }
+}
+@media print {
+  .share,
+  #age,
+  #consent,
+  .guides,
+  .pages {
+    display: none;
+  }
+}
+/* Reflow even when text or page zoom leaves less space than the viewport hints. */
+body {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.wrap,
+.field,
+.field > *,
+.actions div,
+.bar > *,
+.practice > * {
+  min-width: 0;
+}
+@container (max-width: 335px) {
+  .bar,
+  .actions,
+  .switches,
+  .practice,
+  .actions div,
+  footer {
+    flex-wrap: wrap;
+  }
+  .wrap {
+    width: calc(100% - 22px);
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .practice span {
+    text-align: left;
+  }
+  #result h1,
+  .intro h1 {
+    font-size: 27px;
+  }
+  #kind {
+    max-width: 100%;
+  }
+  .actions div button {
+    font-size: 12px;
+  }
+  .field textarea {
+    width: 100%;
+    min-width: 0;
+  }
+  .field svg,
+  .choices svg {
+    display: none;
+  }
+  .primary {
+    gap: 5px;
+  }
+  .choices button {
+    gap: 4px;
+  }
+  .intro > div {
+    min-width: 0;
+  }
+  .field .primary {
+    padding: 8px 2px;
+  }
+}

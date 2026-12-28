@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VerificarSite 2.0",
+  "$defs": {
+    "bilingual": {
+      "type": "object",
+      "required": [
+        "pt",
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "pt": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "required": [
+    "schema_version",
+    "demo",
+    "host",
+    "domain",
+    "verdict",
+    "label",
+    "action",
+    "score",
+    "coverage",
+    "chain",
+    "findings",
+    "official",
+    "scope"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "demo": {
+      "type": "boolean"
+    },
+    "host": {
+      "type": "string"
+    },
+    "domain": {
+      "type": "string"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "high",
+        "attention",
+        "unknown",
+        "clear"
+      ]
+    },
+    "label": {
+      "$ref": "#/$defs/bilingual"
+    },
+    "action": {
+      "$ref": "#/$defs/bilingual"
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "completed",
+        "total",
+        "failed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "chain": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "origin",
+          "domain",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "origin": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "state",
+          "severity",
+          "weight",
+          "title",
+          "evidence",
+          "explanation",
+          "recommendation",
+          "reference"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "url",
+              "http",
+              "hygiene",
+              "registry",
+              "content",
+              "dns",
+              "reputation"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "sinal",
+              "ok",
+              "informativo",
+              "falhou"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "title": {
+            "$ref": "#/$defs/bilingual"
+          },
+          "evidence": {
+            "$ref": "#/$defs/bilingual"
+          },
+          "explanation": {
+            "$ref": "#/$defs/bilingual"
+          },
+          "recommendation": {
+            "$ref": "#/$defs/bilingual"
+          },
+          "reference": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        }
+      }
+    },
+    "official": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "required": [
+        "brand",
+        "source",
+        "verified"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "brand": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "verified": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "scope": {
+      "enum": [
+        "network",
+        "demo",
+        "dns"
+      ]
+    }
+  },
+  "description": "Análise completa de URL ou consulta NS local. O contato RDAP opcional tem id abuse e categoria registry."
+}

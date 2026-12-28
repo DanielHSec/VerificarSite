@@ -4,6 +4,7 @@ import unicodedata
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
+from .catalog import recognize
 from .validation import Target
 
 URL = "https://url.spec.whatwg.org/"
@@ -494,7 +495,19 @@ VERDICTS = {
 # Technical observations cannot create a scam warning on their own.
 CONTEXT = {"hidden", "refresh", "changed", "encoded", "title"}
 IDENTITY = {"typo", "homograph", "mixed", "brand"}
-ESSENTIAL = {"A", "AAAA", "tls", "route", "registration", "sensitive", "body"}
+ESSENTIAL = {"A", "AAAA", "tls", "route", "registration", "sensitive"}
+RULES["registration_date"] = replace(RULES["registration"], weight=0)
+RULES["theme"] = Rule(
+    "url",
+    40,
+    bi("Tema de serviço público ou cobrança", "Public service or fee wording"),
+    bi(
+        "O nome usa termos de benefícios, governo, taxas ou entregas fora de gov.br. Um serviço particular pode usar os mesmos termos.",
+        "The name mentions public services, benefits, fees or deliveries outside gov.br. Private services can use the same terms.",
+    ),
+    OFFICIAL,
+    BRAND,
+)
 RULES["similar"] = Rule(
     "dns",
     0,
@@ -589,8 +602,20 @@ def report(
         else "clear"
     )
     label, action = VERDICTS[result]
+    official = recognize(target, chain)
+    if official and not score:
+        label = bi(
+            "Endereço oficial reconhecido · " + official["brand"],
+            "Official address recognized · " + official["brand"],
+        )
+        action = bi(
+            "O domínio consta no catálogo. Confira o pedido no aplicativo antes de agir.",
+            "The domain is listed. Verify the request in the app before acting.",
+        )
     return {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
+        "scope": "demo" if demo else "network",
+        "official": official,
         "demo": demo,
         "host": target.host,
         "domain": target.domain,

@@ -6,6 +6,7 @@ from threading import BoundedSemaphore, Lock
 from flask import Flask, Response, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
+from .browser import catalog_js
 from .checks.reputation import enabled
 from .engine import analyze
 from .similar import watch
@@ -101,3 +102,8 @@ def serve() -> None:
     from waitress import serve as run
 
     run(app, host="127.0.0.1", port=5000, max_request_body_size=16384, threads=6)
+
+
+@app.get("/static/catalog.js")
+def catalog() -> Response:
+    return Response(catalog_js(), mimetype="text/javascript")

@@ -67,6 +67,8 @@ def main() -> int:
     else:
         lang = args.lang
         print(result["domain"], "·", result["label"][lang])
+        if official := result.get("official"):
+            print(official["brand"], official["verified"], official["source"])
         print(result["action"][lang])
         coverage = result["coverage"]
         print(f"{coverage['completed']}/{coverage['total']}")

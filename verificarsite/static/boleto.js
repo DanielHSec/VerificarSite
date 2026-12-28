@@ -149,6 +149,11 @@ function boleto(raw) {
           "Do not pay. Check mismatches with the issuer.",
         ),
   );
+  if (amount !== undefined) fields.unshift(fields.pop());
+  fields.unshift([
+    bi("Beneficiário", "Recipient"),
+    bi("Confira no banco", "Check with your bank"),
+  ]);
   result.fields = fields;
   return result;
 }

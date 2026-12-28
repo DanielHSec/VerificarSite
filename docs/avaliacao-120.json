@@ -1,0 +1,288 @@
+{
+  "passed": false,
+  "counts": {
+    "inicio": [
+      15,
+      13,
+      0,
+      2
+    ],
+    "fim": [
+      15,
+      13,
+      2,
+      0
+    ],
+    "hifen": [
+      15,
+      12,
+      3,
+      0
+    ],
+    "subdominio": [
+      15,
+      10,
+      4,
+      1
+    ],
+    "visual": [
+      15,
+      10,
+      3,
+      2
+    ],
+    "tema": [
+      15,
+      0,
+      14,
+      1
+    ],
+    "hospedagem": [
+      15,
+      15,
+      0,
+      0
+    ],
+    "empresa": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "governo": [
+      15,
+      0,
+      1,
+      1
+    ],
+    "noticia": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "internacional": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "compartilhado": [
+      15,
+      0,
+      4,
+      4
+    ],
+    "catalogo": [
+      374,
+      0,
+      0,
+      0
+    ],
+    "positivas": [
+      60,
+      35,
+      14,
+      11
+    ],
+    "negativas": [
+      60,
+      1,
+      0,
+      1
+    ]
+  },
+  "errors": [
+    [
+      "inicio",
+      7,
+      "bradescoclube.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "inicio",
+      14,
+      "instagramverificado.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "subdominio",
+      9,
+      "dhl.importar.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "visual",
+      1,
+      "santanderr.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "visual",
+      6,
+      "whatsappp.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "tema",
+      10,
+      "valor-esquecido.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "governo",
+      9,
+      "www.detran.pe.gov.br",
+      [
+        "attention"
+      ]
+    ],
+    [
+      "compartilhado",
+      1,
+      "caderno-azul.github.io",
+      [
+        "attention"
+      ]
+    ],
+    [
+      "compartilhado",
+      7,
+      "pontoevirgula.github.io",
+      [
+        "attention"
+      ]
+    ],
+    [
+      "compartilhado",
+      11,
+      "coralcomunitario.github.io",
+      [
+        "attention"
+      ]
+    ],
+    [
+      "compartilhado",
+      15,
+      "arquivos-pesquisa.github.io",
+      [
+        "attention"
+      ]
+    ],
+    [
+      "positivas",
+      4,
+      "Mãe meu chip queimou, anota este contato. Me ajuda a pagar o aluguel?",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      6,
+      "Mano meu celular quebrou, preciso pagar essa fatura hj.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      7,
+      "Urgente mãe, preciso de ajuda agora. Faz uma transferência sem ligar.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      14,
+      "Sua conta sofreu uma invasão, retorne a ligação para o setor antifraude.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      20,
+      "Entrega devolvida em 24h caso não pague a tarifa.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      26,
+      "Seja nossa avaliadora, dinheiro fácil curtindo posts.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      28,
+      "Você foi selecionada para uma vaga. Pague o curso de admissão.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      33,
+      "Você venceu a promoção! envie a chave pix para receber.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      43,
+      "Infração de trânsito, quite o débito hoje com desconto.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      51,
+      "Lucro certo na bolsa, sem chance de perda!",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      58,
+      "Nosso suporte solicita código de autenticação para validar o aparelho.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "negativas",
+      33,
+      "Dica: retorno garantido e dinheiro fácil são sinais de fraude.",
+      [
+        "high"
+      ]
+    ]
+  ],
+  "total": {
+    "attack": 105,
+    "detected": 99,
+    "benign": 75,
+    "high": 0,
+    "attention": 5
+  }
+}

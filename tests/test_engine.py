@@ -183,7 +183,7 @@ def test_schema():
 
     from jsonschema import Draft202012Validator
 
-    schema = json.loads(Path("docs/report-v1.schema.json").read_text("utf-8"))
+    schema = json.loads(Path("docs/report-v2.schema.json").read_text("utf-8"))
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
     for result in [*fixtures(), asyncio.run(analyze("site.test"))]:
