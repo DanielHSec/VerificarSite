@@ -1,5 +1,6 @@
-"""One frozen holdout. URLs are strings, never navigation targets."""
+"""Frozen evaluation with historical regression gates. URLs are strings, never navigation targets."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -36,11 +37,11 @@ COLLECT = """([kind,rows])=>rows.map(raw=>{
 })"""
 
 
-def evaluate(page):
-    for line in ROOT.with_suffix(".sha256").read_text().splitlines():
+def evaluate(page, root=ROOT):
+    for line in root.with_suffix(".sha256").read_text().splitlines():
         digest, path = line.split()
         assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest
-    groups = json.loads((ROOT / "enderecos.json").read_text())
+    groups = json.loads((root / "enderecos.json").read_text())
     assert set(groups) == ATTACK | BENIGN and all(
         len(rows) >= 15 for rows in groups.values()
     )
@@ -49,7 +50,7 @@ def evaluate(page):
     )
     groups["catalogo"] = sorted({v for domains in BRANDS.values() for v in domains})
     for key in ("positivas", "negativas"):
-        groups[key] = (ROOT / (key + ".txt")).read_text().splitlines()
+        groups[key] = (root / (key + ".txt")).read_text().splitlines()
         assert len(set(groups[key])) == len(groups[key]) == 60
     assert not set(groups["positivas"]) & set(groups["negativas"])
     page.evaluate("loadLexical()")
@@ -89,6 +90,13 @@ def evaluate(page):
                     sorted(f["id"] for f in py["findings"] if f["weight"]),
                     py["official"],
                 ]
+                if (
+                    key in BENIGN
+                    and py["official"]
+                    and r["decision"] in {"attention", "high"}
+                ):
+                    errors.append("oficial")
+                    passed = False
                 if vector != r["vector"]:
                     errors.append("paridade")
                     passed = False
@@ -124,6 +132,10 @@ class Quiet(SimpleHTTPRequestHandler):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--sample", choices=["a", "b"], default="a")
+    args = parser.parse_args()
+    root = ROOT if args.sample == "a" else ROOT.with_name("avaliacao-b")
     with (
         TemporaryDirectory() as directory,
         sync_playwright() as p,
@@ -141,7 +153,7 @@ def main():
             lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort(),
         )
         page.goto(origin)
-        result = evaluate(page)
+        result = evaluate(page, root)
         browser.close()
         srv.shutdown()
         print(json.dumps(result, ensure_ascii=False, indent=2))

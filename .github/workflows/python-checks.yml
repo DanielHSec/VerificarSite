@@ -45,6 +45,8 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: sha256sum -c tests/fixtures/avaliacao.sha256
       - run: python -m scripts.avaliar
+      - run: sha256sum -c tests/fixtures/avaliacao-b.sha256
+      - run: python -m scripts.avaliar --sample b
   container:
     runs-on: ubuntu-latest
     steps:
