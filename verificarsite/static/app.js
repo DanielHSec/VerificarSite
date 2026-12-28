@@ -183,6 +183,7 @@ function render(data, focus = true) {
   const out = $("#result");
   out.replaceChildren();
   out.dataset.level = data.verdict;
+  out.dataset.scope = data.scope;
   const title = node("h1", data.label[lang]);
   title.tabIndex = -1;
   const host = node("p", "", "host");
@@ -206,6 +207,8 @@ function render(data, focus = true) {
         ]
       : []),
   );
+  if (demoOnly && data.kind === "url" && data.scope === "text")
+    offerLookup(data, out);
   if (data.official) {
     const { source, brand, verified } = data.official;
     const ref = node("a", new URL(source).hostname);

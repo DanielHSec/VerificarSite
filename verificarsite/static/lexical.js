@@ -1,15 +1,12 @@
 "use strict";
 // Text only. No resolver, browser navigation, target requests or DNS hints.
 const suffixes = new Set(catalog.suffixes);
-function registrable(host) {
+function registrable(host, list = suffixes) {
   const labels = host.split(".");
   for (let i = 0; i < labels.length; i++) {
     const tail = labels.slice(i).join(".");
-    if (suffixes.has("!" + tail)) return tail;
-    if (
-      suffixes.has(tail) ||
-      suffixes.has("*." + labels.slice(i + 1).join("."))
-    )
+    if (list.has("!" + tail)) return tail;
+    if (list.has(tail) || list.has("*." + labels.slice(i + 1).join(".")))
       return labels.slice(Math.max(0, i - 1)).join(".");
   }
   return labels.slice(-2).join(".");

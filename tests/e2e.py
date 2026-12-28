@@ -448,3 +448,86 @@ def test_real_regressions(browser, server):
             data["official"],
         ], s
     page.close()
+
+
+@pytest.fixture
+def static_site(tmp_path):
+    build(tmp_path)
+    with ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(tmp_path))
+    ) as srv:
+        Thread(target=srv.serve_forever, daemon=True).start()
+        yield f"http://127.0.0.1:{srv.server_port}/"
+        srv.shutdown()
+
+
+@pytest.mark.parametrize("mode", ["ok", "quota", "malformed", "timeout", "unsupported"])
+def test_consent(browser, static_site, mode):
+    from datetime import UTC, datetime, timedelta
+
+    page = browser.new_page(service_workers="block")
+    sent = []
+
+    def answer(route):
+        request = route.request
+        sent.append(request.url)
+        if mode == "timeout":
+            return route.abort("timedout")
+        if "dns.google" in request.url:
+            payload = {
+                "Status": 0,
+                "Question": [{"name": "example.com.", "type": 1}],
+                "Answer": [{"type": 1, "data": "192.0.2.1"}],
+            }
+        else:
+            payload = {
+                "ldhName": "EXAMPLE.COM",
+                "events": [
+                    {
+                        "eventAction": "registration",
+                        "eventDate": (
+                            datetime.now(UTC) - timedelta(days=7)
+                        ).isoformat(),
+                    }
+                ],
+            }
+        route.fulfill(
+            status=429 if mode == "quota" else 200,
+            json={} if mode == "malformed" else payload,
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
+
+    page.route(
+        "**/*",
+        lambda route: (
+            route.continue_()
+            if route.request.url.startswith(static_site)
+            else answer(route)
+        ),
+    )
+    page.goto(static_site)
+    page.fill(
+        "#url",
+        "https://nubank.example."
+        + ("test" if mode == "unsupported" else "com")
+        + "/private?k=abc",
+    )
+    page.click("#submit")
+    page.wait_for_selector("#result h1", timeout=3000)
+    assert page.evaluate("current.score") == 40 and sent == []
+    assert page.locator("#age").count()
+    page.click("#age")
+    if mode == "unsupported":
+        assert sent == [] and "possível" in page.inner_text("#result")
+    else:
+        assert "IP" in page.inner_text("#result") and sent == []
+        page.click("#consent")
+        page.wait_for_selector("#result[data-scope=metadata]", timeout=3500)
+        assert sorted(sent) == [
+            "https://dns.google/resolve?name=example.com&type=A&edns_client_subnet=0.0.0.0%2F0",
+            "https://rdap.verisign.com/com/v1/domain/example.com",
+        ]
+        assert page.evaluate("current.score") == (60 if mode == "ok" else 40)
+        if mode != "ok":
+            assert page.evaluate("current.coverage.failed.length") > 0
+    page.close()
