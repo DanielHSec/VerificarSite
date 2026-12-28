@@ -31,6 +31,20 @@ jobs:
           python -m pytest -q tests/e2e.py
           python -m scripts.pages
           pip-audit --disable-pip --no-deps -r requirements.lock
+  accuracy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - run: python -m playwright install --with-deps chromium
+      - run: sha256sum -c tests/fixtures/avaliacao.sha256
+      - run: python -m scripts.avaliar
   container:
     runs-on: ubuntu-latest
     steps:
@@ -69,7 +83,7 @@ jobs:
           python-version: "3.13"
       - run: bash scripts/smoke.sh
   release:
-    needs: [checks, install, codeql, container]
+    needs: [checks, install, codeql, container, accuracy]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'DanielHSec/VerificarSite'
     runs-on: ubuntu-latest
     permissions:
