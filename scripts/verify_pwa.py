@@ -39,6 +39,7 @@ def verify(url):
             profile,
             channel="chrome",
             headless=False,
+            no_viewport=True,
             args=["--no-default-browser-check"],
         )
         try:
@@ -55,6 +56,12 @@ def verify(url):
                 flush=True,
             )
             try:
+                # Chromium's automated install can default to a browser tab.
+                # Open an app window in the ephemeral runner profile.
+                session.send(
+                    "PWA.changeAppUserSettings",
+                    {**identity, "displayMode": "standalone"},
+                )
                 with ctx.expect_page() as launched:
                     session.send("PWA.launch", identity)
                 app = launched.value
