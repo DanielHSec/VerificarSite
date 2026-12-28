@@ -8,7 +8,7 @@ from ..catalog import BRANDS as BRANDS
 from ..catalog import COMMON as COMMON
 from ..catalog import CONFIG as CONFIG
 from ..catalog import LURES as LURES
-from ..catalog import official_suffix
+from ..catalog import infrastructure_suffix
 from ..catalog import owners as owners
 from ..rules import Finding, bi, finding
 from ..validation import Target, under
@@ -96,7 +96,7 @@ def split_known(token: str) -> list[str] | None:
 
 
 def brand_signal(t: Target, name: str) -> list[Finding]:
-    suffix = official_suffix(t.host)
+    suffix = infrastructure_suffix(t.host)
     if suffix:
         name = ".".join(name.split(".")[: -(suffix.count(".") + 1)])
     labels = tokens(name)
@@ -113,6 +113,9 @@ def brand_signal(t: Target, name: str) -> list[Finding]:
     if official_gov:
         terms -= {"gov", "govbr"}
     recognized = owners(t.host)
+    if under(t.host, ("gov.br",)):
+        # A local public agency can share the government's namespace.
+        recognized.update(CONFIG["public_agencies"])
     matches = []
     for word in sorted(candidates):
         shape = skeleton(word)
@@ -127,6 +130,14 @@ def brand_signal(t: Target, name: str) -> list[Finding]:
                 rank = 3
             elif word == alias:
                 rank = 2
+            elif (
+                not common
+                and len(alias) >= 5
+                and len(normalized) == len(alias) + 1
+                and nearby(alias, normalized)
+            ):
+                # A trailing or leading extra letter also contains the full alias.
+                rank = 1
             elif alias in normalized:
                 start = normalized.index(alias)
                 before = split_known(normalized[:start])

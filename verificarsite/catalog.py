@@ -40,6 +40,14 @@ def official_suffix(host: str) -> str:
     return max((name for name in CATALOG if under(host, (name,))), key=len, default="")
 
 
+def infrastructure_suffix(host: str) -> str:
+    """Strip the platform from lexical matching, never confer ownership."""
+    return max(
+        (official_suffix(host), *(s for s in SHARED if under(host, (s,)))),
+        key=len,
+    )
+
+
 def recognize(target: Target, chain: list[dict[str, Any]]) -> dict[str, str] | None:
     if target.blocked or (chain and chain[-1]["status"] in {301, 302, 303, 307, 308}):
         return None
