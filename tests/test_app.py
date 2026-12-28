@@ -23,10 +23,12 @@ class AppTests(unittest.TestCase):
         consult.assert_not_called()
 
     def test_valid_url_normalizes_and_displays_results(self):
-        with patch("app.consultar_site", return_value="Dados demonstrativos") as consult:
+        with patch(
+            "app.consultar_site", return_value="Dados demonstrativos"
+        ) as consult:
             response = self.client.post("/", data={"url": "example.org"})
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Dados demonstrativos".encode(), response.data)
+        self.assertIn(b"Dados demonstrativos", response.data)
         consult.assert_called_once_with("https://example.org")
 
     def test_provider_error_does_not_leak_traceback(self):

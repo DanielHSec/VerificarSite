@@ -9,3 +9,6 @@ adicionar a rede. Depois vêm motor, três interfaces, cobertura, CI e lançamen
 Sem publicação. Usar apenas dados sintéticos nos testes.
 
 Validação corrigida. 19 testes passaram. Próxima etapa é o transporte.
+
+Transporte assíncrono com IP fixado, h11 e dnspython. 68 testes passaram.
+Próximo passo é integrar o motor às interfaces.

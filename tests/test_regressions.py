@@ -1,4 +1,5 @@
 import pytest
+
 from url_validation import normalize_public_url
 
 
