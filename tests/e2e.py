@@ -212,3 +212,40 @@ def test_pix_qr(browser, server):
     expect(page.locator("#url")).to_have_value("https://entrega.test/abc")
     assert not requests
     page.close()
+
+
+def test_boleto(browser, server):
+    from pathlib import Path
+
+    page = browser.new_page()
+    page.goto(server)
+    rows = Path("tests/fixtures/tools/boletos.txt").read_text().splitlines()
+    for i, row in enumerate(rows):
+        page.fill("#url", row)
+        page.click("#submit")
+        result = page.inner_text("#result")
+        assert "conferem" in result
+        if not i:
+            assert (
+                "22/02/2025" in result
+                and "03/07/2000" in result
+                and "Banco do Brasil" in result
+            )
+        if i in (0, 1, 3):
+            assert "12,34" in result
+        else:
+            assert "Referência" in result
+        page.click("#back")
+        offset = 32 if i == 0 else 3
+        page.fill(
+            "#url", row[:offset] + str((int(row[offset]) + 1) % 10) + row[offset + 1 :]
+        )
+        page.click("#submit")
+        assert "Atenção" in page.inner_text("#result")
+        page.click("#back")
+    for bad in ["0" * 47, "8" * 44, "1" * 150]:
+        page.select_option("#kind", "boleto")
+        page.fill("#url", bad)
+        page.click("#submit")
+        assert page.inner_text("#error")
+    page.close()

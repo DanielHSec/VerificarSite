@@ -6,6 +6,7 @@ let lang = "pt";
 let current;
 let active = false;
 const copy = {
+  boleto: ["Boleto", "Payment slip"],
   pix: ["Pix", "Pix"],
   qr: ["Ler QR", "Read QR"],
   qrError: [
@@ -341,6 +342,7 @@ const field = $("#url"),
 function classify(raw) {
   if (kind.value !== "auto") return kind.value;
   if (!raw) return "url";
+  if (/^[\d. -]{40,100}$/.test(raw)) return "boleto";
   if (raw.startsWith("000201")) return "pix";
   return !/\s/.test(raw) && /^(?:https?:\/\/|[^/@]+\.)/iu.test(raw)
     ? "url"
