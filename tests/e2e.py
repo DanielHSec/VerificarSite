@@ -1,0 +1,128 @@
+"""Exercise the real Flask API in Chromium over loopback, with no external sites."""
+
+import json
+import os
+import subprocess
+import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+
+import pytest
+from playwright.sync_api import sync_playwright
+from werkzeug.serving import make_server
+
+from scripts.pages import build
+from verificarsite.web import app, recent
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        yield b
+        b.close()
+
+
+@pytest.fixture
+def server():
+    recent.clear()
+    srv = make_server("127.0.0.1", 0, app)
+    thread = Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{srv.server_port}/"
+    srv.shutdown()
+    srv.server_close()
+
+
+def tab(page, selector):
+    for _ in range(70):
+        if page.evaluate("(sel)=>document.activeElement.matches(sel)", selector):
+            return
+        page.keyboard.press("Tab")
+    pytest.fail("Keyboard cannot reach " + selector)
+
+
+@pytest.mark.parametrize("width", [360, 1440])
+@pytest.mark.parametrize("english", [False, True])
+def test_keyboard_download(browser, server, width, english):
+    page = browser.new_page(
+        viewport={"width": width, "height": 800}, reduced_motion="reduce"
+    )
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto(server)
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+    if english:
+        tab(page, "#lang")
+        page.keyboard.press("Enter")
+        tab(page, "#theme")
+        page.keyboard.press("Enter")
+    tab(page, "#url")
+    raw = "https://nubank.pix-confirmacao.test"
+    page.keyboard.type(raw)
+    page.keyboard.press("Enter")
+    page.locator("#result h1").wait_for(timeout=3000)
+    assert page.locator("#result h1").inner_text() == (
+        "High risk" if english else "Risco alto"
+    )
+    assert page.locator(".host mark").inner_text() == "pix-confirmacao.test"
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+    tab(page, "summary")
+    page.keyboard.press("Enter")
+    assert page.locator("details[open]").count() == 1
+    tab(page, "#save")
+    with page.expect_download(timeout=3000) as dl:
+        page.keyboard.press("Enter")
+    saved = json.loads(dl.value.path().read_text("utf-8"))
+    cli = subprocess.run(
+        [sys.executable, "-m", "verificarsite.cli", "--json", raw],
+        capture_output=True,
+        text=True,
+    )
+    assert cli.returncode == 3 and saved == json.loads(cli.stdout)
+    tab(page, "#back")
+    page.keyboard.press("Enter")
+    assert page.locator("#url").is_visible()
+    page.keyboard.type("127.1")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#error:not(:empty)", timeout=3000)
+    assert not errors
+    page.close()
+
+
+def test_no_markup_injection(browser, server):
+    page = browser.new_page()
+    page.goto(server)
+    result = page.request.post(
+        server + "api/v1/analises", data={"url": "site.test"}
+    ).json()
+    result["findings"][0]["evidence"]["pt"] = "<img src=x onerror=alert(1)>"
+    page.route("**/api/v1/analises", lambda route: route.fulfill(json=result))
+    page.fill("input", "site.test")
+    page.click("#submit")
+    page.wait_for_selector("#result h1")
+    assert page.locator("#result img").count() == 0
+    assert "<img " in page.locator("#result").text_content()
+    page.close()
+
+
+def test_static_only(browser, tmp_path):
+    build(tmp_path)
+    with ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(tmp_path))
+    ) as srv:
+        Thread(target=srv.serve_forever, daemon=True).start()
+        page = browser.new_page()
+        requests = []
+        page.on("request", lambda r: requests.append(r.url))
+        origin = f"http://127.0.0.1:{srv.server_port}/"
+        page.goto(origin)
+        assert page.locator("form,input").count() == 0
+        for i, level in enumerate(["high", "attention", "clear"]):
+            page.click(f'[data-demo="{i}"]')
+            page.wait_for_selector(f'#result[data-level="{level}"]', timeout=3000)
+            page.click("#back")
+        assert all(url.startswith(origin) and "/api/" not in url for url in requests)
+        page.close()
+        srv.shutdown()

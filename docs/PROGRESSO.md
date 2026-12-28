@@ -18,3 +18,6 @@ Continuar com regras e demonstrações.
 
 88 testes passaram. Casos sintéticos e gerador de demos prontos.
 Continuar com interface, CI, documentação e revisão.
+
+Interface PT/EN, teclado, exportação e Pages testados em Chromium (6 testes).
+Prosseguir com CI, Docker, documentação e revisão.

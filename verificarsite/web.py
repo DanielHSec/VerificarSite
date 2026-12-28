@@ -6,6 +6,7 @@ from threading import BoundedSemaphore, Lock
 from flask import Flask, Response, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
+from .checks.reputation import enabled
 from .engine import analyze
 
 app = Flask(__name__)
@@ -37,7 +38,7 @@ def origin() -> tuple[Response, int] | None:
 def protect(response: Response) -> Response:
     response.headers.update(
         {
-            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "no-referrer",
             "Cross-Origin-Resource-Policy": "same-origin",
@@ -57,7 +58,7 @@ def internal(exc: Exception) -> tuple[Response, int]:
 
 @app.get("/")
 def index() -> str:
-    return render_template("index.html")
+    return render_template("index.html", mode="local", vt="on" if enabled() else "off")
 
 
 @app.get("/health")
