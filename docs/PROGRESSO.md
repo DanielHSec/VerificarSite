@@ -7,3 +7,5 @@ A licença MIT e a identidade preto/violeta serão preservadas.
 Próximo passo é separar a normalização da autorização de acesso antes de
 adicionar a rede. Depois vêm motor, três interfaces, cobertura, CI e lançamento.
 Sem publicação. Usar apenas dados sintéticos nos testes.
+
+Validação corrigida. 19 testes passaram. Próxima etapa é o transporte.
