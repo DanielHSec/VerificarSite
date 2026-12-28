@@ -110,3 +110,22 @@ A amostra lexical original de 32 endereços continua em [cases.json](../tests/fi
 Desligada por padrão. Somente para uso pessoal não comercial, com chave própria no ambiente do processo em `VT_API_KEY` e opção `VERIFICARSITE_VT=personal`. Não coloque a chave na URL, em um comando compartilhado ou no repositório. A consulta GET envia o domínio registrável ao VirusTotal, que pode incluí-lo em sua base comunitária. Não use com dados pessoais ou confidenciais. Não use a API pública em produtos comerciais ou rotinas empresariais.
 
 Leia as [restrições da API](https://docs.virustotal.com/reference/public-vs-premium-api), os [termos](https://docs.virustotal.com/reference/getting-started) e o [aviso sobre indicadores](https://docs.virustotal.com/reference/domain-info). A cota pública consultada é de quatro pedidos por minuto e 500 por dia. Acompanhe a cota da conta. Não há repetição automática. HTTP 429 reduz a cobertura. A chave nunca acompanha a navegação até o site. O projeto não inclui credenciais.
+
+## Ferramentas em 1.1
+
+Os resultados dos leitores têm contrato [tools-1.0](tools-v1.schema.json). O relatório de URL completa mantém 1.0. Pesos iguais aos da análise de links usam os mesmos limiares. Sem pontos, uma leitura incompleta é inconclusiva. Os alertas abaixo não foram medidos na amostra lexical.
+
+| ID | Peso | Evidência e referência |
+| --- | ---: | --- |
+| urgency | 10 | Pressa, prazos ou ação imediata |
+| pressure | 15 | Ameaça de bloqueio ou perda |
+| secrets | 25 | Menção a credencial ou documento |
+| payment | 15 | Vocabulário de pagamento |
+| links | 0 | Até dez URLs da mensagem. [Orientação do CERT.br](https://cartilha.cert.br/fasciculos/golpes/) |
+| pix.crc | 35 | Divergência CRC no código. [BCB](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf) |
+| pix.dynamic | 0 | Sem consulta externa à cobrança, leitura parcial |
+| boleto.dv | 40 | Uma ou mais divergências em dígitos. [FEBRABAN](https://portal.febraban.org.br/pagina/3425/33/pt-br/layout-febraban) e [BB](https://www.bb.com.br/docs/pub/emp/empl/dwn/Doc5175Bloqueto.pdf) |
+| mail.reply | 25 | Domínio de resposta diferente do remetente |
+| mail.path, mail.spf, mail.dkim, mail.dmarc, mail.limit | 0 | Retorno, resultados declarados e limite de anexos. [RFC 8601](https://www.rfc-editor.org/rfc/rfc8601.html) |
+
+Cada regra de mensagem pontua uma vez. O vocabulário aparece em [readers.js](../verificarsite/static/readers.js). Linguagem preventiva e negações podem causar falsos positivos. Validade estrutural não confirma a origem. A pontuação do treino contabiliza acertos, sem relação com risco. Denúncia e lote reaproveitam os resultados.

@@ -4,7 +4,7 @@ Paste a suspicious link to see evidence of potential scams in English or Brazili
 
 ![Actual VerificarSite home screen with a URL field and three examples](docs/images/interface.png)
 
-[Português](README.md) · [Scoring methodology](docs/metodologia.md) · [API contract](docs/openapi.yaml)
+[Use in browser](https://danielhsec.github.io/VerificarSite/) · [Português](README.md) · [Scoring methodology](docs/metodologia.md) · [API contract](docs/openapi.yaml)
 
 ## Quick start
 
@@ -30,6 +30,8 @@ Open [127.0.0.1:5000](http://127.0.0.1:5000), select **EN**, then **Bank message
 
 ## Example result
 
+![Fictional message, selecting a link and inspecting risk evidence](docs/images/fluxo.gif)
+
 In a second terminal with the virtual environment activated, try an imitation on a reserved domain.
 
 ```bash
@@ -49,9 +51,13 @@ curl -H 'Content-Type: application/json' -d '{"url":"https://nubank.pix-confirma
 | 4 | Inconclusive |
 | 5 | Internal error |
 
-The CLI, API and exported JSON share a bilingual [1.0 schema](docs/report-v1.schema.json). DNS, time and content can change across requests.
+For full URL analysis the CLI, API and exported JSON share a bilingual [1.0 schema](docs/report-v1.schema.json). Browser tools use a separate [tools-1.0 schema](docs/tools-v1.schema.json). DNS, time and content can change across requests.
 
 ## What it checks
+
+- [In your browser](docs/ferramentas.md), paste messages, Pix codes or payment slips, open QR images or .eml files, or practice with 20 scenarios. Pages only checks text and local files. Choose each link separately before a full local lookup.
+- Review an editable report after a warning. Nothing is sent automatically. Local checks show the abuse contact when declared by RDAP.
+- Run `verificarsite --batch list.txt --csv` or `--json` for up to 20 authorized URLs. For your own domain, `verificarsite --marca-propria minhaloja.test` illustrates the DNS check of up to three variants. Reserved .test names are never queried.
 
 - Registrable domains using the Public Suffix List, punycode, selected homographs, brand spelling, Brazilian payment and parcel lures, IPs, ports, shorteners and credentials.
 - DNS, RDAP age, TLS, redirects, headers, cookie attributes and security.txt contacts.
@@ -69,6 +75,8 @@ Flask with Waitress and the CLI share the [engine](verificarsite/engine.py). [Va
 
 ## Security and privacy
 
+Review the detected type. Only confirming a link or your own domain in the local app triggers lookups. Exports can include payment data, links and names. Keep them private.
+
 DNS resolvers receive names. RDAP registries receive the domain. Outside .br the engine downloads the IANA directory. Each destination and redirect sees the outbound IP and its own path and query. The user's browser never opens the target. No telemetry or persistent server history. Shell history can retain commands and exports contain domains.
 
 Keep the local binding. Each hop validates public addresses and connects to a checked IP. Credentials and ports outside 80 and 443 prevent lookups. See the [threat model](docs/threat-model.md) and [security contact](SECURITY.md).
@@ -77,6 +85,6 @@ Keep the local binding. Each hop validates public addresses and connects to a ch
 
 ## Contributing
 
-Read [CONTRIBUTING](CONTRIBUTING.md), the [new check guide](docs/nova-verificacao.md), [code of conduct](CODE_OF_CONDUCT.md) and [roadmap](ROADMAP.md). To build the static examples, see [Pages](docs/pages.md).
+Read [CONTRIBUTING](CONTRIBUTING.md), the [new check guide](docs/nova-verificacao.md), [code of conduct](CODE_OF_CONDUCT.md) and [roadmap](ROADMAP.md). To build the static client, see [Pages](docs/pages.md).
 
 Daniel Abreu · [GitHub](https://github.com/DanielHSec) · [Contact](mailto:contato@danielhabreu.dev) · [MIT](LICENSE) · [Manrope (OFL)](verificarsite/static/Manrope-LICENSE.txt)
