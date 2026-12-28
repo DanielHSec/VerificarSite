@@ -414,3 +414,37 @@ def test_payment_scope(browser, server):
         if v == code:
             assert "pix.charset" in result["coverage"]["failed"]
     page.close()
+
+
+def test_real_regressions(browser, server):
+    from pathlib import Path
+
+    from verificarsite.checks.address import inspect
+    from verificarsite.rules import report
+    from verificarsite.validation import parse
+
+    samples = json.loads(Path("tests/fixtures/regressoes12.json").read_text())
+    page = browser.new_page()
+    page.goto(server)
+    for i, s in enumerate(samples["msgs"]):
+        result = page.evaluate("s=>message(s)", s)
+        assert bool(result["score"]) == (i == 0 or i >= 5), s
+        if i == 7:
+            assert not result["links"] and "0800" in result["contacts"]
+    for s in samples["urls"] + [
+        "sites.google.com",
+        "docs.google.com",
+        "abc.vercel.app",
+        "abc.github.io",
+        "forms.gle",
+        "correiosrastreio.com/ab",
+    ]:
+        target = parse(s)
+        r = report(target, inspect(target), [])
+        data = page.evaluate("s=>lexical(s)", s)
+        assert [r["score"], r["domain"], r["official"]] == [
+            data["score"],
+            data["domain"],
+            data["official"],
+        ], s
+    page.close()

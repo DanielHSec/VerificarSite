@@ -223,6 +223,16 @@ function render(data, focus = true) {
     line.append(ref);
     out.append(line);
   }
+  if (data.contacts?.length)
+    out.append(
+      node(
+        "p",
+        (lang === "pt"
+          ? "Não use estes contatos da mensagem — "
+          : "Do not use these contacts — ") + data.contacts.join(" · "),
+        "advice",
+      ),
+    );
   if (data.fields)
     for (const [key, value] of data.fields) {
       const row = node("p", "", "fact");
