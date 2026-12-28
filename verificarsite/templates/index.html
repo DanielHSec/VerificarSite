@@ -11,9 +11,15 @@
     <title>VerificarSite</title>
     <link rel="stylesheet" href="static/style.css" />
     <script defer src="static/readers.js"></script>
-    <script defer src="static/jsqr.min.js"></script><script defer src="static/pix.js"></script>
+    <script defer src="static/jsqr.min.js"></script>
+    <script defer src="static/pix.js"></script>
     <script defer src="static/boleto.js"></script>
     <script defer src="static/mail.js"></script>
+    {% if mode=="demo" %}
+    <script defer src="static/idn.min.js"></script>
+    <script defer src="static/catalog.js"></script>
+    <script defer src="static/lexical.js"></script>
+    {% endif %}
     <script defer src="static/app.js"></script>
     <script defer src="static/quiz.js"></script>
   </head>
@@ -137,11 +143,43 @@
           </svg>
         </div>
         <div id="analyze">
-<div class="switches">
-<label for="kind" data-t="kind"></label>
-<select id="kind"><option value="auto" data-t="auto"></option><option value="url" data-t="link"></option><option value="message" data-t="message"></option><option value="pix">Pix</option><option value="boleto" data-t="boleto"></option><option value="mail" data-t="mail"></option>{% if mode=="local" %}<option value="similar" data-t="similar"></option>{% endif %}</select><button type="button" id="openMail" data-t="loadmail"></button><input hidden type="file" id="eml" accept=".eml" aria-label="EML"><button type="button" id="image" data-t="qr"></button><input hidden aria-label="QR" type="file" accept="image/png,image/jpeg" id="qr">
-<span id="detected" role="status"></span>
-</div>
+          <div class="switches">
+            <label for="kind" data-t="kind"></label>
+            <select id="kind">
+              <option value="auto" data-t="auto"></option>
+              <option value="url" data-t="link"></option>
+              <option value="message" data-t="message"></option>
+              <option value="pix">Pix</option>
+              <option value="boleto" data-t="boleto"></option>
+              <option value="mail" data-t="mail"></option>
+              {% if mode=="local" %}
+              <option value="similar" data-t="similar"></option>
+              {% endif %}</select
+            ><button type="button" id="openMail">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 5h20v14H2z M2 5l10 8L22 5" /></svg
+              ><span data-t="loadmail"></span></button
+            ><input
+              hidden
+              type="file"
+              id="eml"
+              accept=".eml"
+              aria-label="EML"
+            /><button type="button" id="image">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h4v4 M14 18v3h3 M21 13v2"
+                /></svg
+              ><span data-t="qr"></span></button
+            ><input
+              hidden
+              aria-label="QR"
+              type="file"
+              accept="image/png,image/jpeg"
+              id="qr"
+            />
+            <span id="detected" role="status"></span>
+          </div>
           <label for="url" class="sr" data-t="label">Endereço do site</label>
           <div class="field">
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
@@ -149,16 +187,16 @@
                 d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"
               />
             </svg>
-            <textarea rows="1"
+            <textarea
+              rows="1"
               id="url"
-              
-              
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
               required
               aria-describedby="privacy error"
-              placeholder="Cole ou digite o link aqui"></textarea>
+              placeholder="Cole ou digite o link aqui"
+            ></textarea>
             <button class="primary" id="submit">
               <span data-t="go">Analisar link</span
               ><span aria-hidden="true">→</span>

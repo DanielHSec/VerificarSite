@@ -1,0 +1,185 @@
+"use strict";
+// Text only. No resolver, browser navigation, target requests or DNS hints.
+const suffixes = new Set(catalog.suffixes);
+function registrable(host) {
+  const labels = host.split(".");
+  for (let i = 0; i < labels.length; i++) {
+    const tail = labels.slice(i).join(".");
+    if (suffixes.has("!" + tail)) return tail;
+    if (
+      suffixes.has(tail) ||
+      suffixes.has("*." + labels.slice(i + 1).join("."))
+    )
+      return labels.slice(Math.max(0, i - 1)).join(".");
+  }
+  return labels.slice(-2).join(".");
+}
+function compact(s) {
+  return s
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+function shape(word) {
+  return compact(Array.from(word, (c) => catalog.shapes[c] || c).join(""))
+    .replaceAll("rn", "m")
+    .replaceAll("vv", "w")
+    .replace(/[l1]/g, "i");
+}
+function near(a, b) {
+  if (a.length > b.length) return near(b, a);
+  if (b.length - a.length > 1 || a === b) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === b[i]) continue;
+    if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
+    return (
+      a.slice(i + 1) === b.slice(i + 1) ||
+      (a[i] === b[i + 1] &&
+        a[i + 1] === b[i] &&
+        a.slice(i + 2) === b.slice(i + 2))
+    );
+  }
+  return true;
+}
+const aliases = Object.entries(catalog.aliases).map(([alias, key]) => [
+  alias,
+  key,
+  shape(alias),
+]);
+const words = (s) => s.toLowerCase().match(/[\p{Letter}\p{Number}]+/gu) || [];
+function identity(name, path, owns) {
+  const tokens = words(name),
+    opts = new Set(tokens);
+  for (let i = 0; i < tokens.length; i++)
+    for (let n = 2; n <= 4; n++) {
+      const combo = tokens.slice(i, i + n).join("");
+      if (Object.hasOwn(catalog.aliases, compact(combo))) opts.add(combo);
+    }
+  const lure = words(name + " " + path)
+    .map(compact)
+    .filter((w) => catalog.lures.includes(w))
+    .sort()[0];
+  let best;
+  for (const word of opts) {
+    const norm = compact(word),
+      look = shape(word);
+    for (const [alias, key, form] of aliases) {
+      if (owns(catalog.brands[key])) continue;
+      const hidden = form === look && alias !== word,
+        common = catalog.common.includes(alias);
+      if (
+        (common || alias.length < 4) &&
+        !lure &&
+        !(hidden && alias.length >= 4)
+      )
+        continue;
+      const rank = hidden
+        ? 3
+        : alias === word
+          ? 2
+          : alias.length >= 5 &&
+              norm.length >= 4 &&
+              !common &&
+              near(alias, norm)
+            ? 1
+            : 0;
+      if (
+        rank &&
+        (!best || rank > best.rank || (rank === best.rank && key > best.key))
+      )
+        best = { rank, key, lure };
+    }
+  }
+  return best;
+}
+function lexical(raw) {
+  requireField(raw.length <= 2048 && !/[\s\\]/.test(raw));
+  const text = raw.includes("://") ? raw : "https://" + raw;
+  const u = new URL(text);
+  const host = u.hostname.replace(/\.$/, "");
+  const orig = text.split("://")[1].split(/[/?#]/, 1)[0];
+  const owns = (domains) =>
+    domains.some((d) => host === d || host.endsWith("." + d));
+  const ip = host.startsWith("[") || /^[\d.]+$/.test(host);
+  requireField(
+    ["https:", "http:"].includes(u.protocol) &&
+      host.length <= 253 &&
+      !owns(catalog.local) &&
+      (host.includes(".") || ip) &&
+      !orig.endsWith(":"),
+  );
+  if (ip && !host.startsWith("["))
+    requireField(orig.split("@").pop().split(":")[0] === host);
+  if (!ip)
+    requireField(
+      host
+        .split(".")
+        .every(
+          (d) =>
+            /^[a-z0-9-]{1,63}$/.test(d) &&
+            !d.startsWith("-") &&
+            !d.endsWith("-"),
+        ),
+    );
+  const name = decodeHost(host),
+    items = [];
+  function add(id, ev, state = "sinal") {
+    const rule = catalog.rules[id];
+    items.push(
+      finding(
+        id,
+        rule.title,
+        ev,
+        rule.explanation,
+        state === "sinal" ? rule.weight : 0,
+        rule.reference,
+        rule.recommendation,
+        state,
+      ),
+    );
+  }
+  if (orig.includes("@")) add("credentials", "…@" + host);
+  if (u.port && !["80", "443"].includes(u.port)) add("port", u.port);
+  if (ip) add("ip", host);
+  if (owns(catalog.short)) add("short", host);
+  add("idn", host, name === host ? "ok" : "informativo");
+  const path = u.pathname + u.search;
+  const mixed = name
+    .split(".")
+    .some(
+      (label) =>
+        [
+          /\p{Script=Latin}/u,
+          /\p{Script=Cyrillic}/u,
+          /\p{Script=Greek}/u,
+        ].filter((re) => re.test(label)).length > 1,
+    );
+  const match = !ip && identity(name, decodeURIComponent(path), owns);
+  if (mixed) add("mixed", host, match ? "informativo" : "sinal");
+  if (match) {
+    add(
+      ["", "typo", "brand", "homograph"][match.rank],
+      host + " ≠ " + catalog.brands[match.key][0],
+    );
+    if (match.lure) add("lure", match.key + " + " + match.lure);
+  } else if (!ip) add("brand", host, "ok");
+  const escapes = (path.match(/%[0-9a-f]{2}/gi) || []).length;
+  if (escapes >= 8 || /%25[\da-f]{2}/i.test(path))
+    add(
+      "encoded",
+      String(escapes),
+      items.some((f) => f.weight >= 25) ? "sinal" : "informativo",
+    );
+  const result = localReport(
+    "url",
+    items,
+    bi(
+      "Só o texto foi examinado. Evite inserir dados. Para consultar o site, use a instalação local.",
+      "Only the text was checked. Avoid submitting data. Install locally to inspect the site.",
+    ),
+  );
+  result.host = host;
+  result.domain = ip ? host : registrable(host);
+  return result;
+}
+readers.set("url", lexical);

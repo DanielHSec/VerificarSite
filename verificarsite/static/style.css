@@ -672,3 +672,80 @@ select {
 #game > * {
   margin-bottom: 15px;
 }
+#train,
+#image,
+#openMail {
+  font-size: 14px;
+}
+#openMail,
+#image {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+#image:hover,
+#openMail:hover {
+  color: var(--accent);
+}
+#openMail {
+  margin-left: auto;
+}
+.switches svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+}
+#detected:empty {
+  display: none;
+}
+#detected {
+  order: -1;
+}
+.switches label,
+#kind {
+  order: -2;
+}
+#kind {
+  font-size: 14px;
+  background: transparent;
+  border-color: var(--muted);
+  border-radius: 10px;
+}
+#kind option {
+  background: var(--surface);
+}
+#url {
+  resize: none;
+}
+@media (max-width: 680px) {
+  .switches label,
+  .switches svg {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #kind {
+    max-width: 45%;
+  }
+  .switches {
+    gap: 0 10px;
+  }
+  #detected {
+    order: 2;
+    width: 100%;
+    margin-top: 4px;
+  }
+  #train,
+  #image,
+  #openMail {
+    font-size: 13px;
+  }
+  .examples {
+    margin-top: 26px;
+  }
+}

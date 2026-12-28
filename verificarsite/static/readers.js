@@ -114,6 +114,7 @@ function message(raw) {
   }
   const urls = new Set();
   for (const token of raw.split(/[\s<>"']+/)) {
+    if (token.length > 2050) continue;
     let s = token.replace(/^[([{]+/, "").replace(/[.,!?:;)\]}]+$/, "");
     if (
       !/^(?:https?:\/\/|[\p{L}\d-]+\.[\p{L}\d-]+)/iu.test(s) ||
