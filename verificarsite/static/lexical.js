@@ -79,19 +79,26 @@ function identity(name, owns) {
     terms.delete("gov");
     terms.delete("govbr");
   }
+  const agency = owns(["gov.br"]);
   let best;
   const lures = [...terms].filter((w) => catalog.lures.includes(w));
   for (const word of opts) {
     const norm = compact(word),
       look = shape(word);
     for (const [alias, key, form] of aliases) {
-      if (owns(catalog.brands[key])) continue;
+      if (owns(catalog.brands[key]) || (agency && catalog.agencies.includes(key))) continue;
       const hidden = form === look && alias !== word,
         common = catalog.common.includes(alias) || alias.length < 4;
       let rank,
         context = [...lures];
       if (hidden) rank = 3;
       else if (word === alias) rank = 2;
+      else if (
+        !common &&
+        alias.length >= 5 &&
+        norm.length === alias.length + 1 &&
+        near(alias, norm)
+      ) rank = 1;
       else if (norm.includes(alias)) {
         const at = norm.indexOf(alias),
           before = splitKnown(norm.slice(0, at)),
@@ -214,7 +221,17 @@ function lexical(raw) {
           /\p{Script=Greek}/u,
         ].filter((re) => re.test(label)).length > 1,
     );
-  const match = !ip && identity(name, owns);
+  const suffix = Object.keys(catalog.official)
+    .filter((d) => owns([d]))
+    .sort((a, b) => b.length - a.length)[0];
+  // The service label belongs to the platform, not the tenant.
+  const boundary = [suffix, ...catalog.shared.filter((d) => owns([d]))]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)[0];
+  const candidate = boundary
+    ? name.split(".").slice(0, -boundary.split(".").length).join(".")
+    : name;
+  const match = !ip && identity(candidate, owns);
   if (mixed)
     add("mixed", host, match && !match.theme ? "informativo" : "sinal");
   if (match?.theme) add("theme", host);
@@ -244,9 +261,7 @@ function lexical(raw) {
     !owns(catalog.shared) &&
     !items.some((f) => ["credentials", "port"].includes(f.id))
   ) {
-    const site = Object.keys(catalog.official)
-      .filter((d) => owns([d]))
-      .sort((a, b) => b.length - a.length)[0];
+    const site = suffix;
     if (site) {
       result.official = catalog.official[site];
       const brand = result.official.brand;
@@ -262,6 +277,8 @@ function lexical(raw) {
       }
     }
   }
+  if (result.score)
+    result.action = items.find((f) => f.weight)?.recommendation || advice;
   result.host = host;
   result.domain = ip ? host : registrable(host);
   return result;

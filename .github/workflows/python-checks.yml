@@ -31,6 +31,22 @@ jobs:
           python -m pytest -q tests/e2e.py
           python -m scripts.pages
           pip-audit --disable-pip --no-deps -r requirements.lock
+  accuracy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - run: python -m playwright install --with-deps chromium
+      - run: sha256sum -c tests/fixtures/avaliacao.sha256
+      - run: python -m scripts.avaliar
+      - run: sha256sum -c tests/fixtures/avaliacao-b.sha256
+      - run: python -m scripts.avaliar --sample b
   container:
     runs-on: ubuntu-latest
     steps:
@@ -68,8 +84,20 @@ jobs:
         with:
           python-version: "3.13"
       - run: bash scripts/smoke.sh
+  pwa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - run: xvfb-run -a python -m scripts.verify_pwa
   release:
-    needs: [checks, install, codeql, container]
+    needs: [checks, install, codeql, container, accuracy, pwa]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'DanielHSec/VerificarSite'
     runs-on: ubuntu-latest
     permissions:
@@ -88,7 +116,7 @@ jobs:
           set -euo pipefail
           git diff --quiet HEAD^1 HEAD -- release.txt && exit 0
           tag=$(cat release.txt)
-          case "$tag" in v1.0.0|v1.1.0) ;; *) exit 1 ;; esac
+          case "$tag" in v1.0.0|v1.1.0|v1.2.0) ;; *) exit 1 ;; esac
           grep -Fx "version = \"${tag#v}\"" pyproject.toml
           if ! gh release view "$tag" >/dev/null 2>&1; then
             test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
@@ -170,10 +198,24 @@ jobs:
           SITE: ${{ steps.site.outputs.page_url }}
         run: |
           set -euo pipefail
-          for path in release.txt index.html static/demos.json static/catalog.js static/app.js; do
+          for path in release.txt index.html manifest.webmanifest sw.js static/demos.json static/catalog.js static/app.js static/readers.js static/lexical.js; do
             for delay in 1 2 4 8 16; do
               if curl -fsS "${SITE%/}/$path?rev=$GITHUB_SHA" | cmp - "dist/pages/$path"; then break; fi
               sleep "$delay"
             done
             curl -fsS "${SITE%/}/$path?rev=$GITHUB_SHA" | cmp - "dist/pages/$path"
           done
+  verify-pages:
+    needs: [release, pages]
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - run: xvfb-run -a python -m scripts.verify_pwa --published

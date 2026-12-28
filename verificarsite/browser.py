@@ -37,6 +37,7 @@ def catalog_js() -> str:
         brands=address.BRANDS,
         official=CATALOG,
         shared=SHARED,
+        agencies=address.CONFIG["public_agencies"],
         aliases=address.ALIASES,
         common=sorted(address.COMMON),
         lures=sorted(address.LURES),

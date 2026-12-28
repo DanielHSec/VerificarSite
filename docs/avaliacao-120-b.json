@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "counts": {
+    "inicio": [
+      15,
+      11,
+      0,
+      4
+    ],
+    "fim": [
+      15,
+      13,
+      2,
+      0
+    ],
+    "hifen": [
+      15,
+      11,
+      4,
+      0
+    ],
+    "subdominio": [
+      15,
+      13,
+      2,
+      0
+    ],
+    "visual": [
+      15,
+      10,
+      5,
+      0
+    ],
+    "tema": [
+      15,
+      0,
+      15,
+      0
+    ],
+    "hospedagem": [
+      15,
+      13,
+      2,
+      0
+    ],
+    "empresa": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "governo": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "noticia": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "internacional": [
+      15,
+      0,
+      1,
+      1
+    ],
+    "compartilhado": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "catalogo": [
+      374,
+      0,
+      0,
+      0
+    ],
+    "positivas": [
+      60,
+      42,
+      17,
+      1
+    ],
+    "negativas": [
+      60,
+      0,
+      1,
+      1
+    ]
+  },
+  "errors": [
+    [
+      "inicio",
+      9,
+      "bradescoatende.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "inicio",
+      10,
+      "serasalimpar.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "inicio",
+      12,
+      "sicoobempresas.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "inicio",
+      13,
+      "instagramrecurso.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "internacional",
+      8,
+      "www.santander.es",
+      [
+        "attention"
+      ]
+    ],
+    [
+      "positivas",
+      10,
+      "Notamos transação estranha no cartão. Ligue já para o setor de segurança.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "negativas",
+      27,
+      "Ganhei um livro avaliando os trabalhos dos alunos na feira.",
+      [
+        "attention"
+      ]
+    ]
+  ],
+  "total": {
+    "attack": 105,
+    "detected": 101,
+    "benign": 75,
+    "high": 0,
+    "attention": 1
+  }
+}

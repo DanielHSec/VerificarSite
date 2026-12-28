@@ -56,3 +56,22 @@ def test_missing_date_and_partial():
             [dict(origin=t.origin, status=200)],
         )
         assert r["coverage"]["failed"] and r["verdict"] == "clear"
+
+
+def test_official_suffix_is_not_a_competing_brand():
+    from verificarsite.checks.http import redirects
+    from verificarsite.network import Page
+
+    t = parse("office.com")
+    pages = [
+        Page(t, 301),
+        Page(parse("www.office.com"), 301),
+        Page(parse("m365.cloud.microsoft"), 200),
+    ]
+    assert not redirects(pages)
+    r = report(
+        t, inspect(t), [dict(origin=p.target.origin, status=p.status) for p in pages]
+    )
+    assert r["official"]["brand"] == "Microsoft"
+    other = parse("pix-nubank.cloud.microsoft")
+    assert any(x.weight for x in inspect(other))
