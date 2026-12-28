@@ -133,8 +133,11 @@ jobs:
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT
           docker push "$IMAGE"
+          docker logout ghcr.io
+          trap - EXIT
           docker image rm "$IMAGE"
           docker pull "$IMAGE"
+          test "$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE")" = "$GITHUB_SHA"
           bash scripts/container.sh "$IMAGE"
   pages:
     needs: [release,clone]
@@ -166,5 +169,11 @@ jobs:
       - env:
           SITE: ${{ steps.site.outputs.page_url }}
         run: |
-          curl -fsS --retry 5 --retry-all-errors "${SITE%/}/release.txt" | cmp - release.txt
-          curl -fsS "${SITE%/}/static/demos.json" | cmp - dist/pages/static/demos.json
+          set -euo pipefail
+          for path in release.txt index.html static/demos.json static/catalog.js static/app.js; do
+            for delay in 1 2 4 8 16; do
+              if curl -fsS "${SITE%/}/$path?rev=$GITHUB_SHA" | cmp - "dist/pages/$path"; then break; fi
+              sleep "$delay"
+            done
+            curl -fsS "${SITE%/}/$path?rev=$GITHUB_SHA" | cmp - "dist/pages/$path"
+          done
