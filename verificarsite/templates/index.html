@@ -11,6 +11,7 @@
     <title>VerificarSite</title>
     <link rel="stylesheet" href="static/style.css" />
     <script defer src="static/readers.js"></script>
+    <script defer src="static/jsqr.min.js"></script><script defer src="static/pix.js"></script>
     <script defer src="static/app.js"></script>
   </head>
   <body>
@@ -135,7 +136,7 @@
         <div id="analyze">
 <div class="switches">
 <label for="kind" data-t="kind"></label>
-<select id="kind"><option value="auto" data-t="auto"></option><option value="url" data-t="link"></option><option value="message" data-t="message"></option></select>
+<select id="kind"><option value="auto" data-t="auto"></option><option value="url" data-t="link"></option><option value="message" data-t="message"></option><option value="pix">Pix</option></select><button type="button" id="image" data-t="qr"></button><input hidden aria-label="QR" type="file" accept="image/png,image/jpeg" id="qr">
 <span id="detected" role="status"></span>
 </div>
           <label for="url" class="sr" data-t="label">Endereço do site</label>

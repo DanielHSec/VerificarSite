@@ -9,7 +9,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
 import pytest
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from werkzeug.serving import make_server
 
 from scripts.pages import build
@@ -118,7 +118,7 @@ def test_static_only(browser, tmp_path):
         page.on("request", lambda r: requests.append(r.url))
         origin = f"http://127.0.0.1:{srv.server_port}/"
         page.goto(origin)
-        assert page.locator("form,input").count() == 0
+        assert page.locator("form,input:not([type=file])").count() == 0
         for i, level in enumerate(["high", "attention", "clear"]):
             page.click(f'[data-demo="{i}"]')
             page.wait_for_selector(f'#result[data-level="{level}"]', timeout=3000)
@@ -165,4 +165,50 @@ def test_message_private(browser, server):
     assert page.locator(".pick").count() == 10
     assert "Partial" in page.inner_text("#result")
     assert not page.locator("#result svg").count()
+    page.close()
+
+
+def test_pix_qr(browser, server):
+    from pathlib import Path
+
+    page = browser.new_page()
+    page.set_default_timeout(2500)
+    page.goto(server)
+    base = Path("tests/fixtures/tools")
+    requests = []
+    page.on(
+        "request",
+        lambda r: (
+            requests.append(r.url)
+            if r.method == "POST" or not r.url.startswith(server)
+            else None
+        ),
+    )
+    code = (base / "static.txt").read_text().strip()
+    page.fill("#url", code)
+    page.click("#submit")
+    assert "LOJA DEMO" in page.inner_text("#result")
+    assert "12,34" in page.inner_text("#result")
+    page.click("#back")
+    for bad in [code[:-1], code + "00", "000201" + "9" * 1025]:
+        page.fill("#url", bad)
+        page.click("#submit")
+        assert page.inner_text("#error")
+    page.fill("#url", code.replace("DEMO", "DEME"))
+    page.click("#submit")
+    assert "CRC" in page.inner_text("#result") and "Atenção" in page.inner_text(
+        "#result"
+    )
+    page.click("#back")
+    page.fill("#url", (base / "dynamic.txt").read_text())
+    page.click("#submit")
+    assert "Dinâmico" in page.inner_text("#result") and "parcial" in page.inner_text(
+        "#result"
+    )
+    page.click("#back")
+    page.set_input_files("#qr", base / "static.txt")
+    page.wait_for_selector("#error:not(:empty)")
+    page.set_input_files("#qr", base / "qr.png")
+    expect(page.locator("#url")).to_have_value("https://entrega.test/abc")
+    assert not requests
     page.close()
