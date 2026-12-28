@@ -2,10 +2,111 @@
 const $ = (selector) => document.querySelector(selector);
 const root = document.documentElement;
 const demoOnly = root.dataset.mode !== "local";
-let lang = "pt";
+let lang = root.lang === "en" ? "en" : "pt";
+const assets = new URL(".", document.currentScript.src);
+const home = new URL("../", assets);
+const modules = new Map();
+function loadFile(file) {
+  if (!modules.has(file)) {
+    const script = document.createElement("script");
+    script.src = new URL(file, assets);
+    modules.set(
+      file,
+      new Promise((resolve, reject) => {
+        script.onload = () => resolve();
+        script.onerror = () => {
+          modules.delete(file);
+          script.remove();
+          reject(Error());
+        };
+        document.head.append(script);
+      }),
+    );
+  }
+  return modules.get(file);
+}
+async function loadLexical() {
+  await loadFile("catalog.js");
+  await loadFile("lexical.js");
+}
+function safeSummary(data) {
+  const lines = ["VerificarSite · " + data.label[lang]];
+  if (
+    ["url", "message", undefined].includes(data.kind) &&
+    data.scope !== "dns" &&
+    data.findings.some((f) => f.weight)
+  ) {
+    let d = data.domain;
+    if (!d && data.links?.length) {
+      for (const v of data.links) {
+        try {
+          const parsed = lexical(v);
+          if (parsed.score) {
+            d = parsed.domain;
+            break;
+          }
+        } catch {
+          continue;
+        }
+      }
+    }
+    if (d && /^[a-z0-9.-]+$/.test(d) && !/[0-9]{5}/.test(d)) {
+      if (typeof catalog !== "undefined") d = registrationNameForShare(d);
+      else d = "";
+      if (d) lines.push(d.replaceAll(".", "[.]"));
+    }
+  }
+  lines.push(
+    bi(
+      "Confira pelo app oficial antes de agir. Não use o contato recebido.",
+      "Verify in the official app first. Do not use the supplied contact.",
+    )[lang],
+  );
+  return lines.join("\n");
+}
+function registrationNameForShare(d) {
+  const privateZone = catalog.private.some(
+    (s) => d.endsWith("." + s) || d.endsWith("." + s.replace(/^\*\./, "")),
+  );
+  return privateZone ? "" : d;
+}
+function shareButton(data) {
+  const box = node("div", "", "share");
+  const button = node(
+    "button",
+    bi("Compartilhar resumo", "Share summary")[lang],
+    "sharebtn",
+  );
+  button.id = "share";
+  box.append(button);
+  button.onclick = async () => {
+    const text = safeSummary(data);
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") return;
+      }
+    }
+    const area = node("textarea");
+    area.readOnly = true;
+    area.rows = 5;
+    area.value = text;
+    area.ariaLabel = bi("Copiar resumo", "Copy summary")[lang];
+    box.replaceChildren(area);
+    area.focus();
+    area.select();
+  };
+  return box;
+}
+
 let current;
 let active = false;
 const copy = {
+  practice: ["Golpe ou legítimo?", "Scam or legitimate?"],
+  lessons: ["Treine com 20 casos →", "Try 20 scenarios →"],
+  offlineMode: ["Preparar uso offline", "Prepare offline access"],
   similar: ["Minha marca · DNS", "My brand · DNS"],
   owner: [
     "Ao analisar, confirmo que administro este domínio. O DNS receberá até três variações. Nenhum site será aberto.",
@@ -41,8 +142,8 @@ const copy = {
     "Find out where a link leads and what to look out for before you click.",
   ],
   preview: [
-    "Só o texto e os arquivos são analisados neste navegador. Para consultar o site, instale o VerificarSite localmente.",
-    "Only text and files are inspected in this browser. Install locally to check the live site.",
+    "Confira links, mensagens e cobranças antes de agir. A consulta de idade e DNS é opcional.",
+    "Check links, messages and payment requests before acting. Age and DNS checks are optional.",
   ],
   label: ["Conteúdo para análise", "Content to analyze"],
   placeholder: [
@@ -136,7 +237,7 @@ function translate() {
   );
   $("#theme").title = $("#theme").ariaLabel;
   if (demoOnly) {
-    $('[data-t="lead"]').textContent = t("preview");
+    if ($('[data-t="lead"]')) $('[data-t="lead"]').textContent = t("preview");
   } else {
     $("#url").placeholder = t("placeholder");
     if (root.dataset.vt === "on") $("#provider").textContent = t("vt");
@@ -171,7 +272,9 @@ function explain(f, parent) {
   const more = node("p", f.recommendation[lang] + " ");
   more.append(ref);
   parent.append(
-    node("p", f.evidence[lang], "evidence"),
+    ...(f.evidence[lang] === f.explanation[lang]
+      ? []
+      : [node("p", f.evidence[lang], "evidence")]),
     node("p", f.explanation[lang]),
     more,
   );
@@ -183,8 +286,34 @@ function render(data, focus = true) {
   const out = $("#result");
   out.replaceChildren();
   out.dataset.level = data.verdict;
+  out.dataset.scope = data.scope;
   const title = node("h1", data.label[lang]);
   title.tabIndex = -1;
+  const main = data.findings
+    .filter((f) => f.weight)
+    .sort((a, b) => b.weight - a.weight)[0];
+  const why = main
+    ? [
+        "parcel",
+        "lock",
+        "support",
+        "jobs",
+        "relative",
+        "traffic",
+        "returns",
+        "prize",
+        "center",
+      ].includes(main.id)
+      ? main.explanation[lang]
+      : main.id === "brand" && data.host
+        ? bi(
+            "O domínio não é " + main.evidence.pt.split(" ≠ ").at(-1) + ".",
+            "The domain is not " + main.evidence.en.split(" ≠ ").at(-1) + ".",
+          )[lang]
+        : main.title[lang]
+    : "";
+  const reason = node("p", why, "reason");
+  reason.id = "reason";
   const host = node("p", "", "host");
   if (data.host) host.append(domain(data.host, data.domain));
   out.append(
@@ -194,6 +323,7 @@ function render(data, focus = true) {
       "kicker",
     ),
     title,
+    reason,
     node("p", data.action[lang], "advice"),
     ...(data.host
       ? [
@@ -206,6 +336,14 @@ function render(data, focus = true) {
         ]
       : []),
   );
+  if (demoOnly && data.kind === "url" && data.scope === "text")
+    offerLookup(data, out);
+  if (data.scope === "metadata") {
+    for (const f of data.findings.filter((x) =>
+      ["registration", "dns"].includes(x.id),
+    ))
+      out.append(node("p", f.title[lang] + " · " + f.evidence[lang], "fact"));
+  }
   if (data.official) {
     const { source, brand, verified } = data.official;
     const ref = node("a", new URL(source).hostname);
@@ -249,6 +387,7 @@ function render(data, focus = true) {
     };
     out.append(b);
   }
+  if (!data.demo) out.append(shareButton(data));
   const signals = data.findings
     .filter((f) => f.weight > 0)
     .sort((a, b) => b.weight - a.weight);
@@ -258,7 +397,7 @@ function render(data, focus = true) {
     const col = node("div");
     col.append(
       node("h3", f.title[lang]),
-      node("small", t(f.severity) + " · +" + f.weight + " · " + f.id),
+      node("small", t(f.severity) + " · +" + f.weight),
     );
     const info = node("div");
     explain(f, info);
@@ -340,7 +479,11 @@ async function request(index, brand = false) {
   try {
     if (!demo && demoOnly) throw Error();
     const response = await fetch(
-      demo ? "static/demos.json" : brand ? "/api/v1/marca" : "/api/v1/analises",
+      demo
+        ? new URL("demos.json", assets)
+        : brand
+          ? "/api/v1/marca"
+          : "/api/v1/analises",
       {
         signal: controller.signal,
         credentials: "omit",
@@ -420,7 +563,7 @@ function invalid(code = "invalid") {
   $("#error").textContent = t(code);
   field.focus();
 }
-function analyzeInput() {
+async function analyzeInput() {
   if (active) return;
   const raw = field.value.trim(),
     k = detect();
@@ -436,9 +579,23 @@ function analyzeInput() {
     )
       return invalid("url");
     if (!demoOnly) return request();
-    if (!readers.has("url")) return invalid("preview");
   }
   try {
+    if (k === "url" || k === "message") {
+      if (k === "message" && raw.length > 32000) return invalid();
+      if (!readers.has("url")) {
+        active = true;
+        $("#status").textContent = t("loading");
+        try {
+          await loadLexical();
+        } finally {
+          active = false;
+          $("#status").textContent = "";
+        }
+        if (raw !== field.value.trim() || k !== detect() || $("#start").hidden)
+          return;
+      }
+    }
     const report = readers.get(k)(raw);
     field.value = "";
     render(report);
@@ -465,7 +622,7 @@ document
 $("#back").onclick = reset;
 function reset() {
   field.value = "";
-  kind.value = "auto";
+  kind.value = root.dataset.tool === "quiz" ? "auto" : root.dataset.tool;
   detect();
   current = null;
   $("#report").hidden = true;
@@ -481,6 +638,18 @@ $("#theme").onclick = () => {
   $("#theme").title = $("#theme").ariaLabel;
 };
 $("#lang").onclick = () => {
+  if (demoOnly && !current && !field.value && $("#game").hidden) {
+    const alt = document.querySelector(
+      'link[hreflang="' + (lang === "pt" ? "en" : "pt-BR") + '"]',
+    );
+    location.assign(
+      new URL(
+        new URL(alt.href).pathname.replace(/^\/VerificarSite\//, ""),
+        home,
+      ),
+    );
+    return;
+  }
   lang = lang === "pt" ? "en" : "pt";
   translate();
 };
@@ -502,12 +671,14 @@ window.addEventListener("afterprint", () =>
   collapsed.forEach((el) => (el.open = false)),
 );
 $("#print").onclick = () => window.print();
+if (root.dataset.tool !== "quiz") kind.value = root.dataset.tool;
 translate();
 $("#image").onclick = () => $("#qr").click();
 $("#qr").onchange = async (e) => {
   const file = e.target.files[0];
   e.target.value = "";
   try {
+    await loadFile("jsqr.min.js");
     const raw = await readQR(file);
     field.value = raw;
     kind.value = "auto";
@@ -617,4 +788,61 @@ function kit(data, signals, out) {
   ].join("\n");
   box.append(label, draft);
   out.append(box);
+}
+
+if (demoOnly) {
+  const input = $('meta[name="incoming"]');
+  if (input) {
+    const value = new TextDecoder().decode(
+      Uint8Array.from(atob(input.content), (c) => c.charCodeAt(0)),
+    );
+    input.remove();
+    history.replaceState(null, "", home.pathname);
+    field.value = value;
+    detect();
+    field.focus();
+  }
+  if ("serviceWorker" in navigator) {
+    const ready = navigator.serviceWorker
+      .register(new URL("sw.js", home), {
+        scope: home.pathname,
+        updateViaCache: "none",
+      })
+      .then(() => navigator.serviceWorker.ready);
+    ready
+      .then(() => {
+        root.dataset.installed = "true";
+      })
+      .catch(() => {
+        root.dataset.installed = "false";
+      });
+    async function prepare() {
+      try {
+        const registration = await ready;
+        await new Promise((resolve, reject) => {
+          const channel = new MessageChannel();
+          const timer = setTimeout(() => {
+            channel.port1.close();
+            reject(Error());
+          }, 15000);
+          channel.port1.onmessage = ({ data }) => {
+            clearTimeout(timer);
+            channel.port1.close();
+            if (data === true) resolve();
+            else reject(Error());
+          };
+          registration.active.postMessage("prepare", [channel.port2]);
+        });
+        $("#ready").textContent = bi(
+          "Pronto para uso offline neste dispositivo.",
+          "Ready for offline use on this device.",
+        )[lang];
+      } catch {
+        $("#ready").textContent = t("generic");
+      }
+    }
+    $("#offline").onclick = prepare;
+    window.addEventListener("appinstalled", prepare);
+    if (matchMedia("(display-mode: standalone)").matches) prepare();
+  } else $("#offline").hidden = true;
 }

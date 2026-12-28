@@ -24,7 +24,7 @@ I maintain VerificarSite, a Python and Flask project for understanding suspiciou
 
 One design choice worth reviewing is the connection boundary. The client checks both DNS address families and connects to a validated numeric IP while preserving the hostname for TLS verification. Redirects go through the same checks. The repository includes offline regression tests and synthetic demonstrations.
 
-The small labeled dataset covers URL rules only. I'd welcome review of false positives on legitimate payment or login flows. Please use made-up .test domains and never post private URLs or tokens.
+The project includes text-only address and message samples. I'd welcome review of false positives on legitimate payment or login flows. Please use made-up .test domains and never post private URLs or tokens.
 
 https://github.com/DanielHSec/VerificarSite
 
@@ -33,3 +33,9 @@ https://github.com/DanielHSec/VerificarSite
 A primeira amostra de 32 exemplos deixou passar falsos positivos em sites oficiais. Em uma validação separada e offline, dois dos 60 legítimos ainda despertaram atenção, nenhum ficou em risco alto e 54 de 60 imitações geraram alerta. Os oito erros continuam no conjunto. [Veja a análise](calibracao.md).
 
 The original 32 examples missed false positives on official domains. On a separate offline validation set, two of 60 legitimate cases triggered caution, none triggered high risk, and 54 of 60 synthetic imitations were flagged. All eight errors remain in the dataset. This is a test of lexical rules, not a field accuracy estimate.
+
+## Atualização para a v1.2.0
+
+A versão anterior devolvia uma resposta verde para uma mensagem que pedia uma taxa de encomenda. Corrigimos a leitura dos links dentro da mensagem. No primeiro teste, cinco endereços legítimos de 75 ainda geraram alerta. Corrigimos a separação entre plataforma e usuário e testamos de novo com outros exemplos. A segunda amostra teve sete erros em 300 casos. Entre eles, o nome de uma cidade coincidiu com o de um banco. Os exemplos e as limitações estão [no relatório](../avaliacao-b.md).
+
+The previous version gave a green result for a parcel fee request. We now check links inside the message locally. After five false alerts on 75 legitimate addresses blocked the first candidate, we changed how the detector handles shared hosting and government sites. The next 300 scenarios produced seven errors, including a Spanish city mistaken for a bank. All errors and sampling limitations are public.

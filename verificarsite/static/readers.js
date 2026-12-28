@@ -81,21 +81,22 @@ function situations(raw, hasLink, hasPhone) {
     .replace(/https?:\/\/\S+/g, " ")
     .replace(/\s+/g, " ");
   const has = (re) => re.test(text);
-  const preventive = has(
-    /\b(nunca|jamais|nao (?:pedimos|pede|solicitamos|solicita|informe|envie|compartilhe|passe|pague|faca|ligue|clique|instale|forneca)|cuidado com|desconfie|alerta de golpe|never (?:share|ask|send)|do not share)\b/,
-  );
+  // Conditional threats such as "caso não pague" are not safety advice.
+  const adviceText = text.replace(/\b(caso|se|quando) (?:vc |voce |o cliente )?nao /g, " ");
+  const preventive =
+    /\b(nunca|jamais|(?:sao |e )?(?:sinais?|indicios?) de (?:golpe|fraude)|nao (?:garante|pedimos|pede|solicitamos|solicita|informe|envie|compartilhe|passe|pague|faca|ligue|clique|instale|forneca)|cuidado com|desconfie|alerta de golpe|never (?:share|ask|send)|do not share)\b/.test(adviceText);
   const request = has(
-    /\b(cliqu|acesse|acessar|confirme|confirmar|toque|abr[ai]|valid[ae]|verifiqu|verif[iy]|atuali[zs]|regulariz|pagu|pagamento|pix|boleto|deposite|transfer|transfir|manda|mande|envie|informe|passe|digite|preciso|precisando|ajud|chama|chame|ligue|retorne|disque|responda|preencha|cadast|solicit|resgat|saque|liber|instal|baix[ea]|link|pay|call|open|click|reply|send)/,
+    /\b(cliqu|acesse|acessar|confirme|confirmar|toque|abr[ai]|valid[ae]|verifiqu|verif[iy]|atuali[zs]|regulariz|quite|quitar|pagu|pagamento|pix|boleto|deposite|transfer|transfir|manda|mande|envie|informe|passe|digite|preciso|precisando|ajud|chama|chame|ligue|retorne|disque|responda|preencha|cadast|solicit|resgat|saque|liber|instal|baix[ea]|link|pay|call|open|click|reply|send)/,
   );
   const money = has(
     /r\s*\$|\b(pix|conta|paga|pagu|boleto|transfer|transfir|dinheir|emprest|grana|reais|deposit|ajud|favor|quebra um galho|socorr|urgente|money|lend|bill|pay|help)/,
   );
   const relative = has(
-    /\b(mae|maezinha|maezoca|mamae|mainha|ma[e]+|pai|papai|painho|paiz[aã]o|filh[ao]|filhinh[ao]|tia|tio|vo|irma[oa]?|prima?|primo|amor|mom|mum|dad|son|daughter)\b/,
+    /\b(mano|mana|irmao|irma|vovo|net[ao]|sobrinh[ao]|mae|maezinha|maezoca|mamae|mainha|ma[e]+|pai|papai|painho|paiz[aã]o|filh[ao]|filhinh[ao]|tia|tio|vo|irma[oa]?|prima?|primo|amor|mom|mum|dad|son|daughter)\b/,
   );
   const changed =
     has(
-      /\b(troq|mud[ae]|mudei|novo|nova|nov[ao] numero|outro|outra|perdi|perdeu|roub|furt|quebr|estrag|molh|caiu|salv|adicion|clon|sem acesso|sem celular|emprestad|new number|lost my|broke my)/,
+      /\b(troq|mud[ae]|mudei|novo|nova|nov[ao] numero|outro|outra|perdi|perdeu|roub|furt|quebr|estrag|queim|danific|pifou|molh|caiu|salv|adicion|clon|sem acesso|sem celular|emprestad|new number|lost my|broke my)/,
     ) &&
     has(
       /\b(este|esse|essa|aqui|num|nro|nr|tel|cel|chip|zap|whats|wpp|contato|aparelho|fone|phone|number)/,
@@ -106,10 +107,10 @@ function situations(raw, hasLink, hasPhone) {
       /\b(ligu|liga|disqu|telefon|retorn|entre em contato|central|chame|fale com|contate|contato|atendimento|whats|call)/,
     );
   const event = has(
-    /\b(compr|transa|transfer|debito|tentativa|movimenta|saque|cartao|pix|operacao|acesso|purchase|charge)/,
+    /\b(compr|transa|transfer|debito|tentativa|movimenta|saque|cartao|pix|operacao|acesso|invasao|invadid|purchase|charge)/,
   );
   const denial = has(
-    /\b(nao (?:foi|reconhe|autoriz|realiz|fez|efetu|confirma|e voce|e vc)|desconhec|indevid|contest|suspeit|fraude|cancel|estorn|bloquei|negue|not you|didn.t)/,
+    /\b(nao (?:foi|reconhe|autoriz|realiz|fez|efetu|confirma|e voce|e vc)|desconhec|indevid|contest|suspeit|fraude|invasao|invadid|cancel|estorn|bloquei|negue|not you|didn.t)/,
   );
   const delivery = has(
     /\b(correio|encom|entreg|pacot|objet|rastrei|remessa|mercadoria|alfandeg|postal|pedido|transportadora|shipping|delivery|parcel|package)/,
@@ -124,10 +125,10 @@ function situations(raw, hasLink, hasPhone) {
     /\b(curt|lik[e]|avali|video|coment|seguind|inscrev|tarefa|cliques|postagens|pesquisas|compartilhando|testar produto|assistindo|reviews?)/,
   );
   const easy = has(
-    /\b(ganh|gan[ea]|receba|comissa|renda|por dia|ao dia|diari|por hora|reais|remuner|pagamos|pagamento|salario|deposit|taxa|antecipad|sem experiencia|whats|telegram|earn|daily|paid)|r\s*\$/,
+    /\b(ganh|gan[ea]|receba|dinheiro facil|comissa|renda|por dia|ao dia|diari|por hora|reais|remuner|pagamos|pagamento|salario|deposit|taxa|antecipad|sem experiencia|whats|telegram|earn|daily|paid)|r\s*\$/,
   );
   const prize = has(
-    /\b(ganhou|ganhaste|vencedor|sortead|premiad|contemplad|premi[oa]|brinde|sorteio|vale.?compr|cupom|presente|parabens|cashback|winner|prize|won a)/,
+    /\b(ganhou|ganhaste|venceu|vencedor|sortead|premiad|contemplad|premi[oa]|brinde|sorteio|vale.?compr|cupom|presente|parabens|cashback|winner|prize|won a)/,
   );
   const lock = has(
     /\b(bloqu|suspens|suspend|suspen[ds]|cancel|restri[ct]|desativ|encerr|inativ|expir|perder|limitad|banid|irregular|locked|suspended|blocked)/,
@@ -142,7 +143,7 @@ function situations(raw, hasLink, hasPhone) {
     /\b(invest|aplic[ea]|aplicacao|rentabil|rendiment|renda|rende|lucro|retorno|cripto|bitcoin|trader|capital|robo|dobr|dinheiro|multiplic|pix|deposite|profit|return|crypto)/,
   );
   const promise = has(
-    /\b(garant|sem risco|risco zero|sem perder|certeiro|dobr|tripli|multiplic|na hora|guaranteed|risk.free)|%\s*(?:ao dia|por dia|diario|garant|ao mes|em \d)/,
+    /\b(garant|(?:retorno|lucro|ganho) certo|sem (?:chance|risco) de perda|sem risco|risco zero|sem perder|certeiro|dobr|tripli|multiplic|na hora|guaranteed|risk.free)|%\s*(?:ao dia|por dia|diario|garant|ao mes|em \d)/,
   );
   const support = has(
     /\b(suporte|tecnic|atend|banco|equipe|seguranca|central|funcionario|analista|dispositivo|invasao|invadid|virus|fraude|whats|operador|support|helpdesk|security)/,
@@ -151,9 +152,21 @@ function situations(raw, hasLink, hasPhone) {
     /\b(cod(?:igo)?|token|sms|senha|cvv|pin|acesso remoto|acessar remot|any.?desk|team.?viewer|rustdesk|app|aplicativo|programa|tela|password|passcode|verification code|remote access)/,
   );
   const give = has(
-    /\b(informe|envi[ae]|mand[ae]|pass[ea]|digit[ae]|fornec|diga|fale|compartilh|encaminh|precisamos|confirme|confirmar|repass|instal|baix[ea]|autoriz|permit|libere|send|provide|download|install|share)/,
+    /\b(informe|envi[ae]|mand[ae]|pass[ea]|digit[ae]|fornec|diga|fale|compartilh|encaminh|precisamos|solicita|confirme|confirmar|repass|instal|baix[ea]|autoriz|permit|libere|send|provide|download|install|share)/,
   );
   const go = request || hasLink || hasPhone;
+  const transferDemand = has(
+    /\b(paga|pagu|emprest|pix|transf|manda|mande|deposi|dinheiro|ajud|send|pay|lend|help)/,
+  );
+  const noCall = has(
+    /\b(sem ligar|nao (?:me )?lig|nao (?:posso|consigo) (?:falar|atender)|nao da pra (?:falar|atender)|dont call|do not call)/,
+  );
+  const advance = has(
+    /\b(pague|pagar|deposite|antecipe|transfira|envie (?:um )?pix|pay upfront)/,
+  );
+  const settled = has(
+    /\b(pagamento (?:confirmado|recebido|aprovado|efetuado)|ja (?:foi )?pag[ao]|ja quitei|taxa (?:paga|quitada)|pago com sucesso)/,
+  ) && !advance && !hasLink;
   const out = [];
   function add(ok, id, pt, en, why, english, act, action, weight = 45) {
     if (ok)
@@ -173,15 +186,18 @@ function situations(raw, hasLink, hasPhone) {
     !preventive ||
     hasLink ||
     hasPhone ||
-    (give && has(/\b(mas|porem|exceto|somente|agora|aqui)\b/))
+    ((give || advance) && has(/\b(mas|porem|exceto|somente|agora|aqui)\b/))
   ) {
     add(
-      changed && money && (relative || has(/\b(urgente|pix|transfer|emprest)/)),
+      money && !settled && (
+        (changed && (relative || has(/\b(urgente|pix|transfer|emprest)/))) ||
+        (relative && noCall && transferDemand)
+      ),
       "relative",
       "Possível falso parente",
       "Possible family impersonation",
-      "Um contato com número novo pede ajuda ou dinheiro.",
-      "Someone with a new number asks for help or money.",
+      "Alguém pede ajuda ou dinheiro usando outro contato ou evitando uma ligação.",
+      "Someone asks for help or money from a different number or avoids a call.",
       "Ligue para o número antigo antes de ajudar.",
       "Call their previous number first.",
       65,
@@ -198,7 +214,7 @@ function situations(raw, hasLink, hasPhone) {
       65,
     );
     add(
-      delivery && fee && go,
+      delivery && fee && go && !settled,
       "parcel",
       "Cobrança para liberar encomenda",
       "Parcel release fee",
@@ -209,7 +225,7 @@ function situations(raw, hasLink, hasPhone) {
       65,
     );
     add(
-      (work || task) &&
+      (work && advance) || (work || task) &&
         easy &&
         (task ||
           has(
@@ -239,7 +255,7 @@ function situations(raw, hasLink, hasPhone) {
       "Contact the organizer independently.",
     );
     add(
-      lock && account && go,
+      lock && account && go && !settled,
       "lock",
       "Ameaça de bloqueio",
       "Account lock threat",

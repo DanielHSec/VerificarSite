@@ -2,11 +2,21 @@
 
 Cole um link suspeito para entender, com evidências em português ou inglês, por que ele pode ser um golpe.
 
-![Tela inicial real do VerificarSite com campo de endereço e três exemplos](docs/images/interface.png)
-
 [Usar no navegador](https://danielhsec.github.io/VerificarSite/) · [English](README.en.md) · [Como o risco é calculado](docs/metodologia.md) · [Contrato da API](docs/openapi.yaml)
 
-## Início rápido
+![Mensagem fictícia, escolha de um link e evidências de risco](docs/images/fluxo.gif)
+
+**Confira o destinatário antes de pagar.** Um código íntegro ou um endereço reconhecido não confirma quem enviou a mensagem. Veja [os sete erros da segunda avaliação](docs/avaliacao-b.md).
+
+## Usar a imagem publicada
+
+```sh
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:5000:5000 ghcr.io/danielhsec/verificarsite:v1.2.0
+```
+
+Abra [127.0.0.1:5000](http://127.0.0.1:5000).
+
+## Instalar pelo código desta branch
 
 Na raiz do projeto, com Python 3.12 a 3.14 e acesso ao PyPI, execute em Linux ou macOS com Bash.
 
@@ -30,7 +40,7 @@ Abra [127.0.0.1:5000](http://127.0.0.1:5000) e escolha **Mensagem de banco** par
 
 ## Exemplo de resultado
 
-![Mensagem fictícia, escolha de um link e evidências de risco](docs/images/fluxo.gif)
+![Tela inicial real do VerificarSite com campo de endereço e três exemplos](docs/images/interface.png)
 
 Em outro terminal, com o ambiente virtual ativado, teste uma imitação em domínio reservado.
 
@@ -51,11 +61,13 @@ curl -H 'Content-Type: application/json' -d '{"url":"https://nubank.pix-confirma
 | 4 | Inconclusivo |
 | 5 | Falha interna |
 
-Use `--lang en` para ler em inglês. O relatório JSON de análise completa é bilíngue e segue o [esquema 1.0](docs/report-v1.schema.json) na CLI, API e exportação. As ferramentas sem rede usam o [esquema tools-1.0](docs/tools-v1.schema.json). Mudanças de DNS, data e conteúdo podem alterar consultas distintas.
+Use `--lang en` para ler em inglês. O relatório JSON de análise completa é bilíngue e segue o [esquema 2.0](docs/report-v2.schema.json) na CLI, API e exportação. As ferramentas sem rede usam o [esquema tools-2.0](docs/tools-v2.schema.json). Mudanças de DNS, data e conteúdo podem alterar consultas distintas.
+
+Um endereço de catálogo pode ser reconhecido mesmo com saída 4. O JSON mantém a falha de cobertura, a fonte e a data da revisão da lista.
 
 ## O que verifica
 
-- [No navegador](docs/ferramentas.md), cole mensagem, Pix ou boleto, abra QR ou arquivo .eml ou pratique com 20 situações. O Pages examina apenas texto e arquivos locais. Escolha cada link antes da consulta completa na instalação local.
+- [No navegador](docs/ferramentas.md), cole mensagem, Pix ou boleto, abra QR ou arquivo .eml ou pratique com 20 situações. A leitura é local e a [consulta de idade e DNS](docs/consulta.md) exige confirmação. Escolha cada link antes da consulta completa na instalação local.
 - Em alertas, revise um rascunho de denúncia sem envio automático. A análise local mostra o contato de abuso quando declarado pelo RDAP.
 - Na CLI, use `verificarsite --lote lista.txt --csv` ou `--json` para até 20 URLs autorizadas. Para um domínio administrado por você, `verificarsite --marca-propria minhaloja.test` demonstra a consulta de até três variações por DNS. O sufixo .test não faz consultas externas.
 
@@ -67,7 +79,7 @@ Cada achado inclui evidência, peso aplicado, explicação, recomendação e ref
 
 ## Limites
 
-Nenhum resultado comprova legitimidade. A ferramenta não executa JavaScript do destino, envia formulários, testa vulnerabilidades, examina downloads nem verifica o beneficiário de um Pix. Sites novos podem ser legítimos. Uma página fraudulenta pode usar HTTPS válido. A [amostra sintética](docs/metodologia.md#validação-reservada-em-27122026) mede principalmente regras de endereço em condições controladas.
+Nenhum resultado comprova legitimidade. A ferramenta não executa JavaScript do destino, envia formulários, testa vulnerabilidades, examina downloads nem verifica o beneficiário de um Pix. Sites novos podem ser legítimos. Uma página fraudulenta pode usar HTTPS válido. Veja os [erros por categoria](docs/avaliacao-b.md) e a [comparação por caso](docs/antes-depois.md).
 
 ## Arquitetura
 
@@ -75,7 +87,7 @@ Flask com Waitress e a CLI chamam [o motor](verificarsite/engine.py). A [valida�
 
 ## Segurança e privacidade
 
-Examine o tipo detectado. Só a confirmação de um link na instalação local ou Minha marca inicia consultas. Os relatórios exportados podem conter dados de pagamento, links e nomes. Mantenha-os privados.
+Examine o tipo detectado. No Pages, a confirmação de metadados compartilha o domínio registrável e seu IP com o serviço RDAP e o Google DNS. Na instalação local, confirme a análise do link ou de Minha marca. Os relatórios exportados podem conter dados de pagamento, links e nomes. Mantenha-os privados.
 
 O resolvedor recebe nomes DNS. O registro RDAP recebe o domínio. Fora de .br, o motor busca o catálogo da IANA. Cada destino e redirecionamento vê o IP de saída e o respectivo caminho e parâmetros. O navegador do usuário não abre o site analisado. Não há telemetria ou histórico persistente no servidor. O shell pode guardar comandos e os arquivos exportados contêm domínios.
 

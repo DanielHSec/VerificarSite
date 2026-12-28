@@ -153,6 +153,10 @@ function play() {
     return b;
   };
   const quit = action("quit", tr("← Sair", "← Exit"), () => {
+    if (demoOnly && root.dataset.tool === "quiz") {
+      location.assign(new URL(lang === "en" ? "en/" : "./", home));
+      return;
+    }
     game.hidden = true;
     game.replaceChildren();
     $("#start").hidden = false;
@@ -166,7 +170,10 @@ function play() {
     result.readOnly = true;
     result.id = "points";
     result.value =
-      "VerificarSite · " + title.textContent + " · " + points + "/20";
+      points +
+      "/20 · https://danielhsec.github.io/VerificarSite/" +
+      (lang === "en" ? "en/" : "") +
+      "treino/";
     result.onfocus = () => result.select();
     const label = node(
       "label",
@@ -225,6 +232,10 @@ function play() {
   } else title.focus();
 }
 $("#train").onclick = () => {
+  if (demoOnly && root.dataset.tool !== "quiz") {
+    location.assign(new URL((lang === "en" ? "en/" : "") + "treino/", home));
+    return;
+  }
   index = points = 0;
   choice = null;
   $("#start").hidden = true;
@@ -236,3 +247,5 @@ $("#lang").addEventListener("click", () => {
     lang === "pt" ? "Golpe ou legítimo?" : "Scam or legitimate?";
   if (!game.hidden) play();
 });
+
+if (root.dataset.tool === "quiz") $("#train").click();
