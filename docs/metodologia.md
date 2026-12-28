@@ -86,7 +86,7 @@ Atualize com `python -m scripts.methodology`.
 
 ## Validação reservada em 27/12/2026
 
-Registro histórico da v1.1.0. As medições desta candidata estão em [avaliação](avaliacao.md).
+Registro histórico da v1.1.0. Consulte a [primeira avaliação](avaliacao.md) e a [segunda avaliação](avaliacao-b.md).
 
 Os arquivos em [tests/fixtures/calibration](../tests/fixtures/calibration) foram congelados antes das mudanças. A calibração tem 50 endereços legítimos e 50 imitações. O conjunto separado de validação contém outros 60 endereços legítimos e 60 imitações. Nenhuma URL exata se repete entre os conjuntos. Os nomes das marcas podem se repetir.
 
@@ -146,3 +146,9 @@ Cada regra de mensagem pontua uma vez. O vocabulário aparece em [readers.js](..
 ## Avaliação atual
 
 A [medição de 28/12/2026](avaliacao.md) usou 180 endereços e 120 mensagens, além de 374 endereços literais do catálogo. Foram 99/105 imitações alertadas e 5/75 legítimos com Atenção. A meta de até 5% falhou. Foram detectadas 49/60 mensagens de golpe e 1/60 mensagem legítima gerou alerta. Essas medidas não descrevem o desempenho na população. Consulte [todos os erros](avaliacao.md) e o [ensaio manual em nove endereços](antes-depois.md).
+
+### Segunda avaliação em 28/12/2026
+
+A primeira avaliação passou a ser regressão após a falha. O vocabulário 5 distingue conectores neutros de iscas. Os rótulos da hospedagem são excluídos antes de procurar a imitação, mantendo a análise do nome escolhido por quem publica. Nomes de órgãos públicos não competem com o namespace de governo brasileiro. A identificação do domínio não suprime evidências de TLS, de formulários ou de tentativas de imitar outros serviços. Mensagens distinguem conselhos de ameaças condicionais e pedidos de transferência de notificações de pagamento concluído.
+
+A [segunda amostra e seus sete erros](avaliacao-b.md) mostram 101/105 imitações detectadas, com mínimo de 11/15 em uma categoria. Um dos 75 legítimos recebeu Atenção. Nenhum deles recebeu Risco alto. Houve alerta em 59/60 mensagens de golpe e 1/60 legítima. São cenários controlados. Não representam a probabilidade de um endereço ser legítimo.
