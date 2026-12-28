@@ -14,3 +14,11 @@ Paste up to 32,000 characters. The page checks for pressure, urgency, data and p
 Exemplo [estático fictício](../tests/fixtures/tools/static.txt). Cole um BR Code ASCII de até 1.024 caracteres ou leia um QR de Pix ou URL em PNG/JPEG de até 4 MiB, 4 megapixels e 4.096 px por lado. Confira o resultado antes de continuar. A página lê campos e CRC conforme o [manual do BCB](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf). Não consulta DICT nem abre a cobrança. Imagens são processadas com [jsQR 1.4.0](https://github.com/cozmo/jsQR) local, pacote npm minificado com Terser. Licença Apache 2.0 incluída. Não há câmera ou upload.
 
 Use the linked fictional sample, paste up to 1,024 ASCII characters or select a PNG/JPEG containing a URL or Pix QR. Limits are 4 MiB, four megapixels and 4,096 px per side. Data and CRC are checked locally. No upload, DICT or dynamic lookup. Check the actual name and amount in your bank.
+
+## Boleto / Payment slip
+
+Cole uma [linha fictícia](../tests/fixtures/tools/boletos.txt) de cada vez, até 100 caracteres. Com 47 dígitos, os três blocos usam módulo 10 e o conjunto usa módulo 11. O banco aparece pelo código, com nome quando disponível. O fator 1000 corresponde a 03/07/2000 e voltou em 22/02/2025. Mostramos os dois ciclos. Com 48 dígitos há quatro blocos e um dígito geral, com módulo 10 em 6/7 e 11 em 8/9. Valores de referência não são dinheiro. A arrecadação não permite inferir banco ou data universalmente. Confira no banco antes de pagar.
+
+Paste one fictional line at a time, up to 100 characters. Bank slips (47 digits) have two possible date cycles. Collection slips (48 digits) can carry a reference instead of money and lack a universal bank or due date. Check recipient, amount and date with your bank before paying.
+
+[BCB](https://www.bcb.gov.br/meubc/faqs/p/como-funciona-a-operacao-com-boleto) · [FEBRABAN, layout 8](https://portal.febraban.org.br/pagina/3425/33/pt-br/layout-febraban) · [Banco do Brasil](https://www.bb.com.br/docs/pub/emp/empl/dwn/Doc5175Bloqueto.pdf)
