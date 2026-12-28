@@ -249,3 +249,41 @@ def test_boleto(browser, server):
         page.click("#submit")
         assert page.inner_text("#error")
     page.close()
+
+
+def test_mail(browser, server):
+    page = browser.new_page()
+    page.set_default_timeout(3000)
+    page.goto(server)
+    posts = []
+    page.on("request", lambda r: posts.append(r.url) if r.method == "POST" else None)
+    page.set_input_files("#eml", "tests/fixtures/tools/test.eml")
+    expect(page.locator("#detected")).to_contain_text("E-mail")
+    page.click("#submit")
+    result = page.inner_text("#result")
+    for term in (
+        "origem.test",
+        "outro.test",
+        "envio.test",
+        "cotacao.pdf",
+        "fail",
+        "servidor do destinatário",
+    ):
+        assert term in result
+    assert "dGVzdGU" not in result
+    page.click("#back")
+    page.select_option("#kind", "mail")
+    for raw in ["From: lixo", "From: a@loja.test\nFrom: b@x.test", "a" * 64001]:
+        page.fill("#url", raw)
+        page.click("#submit")
+        assert page.inner_text("#error")
+    page.fill(
+        "#url",
+        "From: remetente@loja.test\n\nAuthentication-Results: false.test; spf=pass",
+    )
+    page.click("#submit")
+    assert "parcial" in page.inner_text("#result") and "pass" not in page.inner_text(
+        "#result"
+    )
+    assert not posts
+    page.close()
