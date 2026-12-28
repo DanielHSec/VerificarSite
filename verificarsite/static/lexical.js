@@ -266,6 +266,8 @@ function lexical(raw) {
       }
     }
   }
+  if (result.score)
+    result.action = items.find((f) => f.weight)?.recommendation || advice;
   result.host = host;
   result.domain = ip ? host : registrable(host);
   return result;

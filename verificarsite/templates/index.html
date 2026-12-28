@@ -1,30 +1,42 @@
 <!doctype html>
-<html lang="pt-BR" data-mode="{{ mode }}" data-vt="{{ vt }}">
+<html lang="{{ language|default('pt-BR') }}" data-tool="{{page|default('auto')}}" data-mode="{{ mode }}" data-vt="{{ vt }}">
   <head>
+    {% if mode=="demo" %}
+    <meta http-equiv="Content-Security-Policy" content="{{ csp }}">
+    <meta name="theme-color" content="#090611">
+    <link rel="manifest" href="{{prefix}}manifest.webmanifest">
+    <link rel="icon" href="static/icon192.png">
+    <link rel="canonical" href="{{canonical}}">
+    <link rel="alternate" hreflang="pt-BR" href="{{site}}{{path}}">
+    <link rel="alternate" hreflang="en" href="{{site}}en/{{path}}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="{{'en_US' if idx else 'pt_BR'}}">
+    <meta property="og:title" content="{{title}} · VerificarSite">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:url" content="{{canonical}}">
+    <meta property="og:image" content="{{site}}static/social.png">
+    {% endif %}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Leia os sinais de golpe em um link e descubra qual é o domínio de destino."
+      content="{{description|default('Confira o domínio e os sinais de golpe antes de clicar.')}}"
     />
-    <title>VerificarSite</title>
+    <title>{{title|default("Esse link é golpe?")}} · VerificarSite</title>
     <link rel="stylesheet" href="static/style.css" />
     <script defer src="static/readers.js"></script>
-    <script defer src="static/jsqr.min.js"></script>
     <script defer src="static/pix.js"></script>
     <script defer src="static/boleto.js"></script>
     <script defer src="static/mail.js"></script>
     <script defer src="static/idn.min.js"></script>
-    <script defer src="static/catalog.js"></script>
-    <script defer src="static/lexical.js"></script>
     {% if mode=="demo" %}<script defer src="static/metadata.js"></script>{% endif %}
     <script defer src="static/app.js"></script>
     <script defer src="static/quiz.js"></script>
   </head>
   <body>
     <header class="bar wrap">
-      <a class="brand" href="./" aria-label="VerificarSite">
+      <a class="brand" href="{{prefix|default('./')}}{{langdir}}" aria-label="VerificarSite">
         <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
           <path d="M1 7h8l8 15L29 2h7L17 35z" fill="currentColor" />
           <path d="M13 7h8l-4 7z" fill="currentColor" />
@@ -57,11 +69,20 @@
       <section id="start">
         <div class="intro">
           <div>
+            {% if page and page!='auto' %}
+            <h1>{{title}}</h1>
+            <p>{{description}}</p>
+            {% if guide %}
+            <p>{{guide[2][idx]}}</p>
+            <p><a href="{{guide[3]}}" target="_blank" rel="noreferrer">{{'Source' if idx else 'Fonte' }} · {{guide[3].split('/')[2]}}</a></p>
+            {% endif %}
+            {% else %}
             <h1 data-t="headline">Esse link é golpe?</h1>
             <p data-t="lead">
               Descubra para onde o link leva e quais sinais merecem atenção
               antes de clicar.
             </p>
+            {% endif %}
           </div>
           <svg class="illustration" viewBox="0 0 320 200" aria-hidden="true">
             <defs>
@@ -212,7 +233,29 @@
             </p>
           </div>
         </div>
-        <button id="train" type="button">Golpe ou legítimo?</button>
+        <div class="practice">
+           <button id="train" type="button" data-t="practice">Golpe ou legítimo?</button>
+           <span data-t="lessons"></span>
+        </div>
+        {% if mode=="demo" %}
+        <nav class="pages" aria-label="{{'Tools' if idx else 'Ferramentas'}}">
+          {% for key, caption in [('mensagem', 'Message' if idx else 'Mensagem'),('pix','Pix'),('boleto','Payment slip' if idx else 'Boleto'),('email','E-mail'),('treino','Practice' if idx else 'Treino')] %}
+          <a href="{{prefix}}{{langdir}}{{key}}/">{{caption}}</a>
+          {% endfor %}
+        </nav>
+        <details class="guides">
+          <summary>{{'How to spot a scam' if idx else 'Como reconhecer golpes'}}</summary>
+          {% for key,g in guides.items() %}
+          <a href="{{prefix}}{{langdir}}{{key}}/">{{g[0][idx]}}</a>
+          {% endfor %}
+        </details>
+        <details class="guides">
+          <summary>{{'Install and share' if idx else 'Instalar e compartilhar'}}</summary>
+          <p>{{'On Android, install with Chrome and share text to VerificarSite. On iPhone, add this page to your Home Screen in Safari and paste the text. Prepare offline access before disconnecting.' if idx else 'No Android, instale pelo Chrome e compartilhe o texto com VerificarSite. No iPhone, use Adicionar à Tela de Início no Safari e cole o texto. Prepare o uso offline antes de desconectar.'}}</p>
+          <button id="offline" class="sharebtn" data-t="offlineMode"></button>
+          <p id="ready" role="status"></p>
+        </details>
+        {% endif %}
         <section class="examples">
           <div class="line">
             <h2 data-t="try">Experimente um exemplo</h2>

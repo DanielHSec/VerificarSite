@@ -130,6 +130,7 @@ def test_static_only(browser, tmp_path):
         from verificarsite.rules import report
         from verificarsite.validation import parse
 
+        page.evaluate("loadLexical()")
         for file in ("cases", "calibration/fit", "calibration/holdout"):
             fixture = json.loads(Path("tests/fixtures/" + file + ".json").read_text())
             urls = sum(fixture.values(), [])
@@ -187,6 +188,7 @@ def test_message_private(browser, server):
     )
     assert page.locator("#detected").inner_text().endswith("Mensagem")
     page.click("#submit")
+    page.wait_for_selector("#result .pick")
     assert page.locator("#result .pick").count() == 2
     assert "Risco alto" in page.inner_text("#result")
     page.click("#lang")
@@ -385,6 +387,7 @@ def test_scope(browser, server):
     assert page.evaluate('localReport("message",[]).verdict') == "unknown"
     page.fill("#url", "Veja https://nubank-pix.test e https://outro.test")
     page.click("#submit")
+    page.wait_for_selector("#result .pick", timeout=3000)
     assert (
         page.locator(".pick").count() == 2
         and page.evaluate("current.verdict") == "high"
@@ -426,6 +429,7 @@ def test_real_regressions(browser, server):
     samples = json.loads(Path("tests/fixtures/regressoes12.json").read_text())
     page = browser.new_page()
     page.goto(server)
+    page.evaluate("loadLexical()")
     for i, s in enumerate(samples["msgs"]):
         result = page.evaluate("s=>message(s)", s)
         assert bool(result["score"]) == (i == 0 or i >= 5), s
@@ -531,4 +535,83 @@ def test_consent(browser, static_site, mode):
         assert page.evaluate("current.score") == (60 if mode == "ok" else 40)
         if mode != "ok":
             assert page.evaluate("current.coverage.failed.length") > 0
+    page.close()
+
+
+def test_mobile_public(browser, static_site):
+    page = browser.new_page(viewport={"width": 360, "height": 720})
+    page.set_default_timeout(4000)
+    assets = []
+    page.on("request", lambda r: assets.append(r.url))
+    page.goto(static_site)
+    assert page.locator('link[rel="manifest"]').count()
+    assert not any(u.endswith(("catalog.js", "jsqr.min.js")) for u in assets)
+    page.fill(
+        "#url",
+        "Correios: sua encomenda foi taxada. Regularize em correiosrastreio.com/ab",
+    )
+    page.click("#submit")
+    page.wait_for_selector("#result h1")
+    assert "Risco alto" in page.inner_text("#result")
+    assert page.locator(".pick").first.bounding_box()["y"] < 615
+    assert page.locator("#reason").is_visible()
+    text = page.evaluate("safeSummary(current)")
+    assert (
+        "correiosrastreio[.]com" in text
+        and "/ab" not in text
+        and "Regularize" not in text
+    )
+    page.close()
+
+
+def test_install_share(browser, static_site):
+    from pathlib import Path
+
+    manifest = json.loads(Path("verificarsite/static/manifest.webmanifest").read_text())
+    assert manifest["share_target"]["method"] == "POST"
+    page = browser.new_page()
+    page.set_default_timeout(5000)
+    page.goto(static_site)
+    page.wait_for_selector('html[data-installed="true"]', state="attached")
+    page.reload()
+    page.context.set_offline(True)
+    page.goto(static_site + "en/pix/")
+    assert (
+        page.input_value("#kind") == "pix"
+        and page.locator("html").get_attribute("lang") == "en"
+    )
+    response = page.evaluate(
+        """async()=>{let f=new FormData();f.append('text','Secreto123 <svg onload=alert(1)>');let r=await fetch('../../receive',{method:'POST',body:f});return [r.status,r.headers.get('Cache-Control'),await r.text()]}"""
+    )
+    assert (
+        response[:2] == [200, "no-store"]
+        and "Secreto123" not in response[2]
+        and 'name="incoming"' in response[2]
+    )
+    assert page.evaluate(
+        """async()=>{for(const name of await caches.keys())for(const r of await(await caches.open(name)).keys())if(r.method!=='GET'||r.url.includes('receive')||r.url.includes('?'))return false; return true}"""
+    )
+    page.context.set_offline(False)
+    page.close()
+
+
+def test_real_share_navigation(browser, static_site):
+    page = browser.new_page()
+    page.set_default_timeout(6000)
+    page.goto(static_site)
+    page.wait_for_selector("html[data-installed=true]", state="attached")
+    page.goto("about:blank")
+    page.set_content(
+        '<form method="post" enctype="multipart/form-data"><textarea name="text"></textarea></form>'
+    )
+    with page.expect_navigation() as nav:
+        page.evaluate(
+            """url=>{const f=document.forms[0]; f.action=url;f.elements.text.value="Exemplo 34 <b>abc</b>";f.submit()}""",
+            static_site + "receive",
+        )
+    assert nav.value.from_service_worker
+    assert page.url == static_site
+    assert page.input_value("#url") == "Exemplo 34 <b>abc</b>"
+    assert not page.locator("meta[name=incoming]").count()
+    assert not page.locator("#result h1").count()
     page.close()

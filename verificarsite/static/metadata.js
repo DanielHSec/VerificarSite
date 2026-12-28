@@ -71,6 +71,10 @@ async function metadata(d, base, isAge, signal) {
           stamp,
         ),
       );
+      const date = stamp.slice(0, 10);
+      requireField(
+        new Date(date + "T00:00:00Z").toISOString().slice(0, 10) === date,
+      );
       const age = Math.floor((Date.now() - Date.parse(stamp)) / 86400000);
       requireField(Number.isFinite(age) && age >= 0);
       const rule = catalog.rules.registration;
