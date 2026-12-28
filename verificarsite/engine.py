@@ -49,6 +49,8 @@ async def visit(
         return failed_items
     completed.extend(http.inspect(page))
     completed.extend(content.inspect(page))
+    if page.partial:
+        completed.append(failed("body", "size"))
     if page.target.scheme == "https":
         completed.append(await http.security(page.target.origin))
     else:

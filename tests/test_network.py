@@ -250,3 +250,32 @@ def test_rejected_certificate():
     ):
         asyncio.run(net.fetch(START))
     assert exc.value.args == ("certificate", 10)
+
+
+@pytest.mark.parametrize("encoding", ["identity", "gzip"])
+def test_bounded_prefix_preserves_response(encoding):
+    body = b"<title>Portal</title>" + b"x" * net.MAX_BODY
+    payload = gzip.compress(body) if encoding == "gzip" else body
+
+    async def exercise():
+        reader = asyncio.StreamReader()
+        reader.feed_data(
+            b"HTTP/1.1 200 OK\r\nContent-Encoding: "
+            + encoding.encode()
+            + b"\r\nContent-Type: text/html\r\n\r\n"
+            + payload
+        )
+        reader.feed_eof()
+        from unittest.mock import AsyncMock, Mock
+
+        writer = Mock(drain=AsyncMock())
+        with (
+            patch.object(net, "dial", return_value=(reader, writer)),
+            patch.object(net, "certificate", return_value="TLSv1.3"),
+        ):
+            return await net.exchange(checked(START), PUBLIC)
+
+    page = asyncio.run(exercise())
+    assert page.partial and len(page.body) == net.MAX_BODY
+    assert page.header("content-type") == "text/html" and page.tls == "TLSv1.3"
+    assert page.body.startswith(b"<title>Portal</title>")

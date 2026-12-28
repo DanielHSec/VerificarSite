@@ -85,6 +85,8 @@ def inspect(page: Page) -> list[Finding]:
 async def security(origin: str) -> Finding:
     try:
         page = await fetch(origin + "/.well-known/security.txt", follow=False)
+        if page.partial:
+            raise Failure("size")
         if page.status == 404:
             return finding("security", "HTTP 404")
         if page.status != 200 or not page.header("content-type").lower().startswith(
