@@ -124,6 +124,46 @@ def test_static_only(browser, tmp_path):
             page.click(f'[data-demo="{i}"]')
             page.wait_for_selector(f'#result[data-level="{level}"]', timeout=3000)
             page.click("#back")
+        from pathlib import Path
+
+        from verificarsite.checks.address import inspect
+        from verificarsite.rules import report
+        from verificarsite.validation import parse
+
+        for file in ("cases", "calibration/fit", "calibration/holdout"):
+            fixture = json.loads(Path("tests/fixtures/" + file + ".json").read_text())
+            urls = sum(fixture.values(), [])
+            expected = []
+            for raw in urls:
+                target = parse(raw)
+                data = report(target, inspect(target), [])
+                expected.append(
+                    [
+                        data["domain"],
+                        data["score"],
+                        sorted(f["id"] for f in data["findings"] if f["weight"]),
+                    ]
+                )
+            results = page.evaluate(
+                """urls=>urls.map(s=>{const data=readers.get("url")(s);return [data.domain,data.score,data.findings.filter(f=>f.weight).map(f=>f.id).sort()]})""",
+                urls,
+            )
+            assert results == expected
+        for raw, kind in [
+            ("nubank-pix.test", "url"),
+            ("Pague agora o Pix", "message"),
+            (Path("tests/fixtures/tools/static.txt").read_text(), "pix"),
+            (
+                Path("tests/fixtures/tools/boletos.txt").read_text().splitlines()[0],
+                "boleto",
+            ),
+            ("From: pessoa@teste.test", "mail"),
+        ]:
+            page.fill("#url", raw)
+            page.click("#submit")
+            page.wait_for_selector("#result h1", timeout=3000)
+            assert page.evaluate("current.kind") == kind
+            page.click("#back")
         assert all(url.startswith(origin) and "/api/" not in url for url in requests)
         page.close()
         srv.shutdown()

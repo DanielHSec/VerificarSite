@@ -41,11 +41,14 @@ const copy = {
     "Find out where a link leads and what to look out for before you click.",
   ],
   preview: [
-    "Examine mensagens no navegador. A análise completa de links exige instalação local.",
-    "Inspect messages in this browser. Full link analysis requires local installation.",
+    "Só o texto e os arquivos são analisados neste navegador. Para consultar o site, instale o VerificarSite localmente.",
+    "Only text and files are inspected in this browser. Install locally to check the live site.",
   ],
   label: ["Conteúdo para análise", "Content to analyze"],
-  placeholder: ["Cole um link ou uma mensagem", "Paste a link or message"],
+  placeholder: [
+    "Link, mensagem, Pix ou boleto",
+    "Link, message, Pix or payment slip",
+  ],
   go: ["Analisar", "Analyze"],
   privacy: [
     "O DNS recebe os nomes consultados e o registro RDAP recebe o domínio. O site e os redirecionamentos veem seu IP e os respectivos caminhos e parâmetros. Evite links privados ou com códigos de acesso.",
