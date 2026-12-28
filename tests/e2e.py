@@ -432,6 +432,7 @@ def test_real_regressions(browser, server):
         if i == 7:
             assert not result["links"] and "0800" in result["contacts"]
     for s in samples["urls"] + [
+        "m365.cloud.microsoft",
         "sites.google.com",
         "docs.google.com",
         "abc.vercel.app",

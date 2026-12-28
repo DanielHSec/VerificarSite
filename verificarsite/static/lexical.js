@@ -214,7 +214,13 @@ function lexical(raw) {
           /\p{Script=Greek}/u,
         ].filter((re) => re.test(label)).length > 1,
     );
-  const match = !ip && identity(name, owns);
+  const suffix = Object.keys(catalog.official)
+    .filter((d) => owns([d]))
+    .sort((a, b) => b.length - a.length)[0];
+  const candidate = suffix
+    ? name.split(".").slice(0, -suffix.split(".").length).join(".")
+    : name;
+  const match = !ip && identity(candidate, owns);
   if (mixed)
     add("mixed", host, match && !match.theme ? "informativo" : "sinal");
   if (match?.theme) add("theme", host);
@@ -244,9 +250,7 @@ function lexical(raw) {
     !owns(catalog.shared) &&
     !items.some((f) => ["credentials", "port"].includes(f.id))
   ) {
-    const site = Object.keys(catalog.official)
-      .filter((d) => owns([d]))
-      .sort((a, b) => b.length - a.length)[0];
+    const site = suffix;
     if (site) {
       result.official = catalog.official[site];
       const brand = result.official.brand;

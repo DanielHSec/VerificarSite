@@ -8,6 +8,7 @@ from ..catalog import BRANDS as BRANDS
 from ..catalog import COMMON as COMMON
 from ..catalog import CONFIG as CONFIG
 from ..catalog import LURES as LURES
+from ..catalog import official_suffix
 from ..catalog import owners as owners
 from ..rules import Finding, bi, finding
 from ..validation import Target, under
@@ -95,6 +96,9 @@ def split_known(token: str) -> list[str] | None:
 
 
 def brand_signal(t: Target, name: str) -> list[Finding]:
+    suffix = official_suffix(t.host)
+    if suffix:
+        name = ".".join(name.split(".")[: -(suffix.count(".") + 1)])
     labels = tokens(name)
     candidates = set(labels)
     for i in range(len(labels)):
