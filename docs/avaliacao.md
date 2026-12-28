@@ -29,7 +29,7 @@ Aplicar as metas às proporções exatas antes de arredondar. Esta amostra inten
 
 ## Medição de 28/12/2026
 
-**Lançamento bloqueado.** O código de decisão foi congelado na árvore com interface de [aec09ae](https://github.com/DanielHSec/VerificarSite/commit/aec09ae81925634b95f8e884aaabe8496500bd2b). A [amostra](https://github.com/DanielHSec/VerificarSite/commit/a2fcf2fb78db0d603176aea0e9889849f85bc8c0) foi definida em 27/12. A primeira medição em Chromium local foi feita em 28/12, com as requisições externas bloqueadas. O script compara domínio, pontos, IDs pontuados e identificação do catálogo em JS e Python. Não houve divergências nesses campos. O catálogo é uma varredura local de nomes em memória. Não representa uma medição de rede.
+**Primeira candidata reprovada.** Esta avaliação foi preservada como histórico. Veja a [segunda candidata](avaliacao-b.md) e a [regressão da primeira amostra](regressao-120-a.json). O código de decisão foi congelado na árvore com interface de [aec09ae](https://github.com/DanielHSec/VerificarSite/commit/aec09ae81925634b95f8e884aaabe8496500bd2b). A [amostra](https://github.com/DanielHSec/VerificarSite/commit/a2fcf2fb78db0d603176aea0e9889849f85bc8c0) foi definida em 27/12. A primeira medição em Chromium local foi feita em 28/12, com as requisições externas bloqueadas. O script compara domínio, pontos, IDs pontuados e identificação do catálogo em JS e Python. Não houve divergências nesses campos. O catálogo é uma varredura local de nomes em memória. Não representa uma medição de rede.
 
 | Grupo | Casos | Alto | Atenção | Sem alerta | Erros | Alertados |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -92,6 +92,6 @@ sha256sum -c tests/fixtures/avaliacao.sha256
 python -m scripts.avaliar
 ```
 
-O segundo comando devolve 1 se qualquer meta falhar. O CI repete esta mesma amostra e mantém a falha visível. A amostra não foi ajustada nem substituída. Para uma futura alteração das regras, estes casos passam a ser calibração e será necessária uma nova validação independente, registrada previamente.
+O segundo comando devolve 1 se qualquer meta falhar. O CI repete esta mesma amostra. Este registro conserva os erros que bloquearam a primeira candidata. A amostra não foi ajustada nem substituída. Para uma futura alteração das regras, estes casos passam a ser calibração e será necessária uma nova validação independente, registrada previamente.
 
 Confira o [antes e depois por caso da auditoria](antes-depois.md) e a [saída estruturada](avaliacao-120.json).

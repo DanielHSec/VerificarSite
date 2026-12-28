@@ -16,3 +16,11 @@ python -m scripts.calibrate holdout
 ~~~
 
 O [workflow](../.github/workflows/python-checks.yml) também instala pelo primeiro comando do README, audita dependências, executa CodeQL e testa a imagem. Antes de criar uma tag, os jobs precisam passar no próprio merge. A verificação posterior usa um clone da tag, uma nova transferência do GHCR e comparação de arquivos do Pages.
+
+## v1.2.0
+
+O fluxo de Correios foi repetido no Chromium a 360 e 1440 px em PT e EN, com Enter e servidor local sob /VerificarSite/. As duas etapas exibiram risco alto e a próxima ação na primeira tela. Os controles de teclado, leitura em 200% e auditoria automática não substituem uma avaliação humana de acessibilidade. A instalação em Chrome para Linux no CI usa perfil temporário. Não há teste físico de recebimento de compartilhamento pelo Android.
+
+Revisão do escopo do worker, origem de carregamento, limite do corpo, resposta sem cache do POST, lista de ativos, CSP e consultas explícitas. A versão do cache depende do conteúdo e o identificador da PWA inclui o caminho do projeto. O teste de instalação exige janela própria e as duas decisões offline. A aplicação depende da integridade da origem compartilhada no Pages. O funcionamento em um dispositivo sem worker ativo não é garantido.
+
+Os dois conjuntos de avaliação são conferidos por hash. A amostra anterior continua na regressão e está separada dos novos denominadores. O transporte HTTP local não mudou nesta revisão. O CI no commit de distribuição deve concluir os testes antes de criar a tag. Após a publicação, o fluxo verifica o clone, a imagem baixada e os arquivos públicos, e repete o teste de instalação sobre o Pages.

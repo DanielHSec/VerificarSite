@@ -6,12 +6,12 @@ Paste a suspicious link to see evidence of potential scams in English or Brazili
 
 ![Fictional message, selecting a link and inspecting risk evidence](docs/images/fluxo.gif)
 
-**This branch is under evaluation.** The browser link and image below refer to v1.1.0. This GIF shows the candidate. Publication is blocked by [five false warnings among 75 legitimate URLs](docs/avaliacao.md). Text alone cannot confirm a sender or authorize a payment.
+**Check the recipient before paying.** A valid code or a catalogue match cannot authenticate the sender. See [the seven errors in the second evaluation](docs/avaliacao-b.md).
 
 ## Run the published image
 
 ```sh
-docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:5000:5000 ghcr.io/danielhsec/verificarsite:v1.1.0
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:5000:5000 ghcr.io/danielhsec/verificarsite:v1.2.0
 ```
 
 Open [127.0.0.1:5000](http://127.0.0.1:5000).
@@ -67,7 +67,7 @@ An address may match the catalogue even with exit code 4. JSON retains the cover
 
 ## What it checks
 
-- [In your browser](docs/ferramentas.md), paste messages, Pix codes or payment slips, open QR images or .eml files, or practice with 20 scenarios. This candidate checks text and files locally. The optional [age and DNS lookup](docs/consulta.md) requires consent. Choose each link separately before a full local lookup.
+- [In your browser](docs/ferramentas.md), paste messages, Pix codes or payment slips, open QR images or .eml files, or practice with 20 scenarios. The browser checks text and files locally. The optional [age and DNS lookup](docs/consulta.md) requires consent. Choose each link separately before a full local lookup.
 - Review an editable report after a warning. Nothing is sent automatically. Local checks show the abuse contact when declared by RDAP.
 - Run `verificarsite --batch list.txt --csv` or `--json` for up to 20 authorized URLs. For your own domain, `verificarsite --marca-propria minhaloja.test` illustrates the DNS check of up to three variants. Reserved .test names are never queried.
 
@@ -79,7 +79,7 @@ Each finding includes evidence, applied weight, explanation, advice and a refere
 
 ## Limitations
 
-No verdict establishes legitimacy. The tool does not run target JavaScript, submit forms, test vulnerabilities, scan downloads or verify payment recipients. New sites may be legitimate. Scams can use valid HTTPS. See the [category results](docs/avaliacao.md) and [case comparison](docs/antes-depois.md).
+No verdict establishes legitimacy. The tool does not run target JavaScript, submit forms, test vulnerabilities, scan downloads or verify payment recipients. New sites may be legitimate. Scams can use valid HTTPS. See the [category results](docs/avaliacao-b.md) and [case comparison](docs/antes-depois.md).
 
 ## Architecture
 

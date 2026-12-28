@@ -6,12 +6,12 @@ Cole um link suspeito para entender, com evidências em português ou inglês, p
 
 ![Mensagem fictícia, escolha de um link e evidências de risco](docs/images/fluxo.gif)
 
-**Esta branch está em avaliação.** O link público e a imagem Docker abaixo correspondem à v1.1.0. O GIF mostra a candidata. A publicação está bloqueada por [cinco alertas em 75 endereços legítimos](docs/avaliacao.md). Uma leitura de texto não confirma o remetente nem autoriza um pagamento.
+**Confira o destinatário antes de pagar.** Um código íntegro ou um endereço reconhecido não confirma quem enviou a mensagem. Veja [os sete erros da segunda avaliação](docs/avaliacao-b.md).
 
 ## Usar a imagem publicada
 
 ```sh
-docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:5000:5000 ghcr.io/danielhsec/verificarsite:v1.1.0
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:5000:5000 ghcr.io/danielhsec/verificarsite:v1.2.0
 ```
 
 Abra [127.0.0.1:5000](http://127.0.0.1:5000).
@@ -67,7 +67,7 @@ Um endereço de catálogo pode ser reconhecido mesmo com saída 4. O JSON manté
 
 ## O que verifica
 
-- [No navegador](docs/ferramentas.md), cole mensagem, Pix ou boleto, abra QR ou arquivo .eml ou pratique com 20 situações. Nesta candidata, a leitura é local e a [consulta de idade e DNS](docs/consulta.md) exige confirmação. Escolha cada link antes da consulta completa na instalação local.
+- [No navegador](docs/ferramentas.md), cole mensagem, Pix ou boleto, abra QR ou arquivo .eml ou pratique com 20 situações. A leitura é local e a [consulta de idade e DNS](docs/consulta.md) exige confirmação. Escolha cada link antes da consulta completa na instalação local.
 - Em alertas, revise um rascunho de denúncia sem envio automático. A análise local mostra o contato de abuso quando declarado pelo RDAP.
 - Na CLI, use `verificarsite --lote lista.txt --csv` ou `--json` para até 20 URLs autorizadas. Para um domínio administrado por você, `verificarsite --marca-propria minhaloja.test` demonstra a consulta de até três variações por DNS. O sufixo .test não faz consultas externas.
 
@@ -79,7 +79,7 @@ Cada achado inclui evidência, peso aplicado, explicação, recomendação e ref
 
 ## Limites
 
-Nenhum resultado comprova legitimidade. A ferramenta não executa JavaScript do destino, envia formulários, testa vulnerabilidades, examina downloads nem verifica o beneficiário de um Pix. Sites novos podem ser legítimos. Uma página fraudulenta pode usar HTTPS válido. Veja os [erros por categoria](docs/avaliacao.md) e a [comparação por caso](docs/antes-depois.md).
+Nenhum resultado comprova legitimidade. A ferramenta não executa JavaScript do destino, envia formulários, testa vulnerabilidades, examina downloads nem verifica o beneficiário de um Pix. Sites novos podem ser legítimos. Uma página fraudulenta pode usar HTTPS válido. Veja os [erros por categoria](docs/avaliacao-b.md) e a [comparação por caso](docs/antes-depois.md).
 
 ## Arquitetura
 
@@ -87,7 +87,7 @@ Flask com Waitress e a CLI chamam [o motor](verificarsite/engine.py). A [valida�
 
 ## Segurança e privacidade
 
-Examine o tipo detectado. No Pages candidato, a confirmação de metadados compartilha o domínio registrável e seu IP com o serviço RDAP e o Google DNS. Na instalação local, confirme a análise do link ou de Minha marca. Os relatórios exportados podem conter dados de pagamento, links e nomes. Mantenha-os privados.
+Examine o tipo detectado. No Pages, a confirmação de metadados compartilha o domínio registrável e seu IP com o serviço RDAP e o Google DNS. Na instalação local, confirme a análise do link ou de Minha marca. Os relatórios exportados podem conter dados de pagamento, links e nomes. Mantenha-os privados.
 
 O resolvedor recebe nomes DNS. O registro RDAP recebe o domínio. Fora de .br, o motor busca o catálogo da IANA. Cada destino e redirecionamento vê o IP de saída e o respectivo caminho e parâmetros. O navegador do usuário não abre o site analisado. Não há telemetria ou histórico persistente no servidor. O shell pode guardar comandos e os arquivos exportados contêm domínios.
 

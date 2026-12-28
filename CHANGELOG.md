@@ -1,12 +1,12 @@
 # Histórico
 
-## Em desenvolvimento · 1.2.0
+## 1.2.0
 
 - Catálogo com fonte e data, escopo explícito e resultado neutro para texto sem confirmação.
 - Segmentação de marcas, temas, situações de mensagem e leitura dos links sem rede.
 - Idade e DNS opcionais no navegador. PWA, treino, guias e rotas em português e inglês.
 - Contratos incompatíveis 2.0 e tools-2.0 com escopo e identificação.
-- Lançamento bloqueado pela [medição de falsos alertas](docs/avaliacao.md).
+- Após a [primeira reprovação](docs/avaliacao.md), correções para hospedagens, órgãos públicos e linguagem de cobrança. A [segunda avaliação](docs/avaliacao-b.md) registrou sete erros em 300 casos.
 
 ## 1.1.0
 
