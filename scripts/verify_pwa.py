@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.parse import urlsplit
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from .pages import build
 from .sitecopy import SITE
@@ -67,8 +67,9 @@ def verify(url):
                 app = launched.value
                 app.wait_for_url(url)
                 assert app.evaluate("matchMedia('(display-mode: standalone)').matches")
-                app.wait_for_function(
-                    "document.querySelector('#ready')?.textContent.includes('offline')"
+                # Inspect the status text without compiling a JS string under CSP.
+                expect(app.locator("#ready")).to_have_text(
+                    "Pronto para uso offline neste dispositivo.", timeout=30000
                 )
                 ctx.set_offline(True)
                 app.reload()
