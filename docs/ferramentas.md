@@ -22,3 +22,9 @@ Cole uma [linha fictícia](../tests/fixtures/tools/boletos.txt) de cada vez, at�
 Paste one fictional line at a time, up to 100 characters. Bank slips (47 digits) have two possible date cycles. Collection slips (48 digits) can carry a reference instead of money and lack a universal bank or due date. Check recipient, amount and date with your bank before paying.
 
 [BCB](https://www.bcb.gov.br/meubc/faqs/p/como-funciona-a-operacao-com-boleto) · [FEBRABAN, layout 8](https://portal.febraban.org.br/pagina/3425/33/pt-br/layout-febraban) · [Banco do Brasil](https://www.bb.com.br/docs/pub/emp/empl/dwn/Doc5175Bloqueto.pdf)
+
+## E-mail / Email
+
+Use o [EML fictício](../tests/fixtures/tools/test.eml) ou cole os cabeçalhos. Limites de 64 KiB por arquivo, 65.536 caracteres no campo, 32.768 nos cabeçalhos e 20 nomes de anexos. Compara domínios exatos de caixas simples, lê um único Authentication-Results e lista declarações Content-Disposition sem decodificar arquivos. Não é um parser MIME completo. Cabeçalhos duplicados ou complexos podem resultar em erro ou informação parcial. Confie somente no resultado do servidor do destinatário, conforme [RFC 8601](https://www.rfc-editor.org/rfc/rfc8601.html).
+
+Use the sample or paste headers. Limits are 64 KiB per file, 65,536 characters, 32,768 header characters and 20 attachment names. Simple mailbox domains and one Authentication-Results field are compared. Only trust the recipient server. Attachment declarations can be spoofed or missed. Files are never decoded or opened.

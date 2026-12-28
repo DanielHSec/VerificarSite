@@ -1,0 +1,17 @@
+From: Loja <loja@origem.test>
+Reply-To: contato@outro.test
+Return-Path: <remessa@envio.test>
+Authentication-Results: mx.destino.test; spf=pass;
+ dkim=fail; dmarc=fail
+Content-Type: multipart/mixed; boundary="demo"
+
+--demo
+Content-Type: text/plain
+
+Mensagem
+--demo
+Content-Disposition: attachment; filename="cotacao.pdf"
+Content-Transfer-Encoding: base64
+
+dGVzdGU=
+--demo--

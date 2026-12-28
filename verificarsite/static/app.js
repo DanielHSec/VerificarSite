@@ -6,6 +6,8 @@ let lang = "pt";
 let current;
 let active = false;
 const copy = {
+  loadmail: ["Abrir .eml", "Open .eml"],
+  mail: ["E-mail", "Email"],
   boleto: ["Boleto", "Payment slip"],
   pix: ["Pix", "Pix"],
   qr: ["Ler QR", "Read QR"],
@@ -342,6 +344,13 @@ const field = $("#url"),
 function classify(raw) {
   if (kind.value !== "auto") return kind.value;
   if (!raw) return "url";
+  if (
+    /^(?:from|received|return-path|authentication-results|subject|delivered-to):/im.test(
+      raw,
+    ) &&
+    /^from:/im.test(raw)
+  )
+    return "mail";
   if (/^[\d. -]{40,100}$/.test(raw)) return "boleto";
   if (raw.startsWith("000201")) return "pix";
   return !/\s/.test(raw) && /^(?:https?:\/\/|[^/@]+\.)/iu.test(raw)
@@ -463,5 +472,23 @@ $("#qr").onchange = async (e) => {
     field.focus();
   } catch {
     invalid("qrError");
+  }
+};
+$("#openMail").onclick = () => $("#eml").click();
+$("#eml").onchange = async (event) => {
+  const f = event.target.files[0];
+  event.target.value = "";
+  try {
+    requireField(f && f.size <= 65536 && /\.eml$/i.test(f.name));
+    const text = await f.text();
+    requireField(text.length > 0);
+    field.value = text;
+    kind.value = "mail";
+    detect();
+    $("#error").textContent = "";
+    $("#error").dataset.reason = "";
+    field.focus();
+  } catch {
+    invalid();
   }
 };
