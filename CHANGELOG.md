@@ -1,5 +1,13 @@
 # Histórico
 
+## Em desenvolvimento · 1.2.0
+
+- Catálogo com fonte e data, escopo explícito e resultado neutro para texto sem confirmação.
+- Segmentação de marcas, temas, situações de mensagem e leitura dos links sem rede.
+- Idade e DNS opcionais no navegador. PWA, treino, guias e rotas em português e inglês.
+- Contratos incompatíveis 2.0 e tools-2.0 com escopo e identificação.
+- Lançamento bloqueado pela [medição de falsos alertas](docs/avaliacao.md).
+
 ## 1.1.0
 
 - Mensagens, Pix e QR, boleto, EML, denúncia manual, treino, variações de marca e CLI em lote.

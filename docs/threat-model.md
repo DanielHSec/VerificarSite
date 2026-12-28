@@ -24,3 +24,13 @@ O limite de espera assíncrono não interrompe código síncrono em execução. 
 Todo conteúdo colado ou selecionado é hostil. Leitores locais usam nós de texto, sem renderização de MIME ou navegação de QR. PNG e JPEG passam por limites de tamanho e dimensões antes da decodificação. O navegador ainda precisa de atualizações de segurança. Declarações de anexos podem estar incompletas. O remetente pode forjar cabeçalhos e dados do pagamento. Confirme em canal independente.
 
 Ao escolher um link, a aplicação o devolve ao campo para revisão. O rascunho nunca dispara uma denúncia. A análise de marca exige confirmação do responsável e restringe o DNS a três nomes. O lote usa até duas análises concorrentes e não exporta URLs brutas em CSV. Extensões, capturas, área de transferência e arquivos locais estão fora do controle do serviço. Não compartilhe exportações sem revisar. O Pages entrega arquivos a partir do GitHub, não aceita submissões nem oferece API.
+
+## Cliente estático instalável
+
+O nome compartilhado pode ser confidencial. A consulta de idade pede confirmação após mostrar o domínio e os destinatários. O cliente permite GET somente para os provedores definidos no gerador, sem credenciais ou redirecionamentos. Há limite de bytes, prazo conjunto e espera após 429. Respostas são dados não confiáveis.
+
+O worker usa cache próprio por escopo e versão. Somente o conjunto fixo de ativos públicos com integridade SHA-256 entra no cache. A atualização aguarda o encerramento dos clientes antigos. Uma implantação corrompida ou incompleta pode impedir uma instalação nova. A integridade depende do primeiro carregamento confiável do worker e da segurança das demais páginas sob a mesma origem.
+
+O receptor do compartilhamento usa POST multipart, limite antes do parser e resposta no-store. Insere somente Base64 em metadado transitório. O script retira o metadado e coloca o texto no campo. Não persiste mensagens, não consulta links automaticamente e não cria parâmetros de URL. A garantia depende de um worker ativo que intercepte o POST. Sem o aplicativo corretamente instalado, não compartilhe conteúdo sensível. Se o navegador não executar o worker, o servidor estático não é um receptor privado. Histórico de navegação, extensões, arquivos baixados e o compartilhamento escolhido pela pessoa permanecem fora desse controle.
+
+O resumo evita caminhos, subdomínios comuns, números longos e corpo de mensagem. Um domínio pode conter um nome próprio. Revise antes de compartilhar.

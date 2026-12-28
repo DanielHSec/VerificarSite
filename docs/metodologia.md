@@ -15,7 +15,7 @@ Só `sinal` soma pontos. `ok`, `informativo` e `falhou` valem zero. A configura�
 
 A severidade de cada achado é informativa para peso zero, baixa de 1 a 19, média de 20 a 49 e alta a partir de 50. A soma pode ultrapassar 100. Os IDs de sinais de URL não se repetem na pontuação quando há novos saltos.
 
-São essenciais A, AAAA, resposta HTTP, TLS quando aplicável, data de registro, formulário sensível e leitura integral do corpo. Os demais dados DNS, security.txt e a reputação são complementares. O relatório preserva indícios conhecidos mesmo quando há falhas. Na recusa de TLS, expiração segundo o relógio local, nome incorreto e certificado autoassinado recebem um alerta de conexão. Problemas de cadeia ou início de validade ficam informativos.
+São essenciais A, AAAA, resposta HTTP, TLS quando aplicável, resposta do serviço de registro e análise de formulário sensível. A falta apenas da data em um registro recebido ou a leitura limitada a 1 MiB ficam como cobertura parcial. Os demais dados DNS, security.txt e a reputação são complementares. O relatório preserva indícios conhecidos mesmo quando há falhas. Na recusa de TLS, expiração segundo o relógio local, nome incorreto e certificado autoassinado recebem um alerta de conexão. Problemas de cadeia ou início de validade ficam informativos.
 
 Mudança de domínio, título com marca, codificação, meta refresh e iframe oculto só pesam na presença de outro sinal de 25 pontos ou mais fora desse grupo e diferente de certificado. Grafia, homógrafo, mistura e marca compartilham o maior peso. O título não soma novamente quando a identidade já contou. A combinação de marca, domínio recente e formulário sensível acumula evidências distintas. Os pesos da tabela são máximos por regra.
 
@@ -23,7 +23,7 @@ Mudança de domínio, título com marca, codificação, meta refresh e iframe oc
 
 Em `nubank.pix-confirmacao.test`, a parte registrável é `pix-confirmacao.test`. Quem controla esse nome pode criar o prefixo `nubank`. A [Public Suffix List](https://publicsuffix.org/) vem no pacote travado, incluindo sufixos privados. O domínio registrável por si só não identifica uma pessoa jurídica.
 
-O [catálogo](../verificarsite/brands.json) tem 96 marcas. Cada URL em sources indica a própria página institucional ou de serviço. references acrescenta evidências de outros endereços da organização. A lista não é exaustiva. Verifique o titular antes de incluir novos domínios. Usamos palavras inteiras e até quatro palavras adjacentes, com aliases, aproximações visuais e termos de solicitação. Palavras comuns exigem reforço, como pedido de pagamento ou substituição visual. Não há bônus por domínio oficial. Um formulário que envia dados para fora ainda merece atenção.
+O [catálogo](../verificarsite/brands.json) tem 96 marcas. Cada URL em sources indica a própria página institucional ou de serviço. references acrescenta evidências de outros endereços da organização. A lista não é exaustiva. Verifique o titular antes de incluir novos domínios. Usamos até quatro palavras adjacentes e segmentação por programação dinâmica. Para uma marca interna, o prefixo e o sufixo devem ser inteiramente cobertos por palavras do vocabulário versionado. Marcas comuns exigem um termo no próprio domínio ou uma substituição visual qualificada. O caminho não reforça a marca. Tema sem marca pesa 40. Um domínio com menos de 30 dias acrescenta 20. Não há bônus por domínio oficial. Um formulário que envia dados para fora ainda merece atenção.
 
 ## Rede e conteúdo
 
@@ -76,6 +76,8 @@ Atualize com `python -m scripts.methodology`.
 | `SPF` | dns | 0 | Política de envio de e-mail. | [Fonte](https://www.rfc-editor.org/rfc/rfc7208) |
 | `DMARC` | dns | 0 | Política de autenticação de mensagens. | [Fonte](https://www.rfc-editor.org/rfc/rfc7489) |
 | `DNSSEC` | dns | 0 | Registro DS observado. Não valida a cadeia. | [Fonte](https://www.rfc-editor.org/rfc/rfc4034) |
+| `registration_date` | registry | 0 | Menos de 30 dias sugere pouco histórico. Empresas novas também se enquadram. | [Fonte](https://www.registro.br/rdap/) |
+| `theme` | url | 40 | O nome usa termos de benefícios, governo, taxas ou entregas fora de gov.br. Um serviço particular pode usar os mesmos termos. | [Fonte](https://publicsuffix.org/list/) |
 | `similar` | dns | 0 | Somente a presença de servidores de nomes é observada. | [Fonte](https://www.rfc-editor.org/rfc/rfc1035) |
 | `abuse` | registry | 0 | Endereço declarado para denúncias. Confirme no registro antes de enviar. | [Fonte](https://www.rfc-editor.org/rfc/rfc9083.html) |
 | `certificate` | http | 25 | O TLS não confirmou a identidade do destino. Confira o relógio e a rede antes de atribuir a causa ao site. | [Fonte](https://www.rfc-editor.org/rfc/rfc9525) |
@@ -83,6 +85,8 @@ Atualize com `python -m scripts.methodology`.
 <!-- rules -->
 
 ## Validação reservada em 27/12/2026
+
+Registro histórico da v1.1.0. As medições desta candidata estão em [avaliação](avaliacao.md).
 
 Os arquivos em [tests/fixtures/calibration](../tests/fixtures/calibration) foram congelados antes das mudanças. A calibração tem 50 endereços legítimos e 50 imitações. O conjunto separado de validação contém outros 60 endereços legítimos e 60 imitações. Nenhuma URL exata se repete entre os conjuntos. Os nomes das marcas podem se repetir.
 
@@ -111,17 +115,26 @@ Desligada por padrão. Somente para uso pessoal não comercial, com chave própr
 
 Leia as [restrições da API](https://docs.virustotal.com/reference/public-vs-premium-api), os [termos](https://docs.virustotal.com/reference/getting-started) e o [aviso sobre indicadores](https://docs.virustotal.com/reference/domain-info). A cota pública consultada é de quatro pedidos por minuto e 500 por dia. Acompanhe a cota da conta. Não há repetição automática. HTTP 429 reduz a cobertura. A chave nunca acompanha a navegação até o site. O projeto não inclui credenciais.
 
-## Ferramentas em 1.1
+## Contrato 2.0 e decisão no navegador
 
-Os resultados dos leitores têm contrato [tools-1.0](tools-v1.schema.json). O relatório de URL completa mantém 1.0. Pesos iguais aos da análise de links usam os mesmos limiares. Sem pontos, uma leitura incompleta é inconclusiva. Os alertas abaixo não foram medidos na amostra lexical.
+O [relatório](report-v2.schema.json) e as [ferramentas](tools-v2.schema.json) têm novos campos obrigatórios de escopo e reconhecimento. Os esquemas 1.0 ficam como referência histórica. O título mostra a identificação do catálogo antes da conclusão genérica quando não há pontos, mesmo com falhas. O campo verified registra a data de revisão da lista, sem atestar a titularidade presente de cada domínio. Cada salto precisa permanecer com a mesma marca. Uma cadeia incompleta, URL com credenciais ou espaço compartilhado listado impede esse reconhecimento. A lista de hospedagens é finita.
 
-| ID | Peso | Evidência e referência |
+Sem rede, pontuação zero conserva unknown. O título muda conforme o que foi possível verificar. Um código que confere recebe instrução para verificar o recebedor. A consulta de metadados do Pages pode acrescentar idade e DNS, sem verificar o site. O serviço local continua responsável pela consulta completa. A identificação de um domínio não substitui a conferência do pedido.
+
+| ID | Peso | Combinação ou evidência |
 | --- | ---: | --- |
-| urgency | 10 | Pressa, prazos ou ação imediata |
-| pressure | 15 | Ameaça de bloqueio ou perda |
-| secrets | 25 | Menção a credencial ou documento |
-| payment | 15 | Vocabulário de pagamento |
-| links | 0 | Até dez URLs da mensagem. [Orientação do CERT.br](https://cartilha.cert.br/fasciculos/golpes/) |
+| relative | 65 | Mudança de número ou aparelho com pedido de ajuda ou dinheiro e contexto familiar ou equivalente |
+| center | 65 | Transação, contestação e contato |
+| parcel | 65 | Entrega, pendência ou taxa e solicitação |
+| jobs | 45 | Vaga ou tarefa com pagamento fácil e mecanismo de recrutamento |
+| prize | 45 | Suposto prêmio e solicitação de resgate |
+| lock | 65 | Ameaça a uma conta com ação solicitada |
+| traffic | 45 | Pendência de trânsito com ação ou ameaça |
+| returns | 65 | Investimento com promessa de ganho certo ou rápido |
+| support | 65 | Pedido de código, credencial ou acesso ao aparelho |
+| phone, links, unread | 0 | Contatos declarados, quantidade e falha de leitura. [Orientação do CERT.br](https://cartilha.cert.br/fasciculos/golpes-evite-fraudes/) |
+| link | variável | Maior pontuação lexical entre os links, uma única vez, além das situações de mensagem |
+| pix.charset | 0 | Leitura tolerante de nome ou cidade com acento, cobertura parcial |
 | pix.crc | 35 | Divergência CRC no código. [BCB](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf) |
 | pix.dynamic | 0 | Sem consulta externa à cobrança, leitura parcial |
 | boleto.dv | 40 | Uma ou mais divergências em dígitos. [FEBRABAN](https://portal.febraban.org.br/pagina/3425/33/pt-br/layout-febraban) e [BB](https://www.bb.com.br/docs/pub/emp/empl/dwn/Doc5175Bloqueto.pdf) |
@@ -129,3 +142,7 @@ Os resultados dos leitores têm contrato [tools-1.0](tools-v1.schema.json). O re
 | mail.path, mail.spf, mail.dkim, mail.dmarc, mail.limit | 0 | Retorno, resultados declarados e limite de anexos. [RFC 8601](https://www.rfc-editor.org/rfc/rfc8601.html) |
 
 Cada regra de mensagem pontua uma vez. O vocabulário aparece em [readers.js](../verificarsite/static/readers.js). Linguagem preventiva e negações podem causar falsos positivos. Validade estrutural não confirma a origem. A pontuação do treino contabiliza acertos, sem relação com risco. Denúncia e lote reaproveitam os resultados.
+
+## Avaliação atual
+
+A [medição de 28/12/2026](avaliacao.md) usou 180 endereços e 120 mensagens, além de 374 endereços literais do catálogo. Foram 99/105 imitações alertadas e 5/75 legítimos com Atenção. A meta de até 5% falhou. Foram detectadas 49/60 mensagens de golpe e 1/60 mensagem legítima gerou alerta. Essas medidas não descrevem o desempenho na população. Consulte [todos os erros](avaliacao.md) e o [ensaio manual em nove endereços](antes-depois.md).

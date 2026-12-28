@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Run the first documented command literally in an isolated checkout.
+# Run the first documented Bash command for a source install in an isolated checkout.
 cmd=$(awk '/^```bash$/ {getline; print; exit}' README.md)
 test -n "$cmd"
 bash -ec "$cmd" &
