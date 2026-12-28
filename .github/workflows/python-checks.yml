@@ -84,8 +84,20 @@ jobs:
         with:
           python-version: "3.13"
       - run: bash scripts/smoke.sh
+  pwa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - run: xvfb-run -a python -m scripts.verify_pwa
   release:
-    needs: [checks, install, codeql, container, accuracy]
+    needs: [checks, install, codeql, container, accuracy, pwa]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'DanielHSec/VerificarSite'
     runs-on: ubuntu-latest
     permissions:
@@ -193,3 +205,17 @@ jobs:
             done
             curl -fsS "${SITE%/}/$path?rev=$GITHUB_SHA" | cmp - "dist/pages/$path"
           done
+  verify-pages:
+    needs: [release, pages]
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - run: xvfb-run -a python -m scripts.verify_pwa --published

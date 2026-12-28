@@ -28,3 +28,17 @@ def test_build_only_declared_assets(tmp_path):
     manifest = json.loads((tmp_path / "manifest.webmanifest").read_text())
     for icon in manifest["icons"]:
         assert Path(tmp_path, icon["src"]).is_file()
+
+
+def test_manifest_in_project_subdirectory(tmp_path):
+    from urllib.parse import urljoin
+
+    from scripts.sitecopy import SITE
+
+    build(tmp_path)
+    manifest = json.loads((tmp_path / "manifest.webmanifest").read_text())
+    assert (
+        urljoin(SITE, manifest["start_url"]) == urljoin(SITE, manifest["scope"]) == SITE
+    )
+    assert urljoin(urljoin(SITE, "/"), manifest["id"]) == SITE
+    assert urljoin(SITE, manifest["share_target"]["action"]) == SITE + "receive"
