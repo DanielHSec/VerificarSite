@@ -99,7 +99,7 @@ def test_no_markup_injection(browser, server):
     ).json()
     result["findings"][0]["evidence"]["pt"] = "<img src=x onerror=alert(1)>"
     page.route("**/api/v1/analises", lambda route: route.fulfill(json=result))
-    page.fill("input", "site.test")
+    page.fill("#url", "site.test")
     page.click("#submit")
     page.wait_for_selector("#result h1")
     assert page.locator("#result img").count() == 0
@@ -126,3 +126,43 @@ def test_static_only(browser, tmp_path):
         assert all(url.startswith(origin) and "/api/" not in url for url in requests)
         page.close()
         srv.shutdown()
+
+
+def test_message_private(browser, server):
+    page = browser.new_page(viewport={"width": 360, "height": 800})
+    posts = []
+    page.on("request", lambda r: posts.append(r.url) if r.method == "POST" else None)
+    page.set_default_timeout(2500)
+    page.goto(server)
+    page.fill(
+        "#url",
+        "URGENTE! Pague o Pix agora ou sua conta será bloqueada. Informe o CPF. https://teste.test/abc e https://outra.test",
+    )
+    assert page.locator("#detected").inner_text().endswith("Mensagem")
+    page.click("#submit")
+    assert page.locator("#result .pick").count() == 2
+    assert "Risco alto" in page.inner_text("#result")
+    page.click("#lang")
+    assert "High risk" in page.inner_text("#result")
+    page.locator(".pick").first.click()
+    assert page.input_value("#url") == "https://teste.test/abc"
+    assert posts == []
+    page.click("#submit")
+    page.wait_for_selector("#result h1", timeout=3000)
+    assert posts == [server + "api/v1/analises"]
+    page.click("#back")
+    page.select_option("#kind", "message")
+    for bad in ("", "  ", "a" * 32001):
+        page.fill("#url", bad)
+        page.click("#submit")
+        assert page.inner_text("#error")
+    page.fill(
+        "#url",
+        "<svg/onload=alert(1)> "
+        + " ".join("https://site.test/" + str(i) for i in range(13)),
+    )
+    page.click("#submit")
+    assert page.locator(".pick").count() == 10
+    assert "Partial" in page.inner_text("#result")
+    assert not page.locator("#result svg").count()
+    page.close()

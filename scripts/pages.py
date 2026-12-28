@@ -1,4 +1,4 @@
-"""Generate a self-contained static demo without a submit form or backend."""
+"""Generate a self-contained static client without a submit form or backend."""
 
 from pathlib import Path
 from shutil import copytree
@@ -12,9 +12,10 @@ def build(folder: Path) -> None:
     folder.mkdir(exist_ok=True, parents=True)
     with app.app_context():
         html = render_template("index.html", mode="demo", vt="off")
-    start = html.index('<form id="analyze"')
-    end = html.index("</form>", start) + len("</form>")
-    html = html[:start] + html[end:]
+    csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    html = html.replace(
+        "<head>", f'<head><meta http-equiv="Content-Security-Policy" content="{csp}">'
+    )
     (folder / "index.html").write_text(html, "utf-8")
     copytree("verificarsite/static", folder / "static", dirs_exist_ok=True)
     (folder / ".nojekyll").touch()

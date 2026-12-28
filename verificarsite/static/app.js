@@ -6,18 +6,33 @@ let lang = "pt";
 let current;
 let active = false;
 const copy = {
+  kind: ["Tipo", "Type"],
+  auto: ["Automático", "Automatic"],
+  link: ["Link", "Link"],
+  message: ["Mensagem", "Message"],
+  detected: ["Detectado", "Detected"],
+  private: [
+    "O texto fica neste navegador. Confira os links antes de analisar cada um.",
+    "Text stays in this browser. Review each link before analysis.",
+  ],
+  invalid: [
+    "Confira o tipo, o formato e o tamanho da entrada.",
+    "Check the input type, format and length.",
+  ],
+  pick: ["Revisar link", "Review link"],
+  browser: ["Análise no navegador", "In-browser analysis"],
   headline: ["Esse link é golpe?", "Is this link a scam?"],
   lead: [
     "Descubra para onde o link leva e quais sinais merecem atenção antes de clicar.",
     "Find out where a link leads and what to look out for before you click.",
   ],
   preview: [
-    "Explore três análises gravadas com dados fictícios. Esta página não recebe links para análise.",
-    "Explore three recorded analyses with fictional data. This page does not accept links.",
+    "Examine mensagens no navegador. A análise completa de links exige instalação local.",
+    "Inspect messages in this browser. Full link analysis requires local installation.",
   ],
-  label: ["Endereço do site", "Website address"],
-  placeholder: ["Cole ou digite o link aqui", "Paste or type a link here"],
-  go: ["Analisar link", "Analyze link"],
+  label: ["Conteúdo para análise", "Content to analyze"],
+  placeholder: ["Cole um link ou uma mensagem", "Paste a link or message"],
+  go: ["Analisar", "Analyze"],
   privacy: [
     "O DNS recebe os nomes consultados e o registro RDAP recebe o domínio. O site e os redirecionamentos veem seu IP e os respectivos caminhos e parâmetros. Evite links privados ou com códigos de acesso.",
     "DNS receives queried names and the RDAP registry receives the domain. Sites and redirects see your IP and their respective paths and queries. Avoid private links and access codes.",
@@ -109,6 +124,7 @@ function translate() {
     $("#url").placeholder = t("placeholder");
     if (root.dataset.vt === "on") $("#provider").textContent = t("vt");
   }
+  detect();
   if (current) render(current, false);
   if (active) $("#status").textContent = t("loading");
   if ($("#error")?.dataset.reason)
@@ -153,18 +169,42 @@ function render(data, focus = true) {
   const title = node("h1", data.label[lang]);
   title.tabIndex = -1;
   const host = node("p", "", "host");
-  host.append(domain(data.host, data.domain));
+  if (data.host) host.append(domain(data.host, data.domain));
   out.append(
-    node("p", t(data.demo ? "demo" : "local"), "kicker"),
-    title,
-    node("p", data.action[lang], "advice"),
-    host,
     node(
       "p",
-      t(data.findings.some((f) => f.id === "ip") ? "ip" : "domain"),
+      t(data.kind ? "browser" : data.demo ? "demo" : "local"),
       "kicker",
     ),
+    title,
+    node("p", data.action[lang], "advice"),
+    ...(data.host
+      ? [
+          host,
+          node(
+            "p",
+            t(data.findings.some((f) => f.id === "ip") ? "ip" : "domain"),
+            "kicker",
+          ),
+        ]
+      : []),
   );
+  if (data.fields)
+    for (const [key, value] of data.fields) {
+      const row = node("p", "", "fact");
+      row.append(node("span", key[lang]), node("strong", value[lang]));
+      out.append(row);
+    }
+  for (const url of data.links || []) {
+    const b = node("button", t("pick") + " · " + url, "pick");
+    b.onclick = () => {
+      reset();
+      $("#url").value = url;
+      $("#kind").value = "url";
+      detect();
+    };
+    out.append(b);
+  }
   const signals = data.findings
     .filter((f) => f.weight > 0)
     .sort((a, b) => b.weight - a.weight);
@@ -216,7 +256,7 @@ function render(data, focus = true) {
     box.append(node("p", names.join(", ") + " — " + reason));
   }
   out.append(box);
-  for (const hygiene of [false, true]) {
+  for (const hygiene of data.kind ? [false] : [false, true]) {
     out.append(node("h2", t(hygiene ? "hygiene" : "checks")));
     if (hygiene) out.append(node("p", t("detail"), "kicker"));
     for (const f of data.findings.filter(
@@ -290,20 +330,86 @@ async function request(index) {
     }
   }
 }
-$("#analyze")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  request();
-});
+const field = $("#url"),
+  kind = $("#kind");
+function classify(raw) {
+  if (kind.value !== "auto") return kind.value;
+  if (!raw) return "url";
+  return !/\s/.test(raw) && /^(?:https?:\/\/|[^/@]+\.)/iu.test(raw)
+    ? "url"
+    : "message";
+}
+function detect() {
+  const raw = field.value.trim(),
+    k = classify(raw);
+  field.rows = raw && k !== "url" ? 4 : 1;
+  field.placeholder = t("placeholder");
+  $("#detected").textContent = raw
+    ? t("detected") + " · " + t(k === "url" ? "link" : k)
+    : "";
+  $("#privacy span").textContent = t(
+    !demoOnly && k === "url" ? "privacy" : "private",
+  );
+  $("#provider").hidden = k !== "url";
+  return k;
+}
+function invalid(code = "invalid") {
+  $("#error").dataset.reason = code;
+  $("#error").textContent = t(code);
+  field.focus();
+}
+function analyzeInput() {
+  if (active) return;
+  const raw = field.value.trim(),
+    k = detect();
+  $("#error").textContent = "";
+  $("#error").dataset.reason = "";
+  if (!raw || field.value.length > 65536) return invalid();
+  if (k === "url") {
+    if (
+      raw.length > 2048 ||
+      /\s/.test(raw) ||
+      (!/^https?:\/\//i.test(raw) && raw.includes("@"))
+    )
+      return invalid("url");
+    if (!demoOnly) return request();
+    if (!readers.has("url")) return invalid("preview");
+  }
+  try {
+    const report = readers.get(k)(raw);
+    field.value = "";
+    render(report);
+  } catch {
+    invalid();
+  }
+}
+field.oninput = kind.onchange = detect;
+field.onkeydown = (e) => {
+  if (
+    e.key === "Enter" &&
+    !e.isComposing &&
+    !e.shiftKey &&
+    (detect() === "url" || e.ctrlKey)
+  ) {
+    e.preventDefault();
+    analyzeInput();
+  }
+};
+$("#submit").onclick = analyzeInput;
 document
   .querySelectorAll("[data-demo]")
   .forEach((b) => (b.onclick = () => request(Number(b.dataset.demo))));
-$("#back").onclick = () => {
+$("#back").onclick = reset;
+function reset() {
+  field.value = "";
+  kind.value = "auto";
+  detect();
   current = null;
   $("#report").hidden = true;
   $("#result").replaceChildren();
   $("#start").hidden = false;
   ($("#url") || $("[data-demo]")).focus();
-};
+}
 $("#theme").onclick = () => {
   root.classList.toggle("light");
   $("#theme").ariaLabel = t(
