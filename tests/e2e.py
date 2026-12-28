@@ -162,7 +162,13 @@ def test_static_only(browser, tmp_path):
             page.fill("#url", raw)
             page.click("#submit")
             page.wait_for_selector("#result h1", timeout=3000)
+            from jsonschema import validate
+
             assert page.evaluate("current.kind") == kind
+            validate(
+                page.evaluate("current"),
+                json.loads(Path("docs/tools-v1.schema.json").read_text()),
+            )
             page.click("#back")
         assert all(url.startswith(origin) and "/api/" not in url for url in requests)
         page.close()
@@ -300,6 +306,7 @@ def test_mail(browser, server):
     page.on("request", lambda r: posts.append(r.url) if r.method == "POST" else None)
     page.set_input_files("#eml", "tests/fixtures/tools/test.eml")
     expect(page.locator("#detected")).to_contain_text("E-mail")
+    assert "dGVzdGU" not in page.input_value("#url")
     page.click("#submit")
     result = page.inner_text("#result")
     for term in (
