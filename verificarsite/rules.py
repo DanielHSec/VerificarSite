@@ -495,6 +495,17 @@ VERDICTS = {
 CONTEXT = {"hidden", "refresh", "changed", "encoded", "title"}
 IDENTITY = {"typo", "homograph", "mixed", "brand"}
 ESSENTIAL = {"A", "AAAA", "tls", "route", "registration", "sensitive", "body"}
+RULES["abuse"] = Rule(
+    "registry",
+    0,
+    bi("Contato de abuso RDAP", "RDAP abuse contact"),
+    bi(
+        "Endereço declarado para denúncias. Confirme no registro antes de enviar.",
+        "Reported abuse mailbox. Confirm with the registry before sending.",
+    ),
+    CHECK,
+    "https://www.rfc-editor.org/rfc/rfc9083.html",
+)
 RULES["certificate"] = Rule(
     "http",
     25,

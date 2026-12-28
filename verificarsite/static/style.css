@@ -645,3 +645,13 @@ select {
   color: var(--muted);
   font-size: 0.9rem;
 }
+#draft {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--muted);
+  font-size: 16px;
+}
+#draft:focus-visible {
+  outline: 2px solid var(--accent);
+}

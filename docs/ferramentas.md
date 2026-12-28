@@ -28,3 +28,9 @@ Paste one fictional line at a time, up to 100 characters. Bank slips (47 digits)
 Use o [EML fictício](../tests/fixtures/tools/test.eml) ou cole os cabeçalhos. Limites de 64 KiB por arquivo, 65.536 caracteres no campo, 32.768 nos cabeçalhos e 20 nomes de anexos. Compara domínios exatos de caixas simples, lê um único Authentication-Results e lista declarações Content-Disposition sem decodificar arquivos. Não é um parser MIME completo. Cabeçalhos duplicados ou complexos podem resultar em erro ou informação parcial. Confie somente no resultado do servidor do destinatário, conforme [RFC 8601](https://www.rfc-editor.org/rfc/rfc8601.html).
 
 Use the sample or paste headers. Limits are 64 KiB per file, 65,536 characters, 32,768 header characters and 20 attachment names. Simple mailbox domains and one Authentication-Results field are compared. Only trust the recipient server. Attachment declarations can be spoofed or missed. Files are never decoded or opened.
+
+## Denúncia / Reporting
+
+Em um alerta como o de nubank-pix.test, abra Preparar denúncia. Revise até dez sinais e o contato de abuso quando declarado no RDAP. Verifique se o contato corresponde ao domínio relevante da cadeia. Remova dados pessoais do rascunho de até 4.096 caracteres. Copie somente depois de revisar. Sem envio automático.
+
+On alerts such as nubank-pix.test, open Prepare a report. Verify the reported abuse contact for the relevant domain, remove personal details and copy manually. Up to ten signals and 4,096 characters. No automatic delivery. [CERT.br](https://cert.br/docs/notificacoes/)
