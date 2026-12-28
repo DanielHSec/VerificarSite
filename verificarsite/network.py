@@ -244,6 +244,6 @@ async def fetch(
         raise Failure("tls") from None
     except ValueError:
         raise Failure("blocked") from None
-    except (OSError, h11.ProtocolError, zlib.error):
+    except (OSError, h11.ProtocolError, zlib.error, EOFError, OverflowError):
         raise Failure("response") from None
     raise Failure("redirect")

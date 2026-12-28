@@ -192,3 +192,61 @@ def test_deadline(monkeypatch):
         pytest.raises(net.Failure, match="timeout"),
     ):
         asyncio.run(net.fetch(START))
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "mailto:xx@foo.com",
+        "javascript:12@site.com",
+        "data:text/plain,data",
+        "file:///host.com",
+        "//host.com",
+    ],
+)
+def test_only_web_schemes(raw):
+    with pytest.raises(ValueError):
+        checked(raw)
+
+
+def test_api_key_is_never_forwarded():
+    with (
+        patch.object(net, "resolve", return_value=[PUBLIC]),
+        patch.object(net, "exchange", return_value=redirect(START)) as exchange,
+    ):
+        with pytest.raises(net.Failure, match="blocked"):
+            asyncio.run(net.fetch(START, key="fixture", follow=False))
+        exchange.assert_not_called()
+        with pytest.raises(net.Failure, match="redirect"):
+            asyncio.run(
+                net.fetch(
+                    net.VT + "/api/v3/domains/domain.test", key="fixture", follow=False
+                )
+            )
+        assert exchange.await_count == 1
+
+
+def test_operation_timer(monkeypatch):
+    monkeypatch.setattr(net, "OPERATION", 0.01)
+
+    async def stalled(*args):
+        await asyncio.sleep(1)
+
+    with (
+        patch.object(net, "resolve", return_value=[PUBLIC]),
+        patch.object(net, "exchange", stalled),
+        pytest.raises(net.Failure, match="timeout"),
+    ):
+        asyncio.run(net.fetch(START))
+
+
+def test_rejected_certificate():
+    error = ssl.SSLCertVerificationError("private error text")
+    error.verify_code = 10
+    with (
+        patch.object(net, "resolve", return_value=[PUBLIC]),
+        patch.object(net, "exchange", side_effect=error),
+        pytest.raises(net.Failure) as exc,
+    ):
+        asyncio.run(net.fetch(START))
+    assert exc.value.args == ("certificate", 10)

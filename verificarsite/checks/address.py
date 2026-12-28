@@ -120,5 +120,14 @@ def inspect(t: Target) -> list[Finding]:
                 out.append(finding("lure", brand + " + " + match.group(), "sinal"))
             break
     if not any(f.id in ("brand", "typo", "homograph") for f in out):
-        out.append(finding("brand", t.domain, "ok"))
+        out.append(
+            finding(
+                "brand",
+                bi(
+                    f"Sem imitação reconhecida em {t.domain}",
+                    f"No recognized imitation in {t.domain}",
+                ),
+                "ok",
+            )
+        )
     return out

@@ -20,8 +20,16 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
+    except Exception:
+        print(
+            '{"error":{"code":"internal"}}'
+            if args.json
+            else "Falha interna / Internal error",
+            file=sys.stderr,
+        )
+        return 5
     if args.json:
-        print(json.dumps(result, ensure_ascii=False))
+        print(json.dumps(result))
     else:
         lang = args.lang
         print(result["domain"], "·", result["label"][lang])
@@ -32,6 +40,9 @@ def main() -> int:
             print(
                 f"{entry['id']} (+{entry['weight']})",
                 entry["title"][lang],
+                ("(falhou)" if lang == "pt" else "(failed)")
+                if entry["state"] == "falhou"
+                else "",
                 "—",
                 entry["evidence"][lang],
             )

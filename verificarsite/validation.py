@@ -101,6 +101,10 @@ def parse(raw: str) -> Target:
     if not value or "\\" in value or any(c.isspace() for c in value):
         raise ValueError("URL inválida.")
     if "://" not in value:
+        if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", value) and not re.match(
+            r"^[^/:]+\.[^/:]+:[0-9]+(?:[/?#]|$)", value
+        ):
+            raise ValueError("Use HTTP ou HTTPS.")
         value = "https://" + value
     parts = urlsplit(value)
     if parts.scheme not in ("http", "https") or not parts.hostname:

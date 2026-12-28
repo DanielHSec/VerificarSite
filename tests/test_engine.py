@@ -188,3 +188,31 @@ def test_schema():
     validator = Draft202012Validator(schema)
     for result in [*fixtures(), asyncio.run(analyze("site.test"))]:
         validator.validate(result)
+
+
+def test_slow_optional_check_keeps_completed_evidence(monkeypatch):
+    monkeypatch.setattr("verificarsite.engine.TOTAL", 0.05)
+
+    async def slow(origin):
+        await asyncio.sleep(2)
+
+    page = Page(
+        parse("https://8.8.8.8"),
+        200,
+        {"content-type": ["text/html"]},
+        b'<form action="http://pay.test"><input type=password>',
+        "TLSv1.3",
+    )
+    with (
+        patch("verificarsite.engine.fetch", return_value=page),
+        patch.object(http, "security", slow),
+    ):
+        data = asyncio.run(analyze("https://8.8.8.8"))
+        assert data["coverage"]["failed"] == ["security"]
+        assert data["verdict"] == "high"
+
+
+def test_hostile_terminal_characters():
+    page = Page(parse("site.test"), 200, {"referrer-policy": ["\x1b[31m\u202eevil"]})
+    evidence = next(f.evidence["pt"] for f in http.inspect(page) if f.id == "referrer")
+    assert "\x1b" not in evidence and "\u202e" not in evidence

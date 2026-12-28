@@ -21,3 +21,6 @@ Continuar com interface, CI, documentação e revisão.
 
 Interface PT/EN, teclado, exportação e Pages testados em Chromium (6 testes).
 Prosseguir com CI, Docker, documentação e revisão.
+
+Revisão do motor preserva evidências em timeout. A primeira execução do CI
+teve falha de prontidão no contêiner. Revalidar workflow e documentar em PR dependente.

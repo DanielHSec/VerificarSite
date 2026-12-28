@@ -1,5 +1,6 @@
 """Deterministic policy. Never subtract points for hygiene or missing data."""
 
+import unicodedata
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -432,6 +433,15 @@ class Finding:
 def finding(
     code: str, evidence: str | dict[str, str], state: str = "informativo"
 ) -> Finding:
+    # External DNS, TLS and HTTP strings also reach terminals and exported files.
+    values = bi(evidence, evidence) if isinstance(evidence, str) else evidence
+    safe = {
+        lang: "".join(
+            char if unicodedata.category(char) not in ("Cc", "Cf", "Cs") else " "
+            for char in text
+        )
+        for lang, text in values.items()
+    }
     r = RULES[code]
     weight = r.weight if state == "sinal" else 0
     severity = (
@@ -450,7 +460,7 @@ def finding(
         severity,
         weight,
         r.title,
-        bi(evidence, evidence) if isinstance(evidence, str) else evidence,
+        safe,
         r.explanation,
         r.recommendation,
         r.reference,

@@ -10,19 +10,20 @@ PAGE_CHECKS = (*http.CODES, *content.CODES, "security")
 
 
 async def visit(
-    url: str, chain: list[Page], answers: dict[str, list[str]]
+    url: str, chain: list[Page], answers: dict[str, list[str]], completed: list[Finding]
 ) -> list[Finding]:
     try:
         page = await fetch(url, chain, answers=answers)
     except Failure as exc:
         detail = str(exc.args[1]) if len(exc.args) > 1 else ""
         return [failed(code, exc.args[0], detail) for code in PAGE_CHECKS]
-    out = http.inspect(page) + content.inspect(page)
+    completed.extend(http.inspect(page))
+    completed.extend(content.inspect(page))
     if page.target.scheme == "https":
-        out.append(await http.security(page.target.origin))
+        completed.append(await http.security(page.target.origin))
     else:
-        out.append(failed("security", "blocked"))
-    return out
+        completed.append(failed("security", "blocked"))
+    return completed
 
 
 async def analyze(raw: str) -> dict[str, Any]:
@@ -40,7 +41,8 @@ async def analyze(raw: str) -> dict[str, Any]:
             jobs["registration"] = asyncio.create_task(registry.registration(t.domain))
             if reputation.enabled():
                 jobs["reputation"] = asyncio.create_task(reputation.lookup(t.domain))
-        site = asyncio.create_task(visit(t.url, chain, answers))
+        completed: list[Finding] = []
+        site = asyncio.create_task(visit(t.url, chain, answers, completed))
         _, pending = await asyncio.wait([*jobs.values(), site], timeout=TOTAL)
         for task in pending:
             task.cancel()
@@ -56,11 +58,12 @@ async def analyze(raw: str) -> dict[str, Any]:
             failed(k, "timeout") if v in pending else v.result()
             for k, v in jobs.items()
         )
-        items.extend(
-            [failed(k, "timeout") for k in PAGE_CHECKS]
-            if site in pending
-            else site.result()
-        )
+        if site in pending:
+            done = {f.id for f in completed}
+            items.extend(completed)
+            items.extend(failed(k, "timeout") for k in PAGE_CHECKS if k not in done)
+        else:
+            items.extend(site.result())
         seen = {f.id for f in items if f.weight}
         items.extend(f for f in http.redirects(chain) if f.id not in seen)
     return report(
