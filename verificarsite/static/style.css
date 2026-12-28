@@ -62,7 +62,7 @@ a {
   text-underline-offset: 0.25em;
 }
 button,
-input {
+textarea {
   font: inherit;
   background: none;
   color: inherit;
@@ -204,16 +204,16 @@ label {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
 }
-input {
+textarea {
   flex: 1;
   min-width: 0;
   padding-block: 13px;
   font-size: 18px;
 }
-input:focus-visible {
+textarea:focus-visible {
   outline: none;
 }
-input::placeholder {
+textarea::placeholder {
   color: var(--muted);
   opacity: 0.92;
 }
@@ -501,7 +501,7 @@ details a,
     margin-left: 6px;
     width: 20px;
   }
-  input {
+  textarea {
     font-size: 16px;
     padding-block: 10px;
   }
@@ -549,8 +549,7 @@ details a,
 @media (prefers-reduced-motion: no-preference) {
   button,
   a {
-    transition:
-      filter 0.15s ease;
+    transition: filter 0.15s ease;
   }
 }
 @media print {
@@ -590,4 +589,59 @@ details a,
   h3 {
     break-after: avoid;
   }
+}
+
+textarea {
+  resize: vertical;
+  max-height: 220px;
+  line-height: 1.6;
+}
+.switches {
+  display: flex;
+  align-items: center;
+  gap: 8px 15px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.switches label {
+  margin: 0;
+}
+select {
+  font: inherit;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  color: var(--ink);
+  padding: 9px;
+  min-height: 44px;
+  max-width: 100%;
+}
+#detected {
+  color: var(--accent);
+  font-size: 14px;
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.pick {
+  color: var(--accent);
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  unicode-bidi: isolate;
+}
+.fact {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.fact span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
 }

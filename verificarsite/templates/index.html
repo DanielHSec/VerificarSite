@@ -10,6 +10,7 @@
     />
     <title>VerificarSite</title>
     <link rel="stylesheet" href="static/style.css" />
+    <script defer src="static/readers.js"></script>
     <script defer src="static/app.js"></script>
   </head>
   <body>
@@ -131,26 +132,29 @@
             </g>
           </svg>
         </div>
-        <form id="analyze">
-          <label for="url" data-t="label">Endereço do site</label>
+        <div id="analyze">
+<div class="switches">
+<label for="kind" data-t="kind"></label>
+<select id="kind"><option value="auto" data-t="auto"></option><option value="url" data-t="link"></option><option value="message" data-t="message"></option></select>
+<span id="detected" role="status"></span>
+</div>
+          <label for="url" class="sr" data-t="label">Endereço do site</label>
           <div class="field">
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"
               />
             </svg>
-            <input
-              type="text"
+            <textarea rows="1"
               id="url"
-              inputmode="url"
-              maxlength="2048"
+              
+              
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
               required
               aria-describedby="privacy error"
-              placeholder="Cole ou digite o link aqui"
-            />
+              placeholder="Cole ou digite o link aqui"></textarea>
             <button class="primary" id="submit">
               <span data-t="go">Analisar link</span
               ><span aria-hidden="true">→</span>
@@ -166,7 +170,7 @@
               <span data-t="privacy"></span> <strong id="provider"></strong>
             </p>
           </div>
-        </form>
+        </div>
         <section class="examples">
           <div class="line">
             <h2 data-t="try">Experimente um exemplo</h2>
