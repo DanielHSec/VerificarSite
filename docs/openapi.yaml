@@ -43,6 +43,44 @@ paths:
           $ref: "#/components/responses/Error"
         "500":
           $ref: "#/components/responses/Error"
+  /api/v1/marca:
+    post:
+      operationId: watchBrand
+      summary: Consulta NS de até três variações de domínio próprio. Aceita no máximo 20 pedidos por minuto e 3 análises simultâneas por processo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [url, owner]
+              properties:
+                owner: {const: true}
+                url:
+                  type: string
+                  minLength: 1
+                  maxLength: 253
+                  examples: [minhaloja.test]
+      responses:
+        "200":
+          description: Relatório bilíngue, inclusive quando as verificações são parciais.
+          content:
+            application/json:
+              schema:
+                $ref: "./report-v1.schema.json"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "413":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
 components:
   responses:
     Error:

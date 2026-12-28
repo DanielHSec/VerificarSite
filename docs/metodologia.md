@@ -76,6 +76,7 @@ Atualize com `python -m scripts.methodology`.
 | `SPF` | dns | 0 | Política de envio de e-mail. | [Fonte](https://www.rfc-editor.org/rfc/rfc7208) |
 | `DMARC` | dns | 0 | Política de autenticação de mensagens. | [Fonte](https://www.rfc-editor.org/rfc/rfc7489) |
 | `DNSSEC` | dns | 0 | Registro DS observado. Não valida a cadeia. | [Fonte](https://www.rfc-editor.org/rfc/rfc4034) |
+| `similar` | dns | 0 | Somente a presença de servidores de nomes é observada. | [Fonte](https://www.rfc-editor.org/rfc/rfc1035) |
 | `abuse` | registry | 0 | Endereço declarado para denúncias. Confirme no registro antes de enviar. | [Fonte](https://www.rfc-editor.org/rfc/rfc9083.html) |
 | `certificate` | http | 25 | O TLS não confirmou a identidade do destino. Confira o relógio e a rede antes de atribuir a causa ao site. | [Fonte](https://www.rfc-editor.org/rfc/rfc9525) |
 | `body` | http | 0 | O trecho recebido pode omitir formulários ou outros sinais. | [Fonte](https://www.rfc-editor.org/rfc/rfc9110) |

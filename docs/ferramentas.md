@@ -40,3 +40,9 @@ On alerts such as nubank-pix.test, open Prepare a report. Verify the reported ab
 Vinte situações inteiramente fictícias. Decida, leia a justificativa e avance. Por exemplo, alguém pede o código de acesso por telefone. Interrompa a ligação. Cada acerto vale um ponto. Não há campo de entrada livre nem envio. Sair antes do fim descarta o progresso.
 
 Decide on 20 fictional cases, such as a caller requesting your login code. Hang up. Feedback follows each choice. Each correct answer earns one point. Copy the final score manually. Exiting discards progress.
+
+## Minha marca / My brand
+
+Somente para domínio próprio registrável ASCII, até 253 caracteres, primeiro rótulo de 4 a 60 caracteres. Na instalação local escolha Minha marca ou use `verificarsite --marca-propria minhaloja.test`. O exemplo reservado não consulta DNS. Até três consultas NS em série separadas por um segundo. Não há conexão com os sites. Veja os registros nas evidências técnicas. Inconclusivo por definição.
+
+For your own registrable domain only, up to 253 ASCII characters with a 4–60 character first label. Local only. Three NS checks at most, one second apart. Reserved samples are never queried. DNS alone cannot establish registration, availability or fraud.

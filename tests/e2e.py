@@ -119,6 +119,7 @@ def test_static_only(browser, tmp_path):
         origin = f"http://127.0.0.1:{srv.server_port}/"
         page.goto(origin)
         assert page.locator("form,input:not([type=file])").count() == 0
+        assert not page.locator("option[value=similar]").count()
         for i, level in enumerate(["high", "attention", "clear"]):
             page.click(f'[data-demo="{i}"]')
             page.wait_for_selector(f'#result[data-level="{level}"]', timeout=3000)
@@ -317,4 +318,15 @@ def test_quiz(browser, server):
     assert "/20" in page.input_value("#points")
     page.click("#quit")
     assert page.locator("#url").is_visible()
+    page.close()
+
+
+def test_own_brand(browser, server):
+    page = browser.new_page()
+    page.goto(server)
+    page.select_option("#kind", "similar")
+    page.fill("#url", "minhaloja.test")
+    page.click("#submit")
+    page.wait_for_selector("#result h1", timeout=3000)
+    assert "reservado" in page.inner_text("#result")
     page.close()
