@@ -15,3 +15,6 @@ Próximo passo é integrar o motor às interfaces.
 
 Motor comum, API, CLI e primeira tela testados em Chromium local.
 Continuar com regras e demonstrações.
+
+88 testes passaram. Casos sintéticos e gerador de demos prontos.
+Continuar com interface, CI, documentação e revisão.

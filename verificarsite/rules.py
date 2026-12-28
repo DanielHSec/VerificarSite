@@ -147,6 +147,239 @@ for kind in ("A", "AAAA"):
         DNS,
     )
 
+RULES.update(
+    {
+        "ip": Rule(
+            "url",
+            15,
+            bi("IP no endereço", "IP address in URL"),
+            bi(
+                "Sem um nome, fica mais difícil conferir a organização.",
+                "Without a name, verifying the organization is harder.",
+            ),
+            CHECK,
+            URL,
+        ),
+        "short": Rule(
+            "url",
+            15,
+            bi("Link encurtado", "Shortened link"),
+            bi(
+                "Um encurtador esconde o destino na mensagem.",
+                "A shortener conceals the destination in the message.",
+            ),
+            CHECK,
+            HTTP,
+        ),
+        "encoded": Rule(
+            "url",
+            10,
+            bi("Codificação excessiva", "Excessive encoding"),
+            bi(
+                "Sequências repetidas podem dificultar a leitura do caminho.",
+                "Repeated escapes can obscure the path.",
+            ),
+            CHECK,
+            URL,
+        ),
+        "mixed": Rule(
+            "url",
+            25,
+            bi("Alfabetos misturados", "Mixed scripts"),
+            bi(
+                "Letras de alfabetos diferentes podem ter a mesma aparência.",
+                "Letters from different scripts can look alike.",
+            ),
+            OFFICIAL,
+            IDN,
+        ),
+        "homograph": Rule(
+            "url",
+            65,
+            bi("Letras parecidas com as de uma marca", "Lookalike brand characters"),
+            bi(
+                "O nome imita uma marca com caracteres visualmente semelhantes.",
+                "Visually similar characters imitate a brand.",
+            ),
+            OFFICIAL,
+            IDN,
+        ),
+        "typo": Rule(
+            "url",
+            40,
+            bi("Grafia próxima à de uma marca", "Near match to a brand"),
+            bi(
+                "O nome difere de uma marca por uma edição ou troca de posição.",
+                "The name is one edit or transposition away from a brand.",
+            ),
+            OFFICIAL,
+            BRAND,
+        ),
+        "brand": Rule(
+            "url",
+            40,
+            bi("Marca fora do domínio conhecido", "Brand outside its known domain"),
+            bi(
+                "Qualquer pessoa pode incluir uma marca no próprio endereço. A lista de domínios oficiais é limitada.",
+                "Anyone can place a brand in an address. The official domain list is limited.",
+            ),
+            OFFICIAL,
+            BRAND,
+        ),
+        "lure": Rule(
+            "url",
+            25,
+            bi("Marca associada a uma solicitação", "Brand paired with a request"),
+            bi(
+                "O endereço usa uma marca não confirmada junto a um termo de pagamento, acesso ou entrega.",
+                "An unverified brand appears with a payment, sign-in or delivery term.",
+            ),
+            STOP,
+            BRAND,
+        ),
+        "changed": Rule(
+            "http",
+            10,
+            bi("Mudança de domínio", "Domain change"),
+            bi(
+                "O domínio registrável mudou. Isso também ocorre em logins legítimos.",
+                "The registrable domain changed. Legitimate sign-ins can do this too.",
+            ),
+            CHECK,
+            HTTP,
+        ),
+        "downgrade": Rule(
+            "http",
+            25,
+            bi("Queda para HTTP", "Downgrade to HTTP"),
+            bi(
+                "A conexão seguinte perdeu a proteção do HTTPS.",
+                "The next connection lost HTTPS protection.",
+            ),
+            STOP,
+            HTTP,
+        ),
+        "sensitive": Rule(
+            "content",
+            65,
+            bi("Destino do formulário sensível", "Sensitive form destination"),
+            bi(
+                "Senha ou cartão pode ser enviado por HTTP ou para outro domínio. Provedores de pagamento também podem ser externos.",
+                "Passwords or card data may travel over HTTP or to a different domain. Payment providers can also be external.",
+            ),
+            STOP,
+            HTML,
+        ),
+        "hidden": Rule(
+            "content",
+            10,
+            bi("Iframe oculto", "Hidden iframe"),
+            bi(
+                "Uma página invisível pode carregar conteúdo adicional, inclusive serviços legítimos.",
+                "An invisible frame may load additional content, including legitimate services.",
+            ),
+            CHECK,
+            HTML,
+        ),
+        "title": Rule(
+            "content",
+            20,
+            bi("Marca no título", "Brand in page title"),
+            bi(
+                "O título cita uma marca fora da lista de endereços reconhecidos. Pode ser uma notícia.",
+                "The title mentions a brand outside its recognized addresses. It could be a news story.",
+            ),
+            OFFICIAL,
+            BRAND,
+        ),
+        "security": Rule(
+            "hygiene",
+            0,
+            bi("Contato de segurança", "Security contact"),
+            bi(
+                "O arquivo security.txt pode indicar onde comunicar falhas.",
+                "A security.txt file can indicate where to report issues.",
+            ),
+            TECH,
+            "https://www.rfc-editor.org/rfc/rfc9116",
+        ),
+        "reputation": Rule(
+            "reputation",
+            45,
+            bi("Reputação no VirusTotal", "VirusTotal reputation"),
+            bi(
+                "As detecções vêm de terceiros. A ausência delas não garante legitimidade.",
+                "Third-party detections are not conclusive. Their absence does not establish legitimacy.",
+            ),
+            CHECK,
+            VT,
+        ),
+    }
+)
+for key, header, pt, en in [
+    (
+        "csp",
+        "Content-Security-Policy",
+        "Restringe recursos da página.",
+        "Restricts page resources.",
+    ),
+    (
+        "framing",
+        "Framing",
+        "Pode limitar a inclusão em outras páginas.",
+        "Can limit embedding on other pages.",
+    ),
+    (
+        "nosniff",
+        "X-Content-Type-Options",
+        "nosniff restringe a interpretação de tipos.",
+        "nosniff restricts content type guessing.",
+    ),
+    (
+        "referrer",
+        "Referrer-Policy",
+        "Controla o envio da origem ao navegar.",
+        "Controls referrer information when navigating.",
+    ),
+    (
+        "cookies",
+        "Cookies",
+        "Contagem de atributos, sem nomes ou valores.",
+        "Counts of attributes without names or values.",
+    ),
+]:
+    RULES[key] = Rule("hygiene", 0, bi(header, header), bi(pt, en), TECH, HEADERS)
+for key, pt, en, rfc in [
+    ("NS", "Servidores de nomes.", "Name servers.", 1035),
+    ("MX", "Servidores de e-mail.", "Mail exchangers.", 1035),
+    (
+        "CAA",
+        "Autoridades certificadoras indicadas.",
+        "Listed certificate authorities.",
+        8659,
+    ),
+    ("SPF", "Política de envio de e-mail.", "Mail sender policy.", 7208),
+    (
+        "DMARC",
+        "Política de autenticação de mensagens.",
+        "Message authentication policy.",
+        7489,
+    ),
+    (
+        "DNSSEC",
+        "Registro DS observado. Não valida a cadeia.",
+        "Observed DS record. Does not validate the chain.",
+        4034,
+    ),
+]:
+    RULES[key] = Rule(
+        "dns",
+        0,
+        bi(key, key),
+        bi(pt, en),
+        TECH,
+        f"https://www.rfc-editor.org/rfc/rfc{rfc}",
+    )
 ERRORS = {
     "blocked": bi(
         "A política de rede impediu o acesso.", "Network policy blocked access."

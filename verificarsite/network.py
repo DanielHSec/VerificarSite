@@ -45,6 +45,10 @@ async def query(name: str, kind: str) -> list[str]:
                 name + ".", kind, search=False, lifetime=2.5
             )
             return [rr.to_text() for rr in answer]
+    except dns.resolver.NXDOMAIN:
+        if kind not in ("A", "AAAA"):
+            return []
+        raise Failure("dns") from None
     except dns.resolver.NoAnswer:
         return []
     except (TimeoutError, dns.exception.Timeout):
@@ -53,7 +57,9 @@ async def query(name: str, kind: str) -> list[str]:
         raise Failure("dns") from None
 
 
-async def resolve(target: Target) -> list[str]:
+async def resolve(
+    target: Target, answers: dict[str, list[str]] | None = None
+) -> list[str]:
     if target.literal:
         return [public_ip(target.host)]
     # An incomplete address family is not permission to fall back to the other.
@@ -71,6 +77,10 @@ async def resolve(target: Target) -> list[str]:
                 raise Failure("blocked") from None
     if not addresses:
         raise Failure("dns")
+    if answers is not None:
+        for kind, records in zip(("A", "AAAA"), results):
+            if isinstance(records, list):
+                answers[kind] = records
     return addresses
 
 
@@ -195,7 +205,12 @@ async def exchange(target: Target, ip: str, key: str = "") -> Page:
 
 
 async def fetch(
-    raw: str, chain: list[Page] | None = None, *, follow: bool = True, key: str = ""
+    raw: str,
+    chain: list[Page] | None = None,
+    *,
+    follow: bool = True,
+    key: str = "",
+    answers: dict[str, list[str]] | None = None,
 ) -> Page:
     try:
         async with asyncio.timeout(TOTAL):
@@ -203,7 +218,7 @@ async def fetch(
                 target = checked(raw)
                 if key and (follow or target.origin != VT):
                     raise Failure("blocked")
-                ips = await resolve(target)
+                ips = await resolve(target, answers if hop == 0 else None)
                 async with asyncio.timeout(OPERATION):
                     page = await exchange(target, ips[0], key)
                 if chain is not None:

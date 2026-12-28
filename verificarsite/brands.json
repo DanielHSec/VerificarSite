@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sources": {
+    "nubank": ["https://nubank.com.br/"],
+    "itau": ["https://www.itau.com.br/"],
+    "bradesco": ["https://banco.bradesco/", "https://www.bradesco.com.br/"],
+    "santander": ["https://www.santander.com.br/"],
+    "caixa": ["https://www.caixa.gov.br/"],
+    "bancodobrasil": ["https://www.bb.com.br/"],
+    "correios": ["https://www.correios.com.br/"],
+    "govbr": ["https://www.gov.br/"],
+    "mercadolivre": ["https://www.mercadolivre.com.br/"],
+    "mercadopago": ["https://www.mercadopago.com.br/"],
+    "magalu": ["https://www.magazineluiza.com.br/", "https://www.magalu.com/"],
+    "amazon": ["https://www.amazon.com.br/", "https://www.amazon.com/"],
+    "apple": ["https://www.apple.com/", "https://www.icloud.com/"],
+    "paypal": ["https://www.paypal.com/"],
+    "google": ["https://www.google.com/", "https://www.google.com.br/"],
+    "microsoft": ["https://www.microsoft.com/", "https://microsoftonline.com/", "https://www.live.com/"]
+  }
+}

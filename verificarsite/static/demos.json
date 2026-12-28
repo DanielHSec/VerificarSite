@@ -1,0 +1,1875 @@
+[
+  {
+    "schema_version": "1.0",
+    "demo": true,
+    "host": "nubank.pix-confirmacao.test",
+    "domain": "pix-confirmacao.test",
+    "verdict": "high",
+    "label": {
+      "pt": "Risco alto",
+      "en": "High risk"
+    },
+    "action": {
+      "pt": "Não envie dados nem faça pagamentos por este link.",
+      "en": "Do not submit information or pay through this link."
+    },
+    "score": 180,
+    "coverage": {
+      "completed": 26,
+      "total": 26,
+      "failed": []
+    },
+    "chain": [
+      {
+        "origin": "https://nubank.pix-confirmacao.test",
+        "status": 302,
+        "domain": "pix-confirmacao.test"
+      },
+      {
+        "origin": "https://acesso-pix.test",
+        "status": 200,
+        "domain": "acesso-pix.test"
+      }
+    ],
+    "findings": [
+      {
+        "id": "idn",
+        "category": "url",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Nome internacionalizado",
+          "en": "Internationalized name"
+        },
+        "evidence": {
+          "pt": "nubank.pix-confirmacao.test",
+          "en": "nubank.pix-confirmacao.test"
+        },
+        "explanation": {
+          "pt": "A forma ASCII revela o punycode. Acentos também o utilizam.",
+          "en": "The ASCII form reveals punycode. Accented letters use it too."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.unicode.org/reports/tr39/"
+      },
+      {
+        "id": "brand",
+        "category": "url",
+        "state": "sinal",
+        "severity": "medium",
+        "weight": 40,
+        "title": {
+          "pt": "Marca fora do domínio conhecido",
+          "en": "Brand outside its known domain"
+        },
+        "evidence": {
+          "pt": "nubank.pix-confirmacao.test ≠ nubank.com.br",
+          "en": "nubank.pix-confirmacao.test ≠ nubank.com.br"
+        },
+        "explanation": {
+          "pt": "Qualquer pessoa pode incluir uma marca no próprio endereço. A lista de domínios oficiais é limitada.",
+          "en": "Anyone can place a brand in an address. The official domain list is limited."
+        },
+        "recommendation": {
+          "pt": "Abra o aplicativo oficial ou digite o endereço que já conhece.",
+          "en": "Open the official app or type a known address."
+        },
+        "reference": "https://publicsuffix.org/list/"
+      },
+      {
+        "id": "lure",
+        "category": "url",
+        "state": "sinal",
+        "severity": "medium",
+        "weight": 25,
+        "title": {
+          "pt": "Marca associada a uma solicitação",
+          "en": "Brand paired with a request"
+        },
+        "evidence": {
+          "pt": "nubank + pix",
+          "en": "nubank + pix"
+        },
+        "explanation": {
+          "pt": "O endereço usa uma marca não confirmada junto a um termo de pagamento, acesso ou entrega.",
+          "en": "An unverified brand appears with a payment, sign-in or delivery term."
+        },
+        "recommendation": {
+          "pt": "Não envie dados nem faça pagamentos por este link.",
+          "en": "Do not submit information or pay through this link."
+        },
+        "reference": "https://publicsuffix.org/list/"
+      },
+      {
+        "id": "A",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "A",
+          "en": "A"
+        },
+        "evidence": {
+          "pt": "192.0.2.14",
+          "en": "192.0.2.14"
+        },
+        "explanation": {
+          "pt": "Endereços publicados no DNS.",
+          "en": "Addresses published in DNS."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "AAAA",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "AAAA",
+          "en": "AAAA"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Endereços publicados no DNS.",
+          "en": "Addresses published in DNS."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "NS",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "NS",
+          "en": "NS"
+        },
+        "evidence": {
+          "pt": "ns1.demo.test.",
+          "en": "ns1.demo.test."
+        },
+        "explanation": {
+          "pt": "Servidores de nomes.",
+          "en": "Name servers."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "MX",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "MX",
+          "en": "MX"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Servidores de e-mail.",
+          "en": "Mail exchangers."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "CAA",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "CAA",
+          "en": "CAA"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Autoridades certificadoras indicadas.",
+          "en": "Listed certificate authorities."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc8659"
+      },
+      {
+        "id": "SPF",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "SPF",
+          "en": "SPF"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Política de envio de e-mail.",
+          "en": "Mail sender policy."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc7208"
+      },
+      {
+        "id": "DMARC",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "DMARC",
+          "en": "DMARC"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Política de autenticação de mensagens.",
+          "en": "Message authentication policy."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc7489"
+      },
+      {
+        "id": "DNSSEC",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "DNSSEC",
+          "en": "DNSSEC"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Registro DS observado. Não valida a cadeia.",
+          "en": "Observed DS record. Does not validate the chain."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc4034"
+      },
+      {
+        "id": "registration",
+        "category": "registry",
+        "state": "sinal",
+        "severity": "medium",
+        "weight": 20,
+        "title": {
+          "pt": "Idade do domínio",
+          "en": "Domain age"
+        },
+        "evidence": {
+          "pt": "4 dias",
+          "en": "4 days"
+        },
+        "explanation": {
+          "pt": "Menos de 30 dias sugere pouco histórico. Empresas novas também se enquadram.",
+          "en": "Under 30 days means little history. New businesses qualify too."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.registro.br/rdap/"
+      },
+      {
+        "id": "route",
+        "category": "http",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Resposta do destino",
+          "en": "Destination response"
+        },
+        "evidence": {
+          "pt": "200",
+          "en": "200"
+        },
+        "explanation": {
+          "pt": "Cada redirecionamento pode levar a outro operador.",
+          "en": "Each redirect may lead to another operator."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9110"
+      },
+      {
+        "id": "tls",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Certificado e conexão TLS",
+          "en": "Certificate and TLS connection"
+        },
+        "evidence": {
+          "pt": "TLSv1.3 · Demo CA · acesso-pix.test · 2026-01-01 GMT – 2027-01-01 GMT",
+          "en": "TLSv1.3 · Demo CA · acesso-pix.test · 2026-01-01 GMT – 2027-01-01 GMT"
+        },
+        "explanation": {
+          "pt": "Quando disponível, veja protocolo, emissor, nomes e intervalo de validade em GMT.",
+          "en": "When available, see protocol, issuer, names and validity period in GMT."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9525"
+      },
+      {
+        "id": "hsts",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "HSTS",
+          "en": "HSTS"
+        },
+        "evidence": {
+          "pt": "max-age=31536000",
+          "en": "max-age=31536000"
+        },
+        "explanation": {
+          "pt": "Uma política ativa pede ao navegador que prefira HTTPS.",
+          "en": "An active policy directs browsers to use HTTPS."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "csp",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Content-Security-Policy",
+          "en": "Content-Security-Policy"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Restringe recursos da página.",
+          "en": "Restricts page resources."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "nosniff",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "X-Content-Type-Options",
+          "en": "X-Content-Type-Options"
+        },
+        "evidence": {
+          "pt": "nosniff",
+          "en": "nosniff"
+        },
+        "explanation": {
+          "pt": "nosniff restringe a interpretação de tipos.",
+          "en": "nosniff restricts content type guessing."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "referrer",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Referrer-Policy",
+          "en": "Referrer-Policy"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Controla o envio da origem ao navegar.",
+          "en": "Controls referrer information when navigating."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "framing",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Framing",
+          "en": "Framing"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Pode limitar a inclusão em outras páginas.",
+          "en": "Can limit embedding on other pages."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "cookies",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Cookies",
+          "en": "Cookies"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Contagem de atributos, sem nomes ou valores.",
+          "en": "Counts of attributes without names or values."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "refresh",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Redirecionamento no HTML",
+          "en": "HTML redirect"
+        },
+        "evidence": {
+          "pt": "Não observado no HTML.",
+          "en": "Not observed in HTML."
+        },
+        "explanation": {
+          "pt": "A página pode mudar de destino depois de abrir.",
+          "en": "The page may navigate after opening."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://html.spec.whatwg.org/multipage/forms.html"
+      },
+      {
+        "id": "hidden",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Iframe oculto",
+          "en": "Hidden iframe"
+        },
+        "evidence": {
+          "pt": "Não observado no HTML.",
+          "en": "Not observed in HTML."
+        },
+        "explanation": {
+          "pt": "Uma página invisível pode carregar conteúdo adicional, inclusive serviços legítimos.",
+          "en": "An invisible frame may load additional content, including legitimate services."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://html.spec.whatwg.org/multipage/forms.html"
+      },
+      {
+        "id": "title",
+        "category": "content",
+        "state": "sinal",
+        "severity": "medium",
+        "weight": 20,
+        "title": {
+          "pt": "Marca no título",
+          "en": "Brand in page title"
+        },
+        "evidence": {
+          "pt": "nubank · acesso-pix.test",
+          "en": "nubank · acesso-pix.test"
+        },
+        "explanation": {
+          "pt": "O título cita uma marca fora da lista de endereços reconhecidos. Pode ser uma notícia.",
+          "en": "The title mentions a brand outside its recognized addresses. It could be a news story."
+        },
+        "recommendation": {
+          "pt": "Abra o aplicativo oficial ou digite o endereço que já conhece.",
+          "en": "Open the official app or type a known address."
+        },
+        "reference": "https://publicsuffix.org/list/"
+      },
+      {
+        "id": "sensitive",
+        "category": "content",
+        "state": "sinal",
+        "severity": "high",
+        "weight": 65,
+        "title": {
+          "pt": "Destino do formulário sensível",
+          "en": "Sensitive form destination"
+        },
+        "evidence": {
+          "pt": "acesso-pix.test → https://coleta.test",
+          "en": "acesso-pix.test → https://coleta.test"
+        },
+        "explanation": {
+          "pt": "Senha ou cartão pode ser enviado por HTTP ou para outro domínio. Provedores de pagamento também podem ser externos.",
+          "en": "Passwords or card data may travel over HTTP or to a different domain. Payment providers can also be external."
+        },
+        "recommendation": {
+          "pt": "Não envie dados nem faça pagamentos por este link.",
+          "en": "Do not submit information or pay through this link."
+        },
+        "reference": "https://html.spec.whatwg.org/multipage/forms.html"
+      },
+      {
+        "id": "security",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Contato de segurança",
+          "en": "Security contact"
+        },
+        "evidence": {
+          "pt": "HTTP 404",
+          "en": "HTTP 404"
+        },
+        "explanation": {
+          "pt": "O arquivo security.txt pode indicar onde comunicar falhas.",
+          "en": "A security.txt file can indicate where to report issues."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9116"
+      },
+      {
+        "id": "changed",
+        "category": "http",
+        "state": "sinal",
+        "severity": "low",
+        "weight": 10,
+        "title": {
+          "pt": "Mudança de domínio",
+          "en": "Domain change"
+        },
+        "evidence": {
+          "pt": "pix-confirmacao.test → acesso-pix.test",
+          "en": "pix-confirmacao.test → acesso-pix.test"
+        },
+        "explanation": {
+          "pt": "O domínio registrável mudou. Isso também ocorre em logins legítimos.",
+          "en": "The registrable domain changed. Legitimate sign-ins can do this too."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9110"
+      }
+    ]
+  },
+  {
+    "schema_version": "1.0",
+    "demo": true,
+    "host": "portal.correios-envio.test",
+    "domain": "correios-envio.test",
+    "verdict": "attention",
+    "label": {
+      "pt": "Atenção",
+      "en": "Caution"
+    },
+    "action": {
+      "pt": "Abra o aplicativo oficial ou digite o endereço que já conhece.",
+      "en": "Open the official app or type a known address."
+    },
+    "score": 40,
+    "coverage": {
+      "completed": 23,
+      "total": 24,
+      "failed": [
+        "registration"
+      ]
+    },
+    "chain": [
+      {
+        "origin": "https://portal.correios-envio.test",
+        "status": 200,
+        "domain": "correios-envio.test"
+      }
+    ],
+    "findings": [
+      {
+        "id": "idn",
+        "category": "url",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Nome internacionalizado",
+          "en": "Internationalized name"
+        },
+        "evidence": {
+          "pt": "portal.correios-envio.test",
+          "en": "portal.correios-envio.test"
+        },
+        "explanation": {
+          "pt": "A forma ASCII revela o punycode. Acentos também o utilizam.",
+          "en": "The ASCII form reveals punycode. Accented letters use it too."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.unicode.org/reports/tr39/"
+      },
+      {
+        "id": "brand",
+        "category": "url",
+        "state": "sinal",
+        "severity": "medium",
+        "weight": 40,
+        "title": {
+          "pt": "Marca fora do domínio conhecido",
+          "en": "Brand outside its known domain"
+        },
+        "evidence": {
+          "pt": "portal.correios-envio.test ≠ correios.com.br",
+          "en": "portal.correios-envio.test ≠ correios.com.br"
+        },
+        "explanation": {
+          "pt": "Qualquer pessoa pode incluir uma marca no próprio endereço. A lista de domínios oficiais é limitada.",
+          "en": "Anyone can place a brand in an address. The official domain list is limited."
+        },
+        "recommendation": {
+          "pt": "Abra o aplicativo oficial ou digite o endereço que já conhece.",
+          "en": "Open the official app or type a known address."
+        },
+        "reference": "https://publicsuffix.org/list/"
+      },
+      {
+        "id": "A",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "A",
+          "en": "A"
+        },
+        "evidence": {
+          "pt": "192.0.2.14",
+          "en": "192.0.2.14"
+        },
+        "explanation": {
+          "pt": "Endereços publicados no DNS.",
+          "en": "Addresses published in DNS."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "AAAA",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "AAAA",
+          "en": "AAAA"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Endereços publicados no DNS.",
+          "en": "Addresses published in DNS."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "NS",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "NS",
+          "en": "NS"
+        },
+        "evidence": {
+          "pt": "ns1.demo.test.",
+          "en": "ns1.demo.test."
+        },
+        "explanation": {
+          "pt": "Servidores de nomes.",
+          "en": "Name servers."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "MX",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "MX",
+          "en": "MX"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Servidores de e-mail.",
+          "en": "Mail exchangers."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "CAA",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "CAA",
+          "en": "CAA"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Autoridades certificadoras indicadas.",
+          "en": "Listed certificate authorities."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc8659"
+      },
+      {
+        "id": "SPF",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "SPF",
+          "en": "SPF"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Política de envio de e-mail.",
+          "en": "Mail sender policy."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc7208"
+      },
+      {
+        "id": "DMARC",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "DMARC",
+          "en": "DMARC"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Política de autenticação de mensagens.",
+          "en": "Message authentication policy."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc7489"
+      },
+      {
+        "id": "DNSSEC",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "DNSSEC",
+          "en": "DNSSEC"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Registro DS observado. Não valida a cadeia.",
+          "en": "Observed DS record. Does not validate the chain."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc4034"
+      },
+      {
+        "id": "registration",
+        "category": "registry",
+        "state": "falhou",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Idade do domínio",
+          "en": "Domain age"
+        },
+        "evidence": {
+          "pt": "O prazo da consulta terminou.",
+          "en": "The request timed out."
+        },
+        "explanation": {
+          "pt": "Menos de 30 dias sugere pouco histórico. Empresas novas também se enquadram.",
+          "en": "Under 30 days means little history. New businesses qualify too."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.registro.br/rdap/"
+      },
+      {
+        "id": "route",
+        "category": "http",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Resposta do destino",
+          "en": "Destination response"
+        },
+        "evidence": {
+          "pt": "200",
+          "en": "200"
+        },
+        "explanation": {
+          "pt": "Cada redirecionamento pode levar a outro operador.",
+          "en": "Each redirect may lead to another operator."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9110"
+      },
+      {
+        "id": "tls",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Certificado e conexão TLS",
+          "en": "Certificate and TLS connection"
+        },
+        "evidence": {
+          "pt": "TLSv1.3 · Demo CA · portal.correios-envio.test · 2026-01-01 GMT – 2027-01-01 GMT",
+          "en": "TLSv1.3 · Demo CA · portal.correios-envio.test · 2026-01-01 GMT – 2027-01-01 GMT"
+        },
+        "explanation": {
+          "pt": "Quando disponível, veja protocolo, emissor, nomes e intervalo de validade em GMT.",
+          "en": "When available, see protocol, issuer, names and validity period in GMT."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9525"
+      },
+      {
+        "id": "hsts",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "HSTS",
+          "en": "HSTS"
+        },
+        "evidence": {
+          "pt": "max-age=31536000",
+          "en": "max-age=31536000"
+        },
+        "explanation": {
+          "pt": "Uma política ativa pede ao navegador que prefira HTTPS.",
+          "en": "An active policy directs browsers to use HTTPS."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "csp",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Content-Security-Policy",
+          "en": "Content-Security-Policy"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Restringe recursos da página.",
+          "en": "Restricts page resources."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "nosniff",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "X-Content-Type-Options",
+          "en": "X-Content-Type-Options"
+        },
+        "evidence": {
+          "pt": "nosniff",
+          "en": "nosniff"
+        },
+        "explanation": {
+          "pt": "nosniff restringe a interpretação de tipos.",
+          "en": "nosniff restricts content type guessing."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "referrer",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Referrer-Policy",
+          "en": "Referrer-Policy"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Controla o envio da origem ao navegar.",
+          "en": "Controls referrer information when navigating."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "framing",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Framing",
+          "en": "Framing"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Pode limitar a inclusão em outras páginas.",
+          "en": "Can limit embedding on other pages."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "cookies",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Cookies",
+          "en": "Cookies"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Contagem de atributos, sem nomes ou valores.",
+          "en": "Counts of attributes without names or values."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "refresh",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Redirecionamento no HTML",
+          "en": "HTML redirect"
+        },
+        "evidence": {
+          "pt": "Não observado no HTML.",
+          "en": "Not observed in HTML."
+        },
+        "explanation": {
+          "pt": "A página pode mudar de destino depois de abrir.",
+          "en": "The page may navigate after opening."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://html.spec.whatwg.org/multipage/forms.html"
+      },
+      {
+        "id": "hidden",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Iframe oculto",
+          "en": "Hidden iframe"
+        },
+        "evidence": {
+          "pt": "Não observado no HTML.",
+          "en": "Not observed in HTML."
+        },
+        "explanation": {
+          "pt": "Uma página invisível pode carregar conteúdo adicional, inclusive serviços legítimos.",
+          "en": "An invisible frame may load additional content, including legitimate services."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://html.spec.whatwg.org/multipage/forms.html"
+      },
+      {
+        "id": "title",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Marca no título",
+          "en": "Brand in page title"
+        },
+        "evidence": {
+          "pt": "Não observado no HTML.",
+          "en": "Not observed in HTML."
+        },
+        "explanation": {
+          "pt": "O título cita uma marca fora da lista de endereços reconhecidos. Pode ser uma notícia.",
+          "en": "The title mentions a brand outside its recognized addresses. It could be a news story."
+        },
+        "recommendation": {
+          "pt": "Abra o aplicativo oficial ou digite o endereço que já conhece.",
+          "en": "Open the official app or type a known address."
+        },
+        "reference": "https://publicsuffix.org/list/"
+      },
+      {
+        "id": "sensitive",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Destino do formulário sensível",
+          "en": "Sensitive form destination"
+        },
+        "evidence": {
+          "pt": "0 destinos sem desvio observado",
+          "en": "0 destinations without observed mismatch"
+        },
+        "explanation": {
+          "pt": "Senha ou cartão pode ser enviado por HTTP ou para outro domínio. Provedores de pagamento também podem ser externos.",
+          "en": "Passwords or card data may travel over HTTP or to a different domain. Payment providers can also be external."
+        },
+        "recommendation": {
+          "pt": "Não envie dados nem faça pagamentos por este link.",
+          "en": "Do not submit information or pay through this link."
+        },
+        "reference": "https://html.spec.whatwg.org/multipage/forms.html"
+      },
+      {
+        "id": "security",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Contato de segurança",
+          "en": "Security contact"
+        },
+        "evidence": {
+          "pt": "HTTP 404",
+          "en": "HTTP 404"
+        },
+        "explanation": {
+          "pt": "O arquivo security.txt pode indicar onde comunicar falhas.",
+          "en": "A security.txt file can indicate where to report issues."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9116"
+      }
+    ]
+  },
+  {
+    "schema_version": "1.0",
+    "demo": true,
+    "host": "biblioteca.test",
+    "domain": "biblioteca.test",
+    "verdict": "clear",
+    "label": {
+      "pt": "Nenhum sinal relevante encontrado",
+      "en": "No relevant signs found"
+    },
+    "action": {
+      "pt": "Confirme a origem por outro canal antes de continuar.",
+      "en": "Verify the sender independently before continuing."
+    },
+    "score": 0,
+    "coverage": {
+      "completed": 24,
+      "total": 24,
+      "failed": []
+    },
+    "chain": [
+      {
+        "origin": "https://biblioteca.test",
+        "status": 200,
+        "domain": "biblioteca.test"
+      }
+    ],
+    "findings": [
+      {
+        "id": "idn",
+        "category": "url",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Nome internacionalizado",
+          "en": "Internationalized name"
+        },
+        "evidence": {
+          "pt": "biblioteca.test",
+          "en": "biblioteca.test"
+        },
+        "explanation": {
+          "pt": "A forma ASCII revela o punycode. Acentos também o utilizam.",
+          "en": "The ASCII form reveals punycode. Accented letters use it too."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.unicode.org/reports/tr39/"
+      },
+      {
+        "id": "brand",
+        "category": "url",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Marca fora do domínio conhecido",
+          "en": "Brand outside its known domain"
+        },
+        "evidence": {
+          "pt": "biblioteca.test",
+          "en": "biblioteca.test"
+        },
+        "explanation": {
+          "pt": "Qualquer pessoa pode incluir uma marca no próprio endereço. A lista de domínios oficiais é limitada.",
+          "en": "Anyone can place a brand in an address. The official domain list is limited."
+        },
+        "recommendation": {
+          "pt": "Abra o aplicativo oficial ou digite o endereço que já conhece.",
+          "en": "Open the official app or type a known address."
+        },
+        "reference": "https://publicsuffix.org/list/"
+      },
+      {
+        "id": "A",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "A",
+          "en": "A"
+        },
+        "evidence": {
+          "pt": "192.0.2.14",
+          "en": "192.0.2.14"
+        },
+        "explanation": {
+          "pt": "Endereços publicados no DNS.",
+          "en": "Addresses published in DNS."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "AAAA",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "AAAA",
+          "en": "AAAA"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Endereços publicados no DNS.",
+          "en": "Addresses published in DNS."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "NS",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "NS",
+          "en": "NS"
+        },
+        "evidence": {
+          "pt": "ns1.demo.test.",
+          "en": "ns1.demo.test."
+        },
+        "explanation": {
+          "pt": "Servidores de nomes.",
+          "en": "Name servers."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "MX",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "MX",
+          "en": "MX"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Servidores de e-mail.",
+          "en": "Mail exchangers."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      {
+        "id": "CAA",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "CAA",
+          "en": "CAA"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Autoridades certificadoras indicadas.",
+          "en": "Listed certificate authorities."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc8659"
+      },
+      {
+        "id": "SPF",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "SPF",
+          "en": "SPF"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Política de envio de e-mail.",
+          "en": "Mail sender policy."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc7208"
+      },
+      {
+        "id": "DMARC",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "DMARC",
+          "en": "DMARC"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Política de autenticação de mensagens.",
+          "en": "Message authentication policy."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc7489"
+      },
+      {
+        "id": "DNSSEC",
+        "category": "dns",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "DNSSEC",
+          "en": "DNSSEC"
+        },
+        "evidence": {
+          "pt": "Sem registro.",
+          "en": "No record."
+        },
+        "explanation": {
+          "pt": "Registro DS observado. Não valida a cadeia.",
+          "en": "Observed DS record. Does not validate the chain."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc4034"
+      },
+      {
+        "id": "registration",
+        "category": "registry",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Idade do domínio",
+          "en": "Domain age"
+        },
+        "evidence": {
+          "pt": "3610 dias",
+          "en": "3610 days"
+        },
+        "explanation": {
+          "pt": "Menos de 30 dias sugere pouco histórico. Empresas novas também se enquadram.",
+          "en": "Under 30 days means little history. New businesses qualify too."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.registro.br/rdap/"
+      },
+      {
+        "id": "route",
+        "category": "http",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Resposta do destino",
+          "en": "Destination response"
+        },
+        "evidence": {
+          "pt": "200",
+          "en": "200"
+        },
+        "explanation": {
+          "pt": "Cada redirecionamento pode levar a outro operador.",
+          "en": "Each redirect may lead to another operator."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9110"
+      },
+      {
+        "id": "tls",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Certificado e conexão TLS",
+          "en": "Certificate and TLS connection"
+        },
+        "evidence": {
+          "pt": "TLSv1.3 · Demo CA · biblioteca.test · 2026-01-01 GMT – 2027-01-01 GMT",
+          "en": "TLSv1.3 · Demo CA · biblioteca.test · 2026-01-01 GMT – 2027-01-01 GMT"
+        },
+        "explanation": {
+          "pt": "Quando disponível, veja protocolo, emissor, nomes e intervalo de validade em GMT.",
+          "en": "When available, see protocol, issuer, names and validity period in GMT."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9525"
+      },
+      {
+        "id": "hsts",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "HSTS",
+          "en": "HSTS"
+        },
+        "evidence": {
+          "pt": "max-age=31536000",
+          "en": "max-age=31536000"
+        },
+        "explanation": {
+          "pt": "Uma política ativa pede ao navegador que prefira HTTPS.",
+          "en": "An active policy directs browsers to use HTTPS."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "csp",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Content-Security-Policy",
+          "en": "Content-Security-Policy"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Restringe recursos da página.",
+          "en": "Restricts page resources."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "nosniff",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "X-Content-Type-Options",
+          "en": "X-Content-Type-Options"
+        },
+        "evidence": {
+          "pt": "nosniff",
+          "en": "nosniff"
+        },
+        "explanation": {
+          "pt": "nosniff restringe a interpretação de tipos.",
+          "en": "nosniff restricts content type guessing."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "referrer",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Referrer-Policy",
+          "en": "Referrer-Policy"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Controla o envio da origem ao navegar.",
+          "en": "Controls referrer information when navigating."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "framing",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Framing",
+          "en": "Framing"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Pode limitar a inclusão em outras páginas.",
+          "en": "Can limit embedding on other pages."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "cookies",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Cookies",
+          "en": "Cookies"
+        },
+        "evidence": {
+          "pt": "Ausente",
+          "en": "Absent"
+        },
+        "explanation": {
+          "pt": "Contagem de atributos, sem nomes ou valores.",
+          "en": "Counts of attributes without names or values."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://owasp.org/www-project-secure-headers/"
+      },
+      {
+        "id": "refresh",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Redirecionamento no HTML",
+          "en": "HTML redirect"
+        },
+        "evidence": {
+          "pt": "Não observado no HTML.",
+          "en": "Not observed in HTML."
+        },
+        "explanation": {
+          "pt": "A página pode mudar de destino depois de abrir.",
+          "en": "The page may navigate after opening."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://html.spec.whatwg.org/multipage/forms.html"
+      },
+      {
+        "id": "hidden",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Iframe oculto",
+          "en": "Hidden iframe"
+        },
+        "evidence": {
+          "pt": "Não observado no HTML.",
+          "en": "Not observed in HTML."
+        },
+        "explanation": {
+          "pt": "Uma página invisível pode carregar conteúdo adicional, inclusive serviços legítimos.",
+          "en": "An invisible frame may load additional content, including legitimate services."
+        },
+        "recommendation": {
+          "pt": "Confirme a origem por outro canal antes de continuar.",
+          "en": "Verify the sender independently before continuing."
+        },
+        "reference": "https://html.spec.whatwg.org/multipage/forms.html"
+      },
+      {
+        "id": "title",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Marca no título",
+          "en": "Brand in page title"
+        },
+        "evidence": {
+          "pt": "Não observado no HTML.",
+          "en": "Not observed in HTML."
+        },
+        "explanation": {
+          "pt": "O título cita uma marca fora da lista de endereços reconhecidos. Pode ser uma notícia.",
+          "en": "The title mentions a brand outside its recognized addresses. It could be a news story."
+        },
+        "recommendation": {
+          "pt": "Abra o aplicativo oficial ou digite o endereço que já conhece.",
+          "en": "Open the official app or type a known address."
+        },
+        "reference": "https://publicsuffix.org/list/"
+      },
+      {
+        "id": "sensitive",
+        "category": "content",
+        "state": "ok",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Destino do formulário sensível",
+          "en": "Sensitive form destination"
+        },
+        "evidence": {
+          "pt": "0 destinos sem desvio observado",
+          "en": "0 destinations without observed mismatch"
+        },
+        "explanation": {
+          "pt": "Senha ou cartão pode ser enviado por HTTP ou para outro domínio. Provedores de pagamento também podem ser externos.",
+          "en": "Passwords or card data may travel over HTTP or to a different domain. Payment providers can also be external."
+        },
+        "recommendation": {
+          "pt": "Não envie dados nem faça pagamentos por este link.",
+          "en": "Do not submit information or pay through this link."
+        },
+        "reference": "https://html.spec.whatwg.org/multipage/forms.html"
+      },
+      {
+        "id": "security",
+        "category": "hygiene",
+        "state": "informativo",
+        "severity": "info",
+        "weight": 0,
+        "title": {
+          "pt": "Contato de segurança",
+          "en": "Security contact"
+        },
+        "evidence": {
+          "pt": "HTTP 404",
+          "en": "HTTP 404"
+        },
+        "explanation": {
+          "pt": "O arquivo security.txt pode indicar onde comunicar falhas.",
+          "en": "A security.txt file can indicate where to report issues."
+        },
+        "recommendation": {
+          "pt": "Use como contexto técnico. Isso não comprova quem opera o site.",
+          "en": "Use as technical context. This does not establish who runs the site."
+        },
+        "reference": "https://www.rfc-editor.org/rfc/rfc9116"
+      }
+    ]
+  }
+]

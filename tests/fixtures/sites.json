@@ -1,0 +1,5 @@
+[
+ {"host":"nubank.pix-confirmacao.test","status":302,"final":"acesso-pix.test","title":"Nubank","form":"https://coleta.test","age":4},
+ {"host":"portal.correios-envio.test","status":200,"title":"Sua encomenda","age":220,"timeout":true},
+ {"host":"biblioteca.test","status":200,"title":"Catálogo de livros","age":3610}
+]

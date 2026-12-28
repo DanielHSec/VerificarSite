@@ -1,43 +1,57 @@
 import asyncio
 from typing import Any
 
-from .checks import address, content, dns, http, registry
+from .checks import address, content, dns, http, registry, reputation
 from .network import TOTAL, Failure, Page, fetch
 from .rules import Finding, failed, report
 from .validation import parse
 
-PAGE_CHECKS = ("route", "tls", "hsts", "refresh")
+PAGE_CHECKS = (*http.CODES, *content.CODES, "security")
 
 
-async def visit(url: str, chain: list[Page]) -> list[Finding]:
+async def visit(
+    url: str, chain: list[Page], answers: dict[str, list[str]]
+) -> list[Finding]:
     try:
-        page = await fetch(url, chain)
-        return http.inspect(page, chain) + content.inspect(page)
+        page = await fetch(url, chain, answers=answers)
     except Failure as exc:
         detail = str(exc.args[1]) if len(exc.args) > 1 else ""
         return [failed(code, exc.args[0], detail) for code in PAGE_CHECKS]
+    out = http.inspect(page) + content.inspect(page)
+    if page.target.scheme == "https":
+        out.append(await http.security(page.target.origin))
+    else:
+        out.append(failed("security", "blocked"))
+    return out
 
 
 async def analyze(raw: str) -> dict[str, Any]:
     t = parse(raw)
     items = address.inspect(t)
     chain: list[Page] = []
-    dns_types = () if t.literal else ("A", "AAAA")
+    answers: dict[str, list[str]] = {}
     if t.blocked:
-        items.extend(
-            failed(k, "blocked") for k in (*dns_types, "registration", *PAGE_CHECKS)
-        )
+        codes = () if t.literal else ("A", "AAAA", *dns.TYPES, "registration")
+        items.extend(failed(k, "blocked") for k in (*codes, *PAGE_CHECKS))
     else:
-        jobs = {
-            kind: asyncio.create_task(dns.record(t.host, kind)) for kind in dns_types
-        }
+        jobs: dict[str, asyncio.Task[Finding]] = {}
         if not t.literal:
+            jobs = {k: asyncio.create_task(dns.record(t.domain, k)) for k in dns.TYPES}
             jobs["registration"] = asyncio.create_task(registry.registration(t.domain))
-        site = asyncio.create_task(visit(t.url, chain))
+            if reputation.enabled():
+                jobs["reputation"] = asyncio.create_task(reputation.lookup(t.domain))
+        site = asyncio.create_task(visit(t.url, chain, answers))
         _, pending = await asyncio.wait([*jobs.values(), site], timeout=TOTAL)
         for task in pending:
             task.cancel()
         await asyncio.gather(*pending, return_exceptions=True)
+        if not t.literal:
+            for kind in ("A", "AAAA"):
+                items.append(
+                    dns.summary(kind, answers[kind])
+                    if kind in answers
+                    else failed(kind, "dns")
+                )
         items.extend(
             failed(k, "timeout") if v in pending else v.result()
             for k, v in jobs.items()
@@ -47,6 +61,8 @@ async def analyze(raw: str) -> dict[str, Any]:
             if site in pending
             else site.result()
         )
+        seen = {f.id for f in items if f.weight}
+        items.extend(f for f in http.redirects(chain) if f.id not in seen)
     return report(
         t,
         items,
