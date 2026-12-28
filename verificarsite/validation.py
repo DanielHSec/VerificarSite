@@ -101,10 +101,12 @@ def parse(raw: str) -> Target:
     if not value or "\\" in value or any(c.isspace() for c in value):
         raise ValueError("URL inválida.")
     if "://" not in value:
-        if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", value) and not re.match(
-            r"^[^/:]+\.[^/:]+:[0-9]+(?:[/?#]|$)", value
-        ):
-            raise ValueError("Use HTTP ou HTTPS.")
+        # Distinguish a bare domain:port from an unsupported scheme in linear time.
+        authority = re.split(r"[/#?]", value, maxsplit=1)[0]
+        prefix, separator, suffix = authority.partition(":")
+        if separator and re.fullmatch(r"[a-zA-Z][a-zA-Z0-9+.-]*", prefix):
+            if "." not in prefix or not suffix.isascii() or not suffix.isdecimal():
+                raise ValueError("Use HTTP ou HTTPS.")
         value = "https://" + value
     parts = urlsplit(value)
     if parts.scheme not in ("http", "https") or not parts.hostname:
