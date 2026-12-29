@@ -133,7 +133,7 @@ class Quiet(SimpleHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sample", choices=["a", "b", "c"], default="a")
+    parser.add_argument("--sample", choices=["a", "b", "c", "d"], default="a")
     args = parser.parse_args()
     root = ROOT if args.sample == "a" else ROOT.with_name(f"avaliacao-{args.sample}")
     with (
