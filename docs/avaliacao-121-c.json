@@ -1,0 +1,208 @@
+{
+  "passed": false,
+  "counts": {
+    "inicio": [
+      15,
+      13,
+      0,
+      2
+    ],
+    "fim": [
+      15,
+      13,
+      1,
+      1
+    ],
+    "hifen": [
+      15,
+      14,
+      0,
+      1
+    ],
+    "subdominio": [
+      15,
+      13,
+      2,
+      0
+    ],
+    "visual": [
+      15,
+      12,
+      3,
+      0
+    ],
+    "tema": [
+      15,
+      0,
+      14,
+      1
+    ],
+    "hospedagem": [
+      15,
+      13,
+      2,
+      0
+    ],
+    "empresa": [
+      15,
+      1,
+      0,
+      1
+    ],
+    "governo": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "noticia": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "internacional": [
+      15,
+      0,
+      1,
+      1
+    ],
+    "compartilhado": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "catalogo": [
+      374,
+      0,
+      0,
+      0
+    ],
+    "positivas": [
+      60,
+      38,
+      18,
+      4
+    ],
+    "negativas": [
+      60,
+      1,
+      1,
+      2
+    ]
+  },
+  "errors": [
+    [
+      "inicio",
+      4,
+      "itauparavoce.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "inicio",
+      8,
+      "ifoodvale.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "fim",
+      6,
+      "recebacorreios.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "hifen",
+      10,
+      "xbox-gamepass.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "tema",
+      15,
+      "resgate-de-valores.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "empresa",
+      8,
+      "loja-oi-bebe.test/cliente",
+      [
+        "high"
+      ]
+    ],
+    [
+      "internacional",
+      2,
+      "www.cityoflondon.gov.uk",
+      [
+        "attention"
+      ]
+    ],
+    [
+      "positivas",
+      12,
+      "Seu cartão foi clonado. Ligue agora para o suporte de emergência.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      17,
+      "Restam 2 horas para pagar a tarifa da sua encomenda e evitar devolução.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      50,
+      "Invista em nosso robô, rendimento garantido sem risco de perda!",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      58,
+      "Atendimento técnico! Preciso do seu token para concluir a manutenção.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "negativas",
+      17,
+      "Paguei a multa de trânsito ontem no aplicativo oficial.",
+      [
+        "attention"
+      ]
+    ],
+    [
+      "negativas",
+      50,
+      "Vou compartilhar a tela na apresentação do projeto.",
+      [
+        "high"
+      ]
+    ]
+  ],
+  "total": {
+    "attack": 105,
+    "detected": 100,
+    "benign": 75,
+    "high": 1,
+    "attention": 1
+  }
+}

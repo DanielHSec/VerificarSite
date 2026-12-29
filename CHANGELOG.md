@@ -1,5 +1,10 @@
 # Histórico
 
+## Em desenvolvimento
+
+- Corrigidos sete casos da avaliação B nas regras de segmentação, homônimos geográficos, falsa central e oferta de trabalho.
+- Testes dos sete casos na PWA offline. A [avaliação C](docs/avaliacao-c.md) reprovou o limite de risco alto nos controles legítimos. Publicação bloqueada.
+
 ## 1.2.0
 
 - Catálogo com fonte e data, escopo explícito e resultado neutro para texto sem confirmação.
