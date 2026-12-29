@@ -11,7 +11,7 @@ Cole um link suspeito para entender, com evidências em português ou inglês, p
 ## Usar a imagem publicada
 
 ```sh
-docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:5000:5000 ghcr.io/danielhsec/verificarsite:v1.2.0
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:5000:5000 ghcr.io/danielhsec/verificarsite:v1.2.1
 ```
 
 Abra [127.0.0.1:5000](http://127.0.0.1:5000).
