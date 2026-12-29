@@ -6,7 +6,7 @@ Cole um link suspeito para entender, com evidências em português ou inglês, p
 
 ![Mensagem fictícia, escolha de um link e evidências de risco](docs/images/fluxo.gif)
 
-**Confira o destinatário antes de pagar.** Um código íntegro ou um endereço reconhecido não confirma quem enviou a mensagem. Veja [os sete erros da segunda avaliação](docs/avaliacao-b.md).
+**Confira o destinatário antes de pagar.** Um código íntegro ou um endereço reconhecido não confirma quem enviou a mensagem. Veja [os seis erros da avaliação D](docs/avaliacao-d.md).
 
 ## Usar a imagem publicada
 
@@ -79,7 +79,7 @@ Cada achado inclui evidência, peso aplicado, explicação, recomendação e ref
 
 ## Limites
 
-Nenhum resultado comprova legitimidade. A ferramenta não executa JavaScript do destino, envia formulários, testa vulnerabilidades, examina downloads nem verifica o beneficiário de um Pix. Sites novos podem ser legítimos. Uma página fraudulenta pode usar HTTPS válido. Veja os [erros por categoria](docs/avaliacao-b.md) e a [comparação por caso](docs/antes-depois.md).
+Nenhum resultado comprova legitimidade. A ferramenta não executa JavaScript do destino, envia formulários, testa vulnerabilidades, examina downloads nem verifica o beneficiário de um Pix. Sites novos podem ser legítimos. Uma página fraudulenta pode usar HTTPS válido. Veja os [erros por categoria](docs/avaliacao-d.md) e a [comparação por caso](docs/antes-depois.md).
 
 ## Arquitetura
 

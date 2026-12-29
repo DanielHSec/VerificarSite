@@ -23,7 +23,7 @@ Aplicar limites sem arredondamento. Exigir também regressões de segurança, in
 
 ## Resultado de 28/12/2026
 
-**Reprovada.** Um dos 75 controles legítimos recebeu Risco alto (1,33%). O teto é 1%. Com esse tamanho de amostra, qualquer falso positivo de risco alto reprova. A v1.2.1 permanece bloqueada.
+**Reprovada.** Um dos 75 controles legítimos recebeu Risco alto (1,33%). O teto é 1%. Com esse tamanho de amostra, qualquer falso positivo de risco alto reprova. Essa primeira candidata ficou bloqueada. A rodada posterior está na [avaliação D](avaliacao-d.md).
 
 O [protocolo](https://github.com/DanielHSec/VerificarSite/commit/54b0aa1468f709ec7d3424ac59e82d961c22a2e0) precedeu os [300 casos e seus hashes](https://github.com/DanielHSec/VerificarSite/commit/d760205bea921f48a7ea413546f5f69c49b4b5dc). Depois dos [ajustes de endereço](https://github.com/DanielHSec/VerificarSite/commit/9af77e9576c61b946e9a6ea6097cfcce89b6ee6e) e de [mensagem](https://github.com/DanielHSec/VerificarSite/commit/1bfdf87519faf4b43916ab08a3250e852e46637d), a medição local usou [1fb7a04](https://github.com/DanielHSec/VerificarSite/commit/1fb7a046437399abc2231f25e0c90e7c07e09ee4), Python 3.12 e Chromium 158, com acesso restrito ao servidor local. [Saída completa](avaliacao-121-c.json). Os grupos de controle são exemplos de uso legítimo, incluindo nomes plausíveis e caminhos ilustrativos. As referências de instituições internacionais incluem órgãos e universidades fora do catálogo.
 
@@ -81,7 +81,7 @@ Foram alertadas 100/105 imitações (95,24%), com mínimo de 13/15 em uma catego
 | Negativa 17 | Paguei a multa de trânsito ontem no aplicativo oficial. | Atenção |
 | Negativa 50 | Vou compartilhar a tela na apresentação do projeto. | Risco alto |
 
-Em Empresa 8, a regra de marca considera “oi” uma possível referência à operadora (+40) e trata “loja” como isca (+25). Os mesmos 65 pontos foram reproduzidos no motor da v1.2.0. O caminho não contribuiu. No segundo controle, o motor interpreta “gov” como tema fora dos espaços de governo que conhece. Não foram adicionadas exceções nem feitas correções com base em C.
+Em Empresa 8, a regra de marca considera “oi” uma possível referência à operadora (+40) e trata “loja” como isca (+25). Os mesmos 65 pontos foram reproduzidos no motor da v1.2.0. O caminho não contribuiu. No segundo controle, o motor interpreta “gov” como tema fora dos espaços de governo que conhece. Nesta medição não foram adicionadas exceções nem feitas correções com base em C.
 
 ### Reprodução
 

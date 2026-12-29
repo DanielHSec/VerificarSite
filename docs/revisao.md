@@ -34,3 +34,9 @@ Em 28/12/2026, revisão do diff sobre f4b984e. As alterações de produto se lim
 Sem mudança no transporte, no manifesto, no POST de compartilhamento, na CSP, nas dependências ou nas permissões de publicação. O teste da PWA repete as sete entradas com o navegador offline. A observação de sites reais mantém a lista fixa e é separada da avaliação. Não identifiquei falha de segurança alta ou média no diff. O bloqueio de precisão está documentado na [avaliação C](avaliacao-c.md).
 
 No ambiente local passaram 256 testes Python, incluindo 59 em test_network.py, e 30 de navegador. O fluxo dos Correios em 360 e 1440 px, PT e EN, manteve os alertas de 130 e 65 pontos. As capturas de 360 px em português coincidiram byte por byte com [a mensagem](images/120/depois-msg360.png) e [o link](images/120/depois-url360.png) anteriores. Em 36 estados de interface, incluindo ampliação CSS de 200%, não houve rolagem horizontal ou violações nas regras automáticas selecionadas. O axe não determinou o contraste de glifos decorativos. O contraste mínimo calculado para eles foi 7,30 para 1. Não houve certificação de acessibilidade nem teste em celular físico.
+
+## v1.2.1 após o bloqueio em C
+
+Revisão de 29/12/2026. Conferidos o vocabulário compartilhado, o tratamento de nomes ambíguos, a correspondência de sufixos por rótulo, as novas expressões de mensagens e o fluxo offline. Os dados das amostras são analisados como texto. A medição bloqueia navegações externas. O teste instalado examina os 20 erros históricos de B e C após desligar a rede.
+
+O fluxo de rede, o service worker, o manifesto, o compartilhamento por POST, a CSP, as dependências e as permissões permanecem iguais. A publicação passa a exigir também os hashes e a aprovação de D. A lista de versões permitidas inclui v1.2.1. Não identifiquei falha alta ou média no diff. Permanecem as limitações de classificação da [avaliação D](avaliacao-d.md).

@@ -6,7 +6,7 @@ Paste a suspicious link to see evidence of potential scams in English or Brazili
 
 ![Fictional message, selecting a link and inspecting risk evidence](docs/images/fluxo.gif)
 
-**Check the recipient before paying.** A valid code or a catalogue match cannot authenticate the sender. See [the seven errors in the second evaluation](docs/avaliacao-b.md).
+**Check the recipient before paying.** A valid code or a catalogue match cannot authenticate the sender. See [the six errors in evaluation D](docs/avaliacao-d.md).
 
 ## Run the published image
 
@@ -79,7 +79,7 @@ Each finding includes evidence, applied weight, explanation, advice and a refere
 
 ## Limitations
 
-No verdict establishes legitimacy. The tool does not run target JavaScript, submit forms, test vulnerabilities, scan downloads or verify payment recipients. New sites may be legitimate. Scams can use valid HTTPS. See the [category results](docs/avaliacao-b.md) and [case comparison](docs/antes-depois.md).
+No verdict establishes legitimacy. The tool does not run target JavaScript, submit forms, test vulnerabilities, scan downloads or verify payment recipients. New sites may be legitimate. Scams can use valid HTTPS. See the [category results](docs/avaliacao-d.md) and [case comparison](docs/antes-depois.md).
 
 ## Architecture
 
