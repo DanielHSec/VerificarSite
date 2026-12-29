@@ -2,7 +2,7 @@ name: Observação manual de páginas oficiais
 on:
   workflow_dispatch:
   push:
-    branches: [ops/medicao-120]
+    branches: [ops/medicao-120, ops/medicao-121]
 permissions:
   contents: read
 concurrency: official-sample
