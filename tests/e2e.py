@@ -749,3 +749,20 @@ def test_regression_b(browser, static_site):
             errors.append((raw, expected, signals))
     page.close()
     assert not errors, errors
+
+
+def test_offline_decisions_b(browser, static_site):
+    from scripts.verify_pwa import verify_regressions
+
+    page = browser.new_page(viewport={"width": 360, "height": 800})
+    page.goto(static_site)
+    page.wait_for_selector("html[data-installed=true]", state="attached")
+    page.click("details:has(#offline) summary")
+    page.click("#offline")
+    expect(page.locator("#ready")).to_have_text(
+        "Pronto para uso offline neste dispositivo."
+    )
+    page.context.set_offline(True)
+    page.reload()
+    verify_regressions(page)
+    page.close()

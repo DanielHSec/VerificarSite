@@ -1,6 +1,8 @@
 """A is now calibration. Avoid matching provider labels, keep checking tenants."""
 
 import json
+import re
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -42,7 +44,9 @@ def test_disjoint_frozen_sets():
     import hashlib
 
     seen = set()
-    for group in ["avaliacao", "avaliacao-b"]:
+    hosts = set()
+    texts = set()
+    for group in ["avaliacao", "avaliacao-b", "avaliacao-c"]:
         folder = Path("tests/fixtures") / group
         paths = set()
         for line in folder.with_suffix(".sha256").read_text().splitlines():
@@ -55,9 +59,20 @@ def test_disjoint_frozen_sets():
         }
         values = list(json.loads((folder / "enderecos.json").read_text()).values())
         assert len(values) == 12 and all(len(v) >= 15 for v in values)
+        for rows in values:
+            for raw in rows:
+                host = parse(raw).host.removeprefix("www.")
+                if group == "avaliacao-c":
+                    assert host not in hosts
+                hosts.add(host)
         for name in ["positivas.txt", "negativas.txt"]:
             messages = (folder / name).read_text().splitlines()
             assert len(messages) == 60
+            for msg in messages:
+                text = re.sub(r"\W", "", unicodedata.normalize("NFKC", msg).casefold())
+                if group == "avaliacao-c":
+                    assert text and text not in texts
+                texts.add(text)
             values.append(messages)
         for rows in values:
             for row in rows:
