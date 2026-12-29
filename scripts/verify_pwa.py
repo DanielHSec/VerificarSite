@@ -1,6 +1,7 @@
 """Install and launch the built PWA in a disposable Linux Chrome profile."""
 
 import argparse
+import json
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -31,6 +32,41 @@ def preview():
             yield f"http://127.0.0.1:{server.server_port}{path}"
         finally:
             server.shutdown()
+
+
+def verify_regressions(app):
+    """Run B and C regressions through automatic input detection offline."""
+    cases = json.loads(Path("docs/avaliacao-120-b.json").read_text())["errors"]
+    assert len(cases) == 7
+    expected = {
+        "inicio": "Atenção",
+        "internacional": "Não dá para confirmar só pelo endereço",
+        "positivas": "Risco alto",
+        "negativas": "Não dá para confirmar só pelo texto",
+    }
+    for group, _, raw, _ in cases:
+        app.fill("#url", raw)
+        app.click("#submit")
+        expect(app.locator("#result h1")).to_have_text(expected[group])
+        app.click("#back")
+    print("Offline: 7/7 historical errors fixed", flush=True)
+    errors = json.loads(Path("docs/avaliacao-121-c.json").read_text())["errors"]
+    assert len(errors) == 13
+    for group, _, raw, _ in errors:
+        app.fill("#url", raw)
+        app.click("#submit")
+        heading = app.locator("#result h1")
+        if group in {"empresa", "internacional"}:
+            expect(heading).to_have_text(expected["internacional"])
+        elif group == "negativas":
+            expect(heading).to_have_text(expected["negativas"])
+        elif group in {"inicio", "fim", "hifen", "tema", "positivas"}:
+            expect(heading).to_be_visible()
+            assert heading.inner_text() in {"Atenção", "Risco alto"}
+        else:
+            raise AssertionError(group)
+        app.click("#back")
+    print("Offline: 13/13 additional decisions verified", flush=True)
 
 
 def verify(url):
@@ -83,6 +119,8 @@ def verify(url):
                 app.click("#submit")
                 assert app.inner_text("#result h1") == "Risco alto"
                 print("Standalone offline: both decisions verified", flush=True)
+                app.click("#back")
+                verify_regressions(app)
             finally:
                 ctx.set_offline(False)
                 session.send("PWA.uninstall", identity)

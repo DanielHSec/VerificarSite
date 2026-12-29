@@ -16,6 +16,8 @@ ALIASES = {
     alias: key for key in BRANDS for alias in (key, *CONFIG["aliases"].get(key, []))
 }
 COMMON = set(CONFIG["common"])
+GOVERNMENT_SUFFIXES = tuple(CONFIG["government_suffixes"])
+GENERIC_COMMERCE = set(CONFIG["generic_commerce"])
 LURES = set(CONFIG["lures"])
 
 
@@ -28,7 +30,7 @@ CATALOG = {
     domain: {
         "brand": CONFIG["names"].get(key, key.capitalize()),
         "source": CONFIG["references"].get(domain, source),
-        "verified": CONFIG["catalog_review"],
+        "verified": CONFIG["review_dates"].get(domain, CONFIG["catalog_review"]),
     }
     for key, domains in BRANDS.items()
     for domain, source in zip(domains, CONFIG["sources"][key], strict=True)

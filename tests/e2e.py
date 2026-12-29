@@ -702,3 +702,113 @@ def test_language_name_matches_visible_label(browser, static_site):
         expect(button).to_have_text(code)
         assert button.get_attribute("aria-label").startswith(code + " ")
     page.close()
+
+
+def test_regression_b(browser, static_site):
+    from pathlib import Path
+
+    cases = json.loads(Path("docs/avaliacao-120-b.json").read_text())["errors"]
+    assert len(cases) == 7
+    page = browser.new_page(service_workers="block")
+    page.goto(static_site)
+    page.evaluate("loadLexical()")
+    vectors = [
+        (
+            "message" if group in {"positivas", "negativas"} else "url",
+            raw,
+            {"inicio": "brand", "positivas": "center"}.get(group),
+        )
+        for group, _, raw, _ in cases
+    ] + [
+        ("url", "santander.xx", None),
+        ("url", "pix.santander.es", "brand"),
+        ("url", "santanderr.es", "typo"),
+        ("url", "santander.es.outro.test", "brand"),
+        ("url", "santander.github.io", "brand"),
+        ("url", "atendeserasa.test", "brand"),
+        ("url", "claro-empresas.test", None),
+        ("message", "Notamos uma movimentação atípica. Ligue agora.", "center"),
+        ("message", "Operação incomum no seu cartão, disque 0800.", "center"),
+        ("message", "Vi uma compra estranha ontem.", None),
+        ("message", "A ligação estava estranha. Fiz uma compra na feira.", None),
+        ("message", "O valor do cartão está no extrato. Ligue amanhã.", None),
+        ("message", "Ganhei uma medalha avaliando redações.", None),
+        ("message", "Ganhei um livro! Ganhe R$ 300 por dia curtindo fotos.", "jobs"),
+        ("message", "Ganhe dinheiro fazendo avaliações online.", "jobs"),
+        ("message", "Ganhei dinheiro avaliando produtos. Chame no Telegram.", "jobs"),
+    ]
+    errors = []
+    for kind, raw, expected in vectors:
+        result = page.evaluate("([kind,s])=>readers.get(kind)(s)", [kind, raw])
+        signals = {f["id"] for f in result["findings"] if f["weight"]}
+        if expected:
+            ok = expected in signals and result["verdict"] in {"attention", "high"}
+        else:
+            ok = not signals and result["verdict"] == "unknown"
+        if not ok or result["official"]:
+            errors.append((raw, expected, signals))
+    page.close()
+    assert not errors, errors
+
+
+def test_offline_decisions_b(browser, static_site):
+    from scripts.verify_pwa import verify_regressions
+
+    page = browser.new_page(viewport={"width": 360, "height": 800})
+    page.goto(static_site)
+    page.wait_for_selector("html[data-installed=true]", state="attached")
+    page.click("details:has(#offline) summary")
+    page.click("#offline")
+    expect(page.locator("#ready")).to_have_text(
+        "Pronto para uso offline neste dispositivo."
+    )
+    page.context.set_offline(True)
+    page.reload()
+    verify_regressions(page)
+    page.close()
+
+
+def test_message_context_c(browser, static_site):
+    from pathlib import Path
+
+    cases = json.loads(Path("docs/avaliacao-121-c.json").read_text())["errors"]
+    assert len(cases) == 13
+    vectors = [
+        (raw, group == "positivas")
+        for group, _, raw, _ in cases
+        if group in ("positivas", "negativas")
+    ] + [
+        ("Já paguei a tarifa do pacote, está tudo certo.", False),
+        ("O pagamento da multa foi confirmado.", False),
+        ("Sua multa foi quitada via Pix.", False),
+        ("Consegui pagar a multa pelo celular.", False),
+        ("Paguei a multa. Acesse o link para pagar outra taxa.", True),
+        ("Vou compartilhar minha tela no curso.", False),
+        ("Tô compartilhando a tela na aula de hoje.", False),
+        ("Você pode compartilhar a tela com o suporte?", True),
+        ("Preciso da sua senha para atualizar o aplicativo.", True),
+        ("Preciso trocar minha senha no banco.", False),
+        ("Suporte, preciso da sua ajuda com o aplicativo.", False),
+        ("Preciso do seu código por SMS para recuperar a conta.", True),
+        ("Poderia compartilhar sua tela com nosso técnico?", True),
+        (
+            "A taxa foi paga. Para receber a encomenda, precisa pagar outra tarifa.",
+            True,
+        ),
+        ("O banco nunca pede seu token, mesmo que seu cartão seja clonado.", False),
+        ("Cartão clonado! Disque o número da nossa central.", True),
+        ("Meu cartão foi clonado no fim de semana.", False),
+        ("Não há rendimento garantido em aplicações de risco.", False),
+        ("Invista com rendimento garantido. Fale com nossa equipe.", True),
+        ("Prazo até 12h para pagar o imposto do pacote.", True),
+    ]
+    page = browser.new_page(service_workers="block")
+    page.goto(static_site)
+    page.evaluate("loadLexical()")
+    errors = [
+        raw
+        for raw, expected in vectors
+        if bool(page.evaluate("s=>message(s).score", raw)) != expected
+    ]
+    page.close()
+    assert not errors, errors

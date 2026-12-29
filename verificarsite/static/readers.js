@@ -84,9 +84,9 @@ function situations(raw, hasLink, hasPhone) {
   // Conditional threats such as "caso não pague" are not safety advice.
   const adviceText = text.replace(/\b(caso|se|quando) (?:vc |voce |o cliente )?nao /g, " ");
   const preventive =
-    /\b(nunca|jamais|(?:sao |e )?(?:sinais?|indicios?) de (?:golpe|fraude)|nao (?:garante|pedimos|pede|solicitamos|solicita|informe|envie|compartilhe|passe|pague|faca|ligue|clique|instale|forneca)|cuidado com|desconfie|alerta de golpe|never (?:share|ask|send)|do not share)\b/.test(adviceText);
+    /\b(nunca|jamais|(?:sao |e )?(?:sinais?|indicios?) de (?:golpe|fraude)|nao (?:ha (?:lucro|retorno|rendimento) garantido|garante|pedimos|pede|solicitamos|solicita|informe|envie|compartilhe|passe|pague|faca|ligue|clique|instale|forneca)|cuidado com|desconfie|alerta de golpe|never (?:share|ask|send)|do not share)\b/.test(adviceText);
   const request = has(
-    /\b(cliqu|acesse|acessar|confirme|confirmar|toque|abr[ai]|valid[ae]|verifiqu|verif[iy]|atuali[zs]|regulariz|quite|quitar|pagu|pagamento|pix|boleto|deposite|transfer|transfir|manda|mande|envie|informe|passe|digite|preciso|precisando|ajud|chama|chame|ligue|retorne|disque|responda|preencha|cadast|solicit|resgat|saque|liber|instal|baix[ea]|link|pay|call|open|click|reply|send)/,
+    /\b(cliqu|acesse|acessar|confirme|confirmar|toque|abr[ai]|valid[ae]|verifiqu|verif[iy]|atuali[zs]|regulariz|quite|quitar|paguem?\b|pagamento|pix|boleto|deposite|transfer|transfir|manda|mande|envie|informe|passe|digite|preciso|precisando|ajud|chama|chame|ligue|retorne|disque|responda|preencha|cadast|solicit|resgat|saque|liber|instal|baix[ea]|link|pay|call|open|click|reply|send)/,
   );
   const money = has(
     /r\s*\$|\b(pix|conta|paga|pagu|boleto|transfer|transfir|dinheir|emprest|grana|reais|deposit|ajud|favor|quebra um galho|socorr|urgente|money|lend|bill|pay|help)/,
@@ -110,7 +110,11 @@ function situations(raw, hasLink, hasPhone) {
     /\b(compr|transa|transfer|debito|tentativa|movimenta|saque|cartao|pix|operacao|acesso|invasao|invadid|purchase|charge)/,
   );
   const denial = has(
-    /\b(nao (?:foi|reconhe|autoriz|realiz|fez|efetu|confirma|e voce|e vc)|desconhec|indevid|contest|suspeit|fraude|invasao|invadid|cancel|estorn|bloquei|negue|not you|didn.t)/,
+    /\b(nao (?:foi|reconhe|autoriz|realiz|fez|efetu|confirma|e voce|e vc)|desconhec|indevid|clonad|clonagem|contest|suspeit|fraude|invasao|invadid|cancel|estorn|bloquei|negue|not you|didn.t)/,
+  );
+  // Attach the adjective to the transaction, not to an unrelated sentence.
+  const unusual = has(
+    /\b(?:(?:transac(?:ao|oes)|movimentac(?:ao|oes)|operac(?:ao|oes)|compras?|debitos?|saques?|pagamentos?|transferencias?|pix) (?:estranh[ao]s?|atipic[ao]s?|incomu(?:m|ns)|inusitad[ao]s?)|unusual (?:activity|transactions?|payments?|charges?))\b/,
   );
   const delivery = has(
     /\b(correio|encom|entreg|pacot|objet|rastrei|remessa|mercadoria|alfandeg|postal|pedido|transportadora|shipping|delivery|parcel|package)/,
@@ -124,8 +128,9 @@ function situations(raw, hasLink, hasPhone) {
   const task = has(
     /\b(curt|lik[e]|avali|video|coment|seguind|inscrev|tarefa|cliques|postagens|pesquisas|compartilhando|testar produto|assistindo|reviews?)/,
   );
+  // A first-person past tense alone does not promise a payout.
   const easy = has(
-    /\b(ganh|gan[ea]|receba|dinheiro facil|comissa|renda|por dia|ao dia|diari|por hora|reais|remuner|pagamos|pagamento|salario|deposit|taxa|antecipad|sem experiencia|whats|telegram|earn|daily|paid)|r\s*\$/,
+    /\b(ganh(?:e|a|o|os|ar|ando|ara|ariam|aria)\b|gan[ea]\b|receba|dinheiro facil|comissa|renda|por dia|ao dia|diari|por hora|reais|remuner|pagamos|pagamento|salario|deposit|taxa|antecipad|sem experiencia|whats|telegram|earn|daily|paid)|r\s*\$/,
   );
   const prize = has(
     /\b(ganhou|ganhaste|venceu|vencedor|sortead|premiad|contemplad|premi[oa]|brinde|sorteio|vale.?compr|cupom|presente|parabens|cashback|winner|prize|won a)/,
@@ -140,7 +145,7 @@ function situations(raw, hasLink, hasPhone) {
     /\b(cnh|multa|detran|habilitacao|carteira de motorista|ipva|infracao|infracoes|pontuacao|licenciamento)/,
   );
   const invest = has(
-    /\b(invest|aplic[ea]|aplicacao|rentabil|rendiment|renda|rende|lucro|retorno|cripto|bitcoin|trader|capital|robo|dobr|dinheiro|multiplic|pix|deposite|profit|return|crypto)/,
+    /\b(invest|invist|aplic[ea]|aplicacao|rentabil|rendiment|renda|rende|lucro|retorno|cripto|bitcoin|trader|capital|robo|dobr|dinheiro|multiplic|pix|deposite|profit|return|crypto)/,
   );
   const promise = has(
     /\b(garant|(?:retorno|lucro|ganho) certo|sem (?:chance|risco) de perda|sem risco|risco zero|sem perder|certeiro|dobr|tripli|multiplic|na hora|guaranteed|risk.free)|%\s*(?:ao dia|por dia|diario|garant|ao mes|em \d)/,
@@ -152,21 +157,29 @@ function situations(raw, hasLink, hasPhone) {
     /\b(cod(?:igo)?|token|sms|senha|cvv|pin|acesso remoto|acessar remot|any.?desk|team.?viewer|rustdesk|app|aplicativo|programa|tela|password|passcode|verification code|remote access)/,
   );
   const give = has(
-    /\b(informe|envi[ae]|mand[ae]|pass[ea]|digit[ae]|fornec|diga|fale|compartilh|encaminh|precisamos|solicita|confirme|confirmar|repass|instal|baix[ea]|autoriz|permit|libere|send|provide|download|install|share)/,
+    /\b(informe|envi[ae]|mand[ae]|pass[ea]|digit[ae]|fornec|diga|fale|compartilh[ae]\b|(?:pode|poderia|deve|precisa|favor|solicito|tem que) (?:me )?compartilhar\b|encaminh|precisamos|preciso (?:d[ao] )?(?:seu|sua|teu|tua) (?:token|senha|codigo|pin|cvv)\b|solicita|confirme|confirmar|repass|instal|baix[ea]|autoriz|permit|libere|send|provide|download|install|share)/,
   );
-  const go = request || hasLink || hasPhone;
+  // An infinitive can be part of a deadline or a past-tense account.
+  const paymentDue =
+    /\b(?:para (?:voce |vc )?pagar|pagar (?:a |o |uma? )?(?:taxa|tarifa|imposto|multa)|pagamento obrigatorio|(?:deve|precisa|tem que) pagar|pagar ate)\b/.test(
+      text.replace(/\bconsegui pagar\b/g, " "),
+    );
+  const go = request || paymentDue || hasLink || hasPhone;
   const transferDemand = has(
     /\b(paga|pagu|emprest|pix|transf|manda|mande|deposi|dinheiro|ajud|send|pay|lend|help)/,
   );
   const noCall = has(
     /\b(sem ligar|nao (?:me )?lig|nao (?:posso|consigo) (?:falar|atender)|nao da pra (?:falar|atender)|dont call|do not call)/,
   );
+  const renewedRequest = paymentDue || hasLink || hasPhone || has(
+    /\b(?:pague|deposite|antecipe|transfira|acesse|clique|regularize|envie|mande|pagar (?:agora|novamente)|pay upfront)\b/,
+  );
   const advance = has(
     /\b(pague|pagar|deposite|antecipe|transfira|envie (?:um )?pix|pay upfront)/,
   );
-  const settled = has(
-    /\b(pagamento (?:confirmado|recebido|aprovado|efetuado)|ja (?:foi )?pag[ao]|ja quitei|taxa (?:paga|quitada)|pago com sucesso)/,
-  ) && !advance && !hasLink;
+  const settled = !renewedRequest && has(
+    /\b(?:paguei|pagamos|quitei|quitamos|consegui pagar|pagamento (?:d[ao] (?:multa|taxa|boleto) )?(?:foi )?(?:confirmado|recebido|aprovado|efetuado)|(?:ja (?:foi )?|foi )(?:pag[ao]|quitad[ao])|taxa (?:paga|quitada)|pago com sucesso)\b/,
+  );
   const out = [];
   function add(ok, id, pt, en, why, english, act, action, weight = 45) {
     if (ok)
@@ -203,7 +216,7 @@ function situations(raw, hasLink, hasPhone) {
       65,
     );
     add(
-      event && denial && call,
+      ((event && denial) || unusual) && call,
       "center",
       "Possível falsa central",
       "Possible fake call center",
@@ -267,6 +280,7 @@ function situations(raw, hasLink, hasPhone) {
     );
     add(
       traffic &&
+        !settled &&
         (go || lock) &&
         has(
           /\b(regular|susp|pagu|pix|desc|infr|pont|ultim|venc|quit|multa|bloq|cance|urg|pend|evit)/,
@@ -283,7 +297,7 @@ function situations(raw, hasLink, hasPhone) {
       invest &&
         promise &&
         has(
-          /\b(invest|retorno|renda|rende|dinheiro|lucro|ganh|dobr|tripli|pix|aplique|deposit|cripto|capital|profit|return)|%|r\s*\$/,
+          /\b(invest|invist|retorno|renda|rende|rendiment|dinheiro|lucro|ganh|dobr|tripli|pix|aplique|deposit|cripto|capital|profit|return)|%|r\s*\$/,
         ),
       "returns",
       "Retorno garantido",

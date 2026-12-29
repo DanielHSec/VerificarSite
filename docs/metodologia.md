@@ -152,3 +152,23 @@ A [medição de 28/12/2026](avaliacao.md) usou 180 endereços e 120 mensagens, a
 A primeira avaliação passou a ser regressão após a falha. O vocabulário 5 distingue conectores neutros de iscas. Os rótulos da hospedagem são excluídos antes de procurar a imitação, mantendo a análise do nome escolhido por quem publica. Nomes de órgãos públicos não competem com o namespace de governo brasileiro. A identificação do domínio não suprime evidências de TLS, de formulários ou de tentativas de imitar outros serviços. Mensagens distinguem conselhos de ameaças condicionais e pedidos de transferência de notificações de pagamento concluído.
 
 A [segunda amostra e seus sete erros](avaliacao-b.md) mostram 101/105 imitações detectadas, com mínimo de 11/15 em uma categoria. Um dos 75 legítimos recebeu Atenção. Nenhum deles recebeu Risco alto. Houve alerta em 59/60 mensagens de golpe e 1/60 legítima. São cenários controlados. Não representam a probabilidade de um endereço ser legítimo.
+
+### Primeira candidata à v1.2.1
+
+O vocabulário 6 admite termos de atendimento, contestação, empresa e limpeza como conectores. Eles podem completar a segmentação de uma marca distintiva. Por si sós não somam o peso de isca nem bastam para acusar uma palavra comum.
+
+Um nome geográfico do vocabulário, escrito exatamente na raiz sob sufixo de duas letras, com ou sem www e sem isca, deixa de pontuar só pela coincidência. A [prefeitura de Santander](https://contratacion.santander.es/organismos/1) exemplifica a ambiguidade. A regra não confere titularidade, não se estende a hospedagens listadas, grafias aproximadas ou outros subdomínios e pode deixar passar uma imitação sem outro indício. Certificado, formulários e demais sinais continuam independentes.
+
+A falsa central inclui descrições de movimentação atípica associadas a um contato. Uma frase no passado com “ganhei” não basta para apontar remuneração por tarefa. Outros sinais da mesma mensagem continuam ativos.
+
+Os sete casos de B passaram nos testes offline. A [avaliação C](avaliacao-c.md) mediu uma bateria separada. Houve 100/105 imitações alertadas e um falso positivo de risco alto em 75 controles. O resultado bloqueou o lançamento.
+
+### v1.2.1 após a avaliação C
+
+O vocabulário 7 separa a isca que aponta uma ação de palavras como “loja” e “cliente”. Um termo comercial genérico junto de uma marca que também é palavra comum já não basta para pontuar. Um pedido de senha, Pix ou desbloqueio no domínio ainda pode pesar. Novos conectores permitem segmentar construções como “para você”. O resgate de valores também pode ser um tema sem marca.
+
+O sufixo britânico [gov.uk](https://www.gov.uk/guidance/check-if-your-organisation-can-get-a-govuk-domain-name) deixa de pontuar por conter “gov”. Isso não adiciona seus domínios ao catálogo. [Xbox](https://www.xbox.com/pt-BR/xbox-game-pass) entra como marca da Microsoft. Por precaução, o espaço compartilhado não recebe reconhecimento oficial automático.
+
+A leitura de mensagens distingue pagamento já realizado de cobrança com prazo, reconhece pedidos de credenciais, combina cartão clonado com convite para ligar e identifica ofertas de investimento com garantia. Uma apresentação de trabalho por si só não indica suporte remoto.
+
+Na [avaliação D](avaliacao-d.md), 102/105 imitações e 58/60 mensagens de golpe geraram alertas. Uma mensagem legítima gerou Risco alto. Nenhum dos 75 endereços legítimos ou 375 endereços literais do catálogo recebeu alerta.

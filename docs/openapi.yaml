@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VerificarSite
-  version: 1.2.0
+  version: 1.2.1
   description: Análises locais. O resultado não certifica a legitimidade de um site.
 servers:
   - url: http://127.0.0.1:5000

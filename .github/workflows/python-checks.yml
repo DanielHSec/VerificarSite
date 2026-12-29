@@ -47,6 +47,10 @@ jobs:
       - run: python -m scripts.avaliar
       - run: sha256sum -c tests/fixtures/avaliacao-b.sha256
       - run: python -m scripts.avaliar --sample b
+      - run: sha256sum -c tests/fixtures/avaliacao-c.sha256
+      - run: python -m scripts.avaliar --sample c
+      - run: sha256sum -c tests/fixtures/avaliacao-d.sha256
+      - run: python -m scripts.avaliar --sample d
   container:
     runs-on: ubuntu-latest
     steps:
@@ -116,7 +120,7 @@ jobs:
           set -euo pipefail
           git diff --quiet HEAD^1 HEAD -- release.txt && exit 0
           tag=$(cat release.txt)
-          case "$tag" in v1.0.0|v1.1.0|v1.2.0) ;; *) exit 1 ;; esac
+          case "$tag" in v1.0.0|v1.1.0|v1.2.0|v1.2.1) ;; *) exit 1 ;; esac
           grep -Fx "version = \"${tag#v}\"" pyproject.toml
           if ! gh release view "$tag" >/dev/null 2>&1; then
             test -z "$(git ls-remote --tags origin "refs/tags/$tag")"

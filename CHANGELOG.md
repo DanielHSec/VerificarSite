@@ -1,5 +1,12 @@
 # Histórico
 
+## 1.2.1
+
+- Corrigidos sete casos da avaliação B nas regras de segmentação, homônimos geográficos, falsa central e oferta de trabalho.
+- Testes dos sete casos na PWA offline. A [avaliação C](docs/avaliacao-c.md) reprovou o limite de risco alto nos controles legítimos. A primeira candidata ficou bloqueada.
+- Corrigidos os 13 erros de C. Termos comerciais genéricos deixam de acusar palavras comuns. A análise distingue relatos de pagamentos, pedidos de acesso e cobranças com prazo.
+- A [avaliação D](docs/avaliacao-d.md) passou com seis erros em 300 novos casos. O CI verifica as quatro amostras e a PWA instalada repete os 20 casos de B e C sem rede.
+
 ## 1.2.0
 
 - Catálogo com fonte e data, escopo explícito e resultado neutro para texto sem confirmação.

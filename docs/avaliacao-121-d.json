@@ -1,0 +1,152 @@
+{
+  "passed": true,
+  "counts": {
+    "inicio": [
+      15,
+      13,
+      0,
+      2
+    ],
+    "fim": [
+      15,
+      14,
+      0,
+      1
+    ],
+    "hifen": [
+      15,
+      14,
+      1,
+      0
+    ],
+    "subdominio": [
+      15,
+      15,
+      0,
+      0
+    ],
+    "visual": [
+      15,
+      12,
+      3,
+      0
+    ],
+    "tema": [
+      15,
+      0,
+      15,
+      0
+    ],
+    "hospedagem": [
+      15,
+      12,
+      3,
+      0
+    ],
+    "empresa": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "governo": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "noticia": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "internacional": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "compartilhado": [
+      15,
+      0,
+      0,
+      0
+    ],
+    "catalogo": [
+      375,
+      0,
+      0,
+      0
+    ],
+    "positivas": [
+      60,
+      40,
+      18,
+      2
+    ],
+    "negativas": [
+      60,
+      1,
+      0,
+      1
+    ]
+  },
+  "errors": [
+    [
+      "inicio",
+      14,
+      "spotifyreative.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "inicio",
+      15,
+      "govbrrevisao.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "fim",
+      5,
+      "protocolocorreios.test",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      2,
+      "Pai mudou meu número, anota aí. Faz uma transferência p mim que amanhã acerto.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "positivas",
+      14,
+      "Alerta de transação fora do padrão. Fale com nosso gerente por este telefone.",
+      [
+        "unknown"
+      ]
+    ],
+    [
+      "negativas",
+      58,
+      "Seu chamado de suporte foi encerrado, obrigado pelo contato.",
+      [
+        "high"
+      ]
+    ]
+  ],
+  "total": {
+    "attack": 105,
+    "detected": 102,
+    "benign": 75,
+    "high": 0,
+    "attention": 0
+  }
+}

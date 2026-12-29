@@ -7,8 +7,8 @@ from ..catalog import ALIASES as ALIASES
 from ..catalog import BRANDS as BRANDS
 from ..catalog import COMMON as COMMON
 from ..catalog import CONFIG as CONFIG
+from ..catalog import GENERIC_COMMERCE, GOVERNMENT_SUFFIXES, infrastructure_suffix
 from ..catalog import LURES as LURES
-from ..catalog import infrastructure_suffix
 from ..catalog import owners as owners
 from ..rules import Finding, bi, finding
 from ..validation import Target, under
@@ -109,13 +109,23 @@ def brand_signal(t: Target, name: str) -> list[Finding]:
     terms: set[str] = set()
     for word in candidates:
         terms.update(split_known(compact(word)) or [])
-    official_gov = under(t.host, ("gov.br", "gov"))
+    official_gov = under(t.host, GOVERNMENT_SUFFIXES)
     if official_gov:
         terms -= {"gov", "govbr"}
     recognized = owners(t.host)
     if under(t.host, ("gov.br",)):
         # A local public agency can share the government's namespace.
         recognized.update(CONFIG["public_agencies"])
+    # A place name alone under a two-letter TLD can refer to a municipality.
+    # Never apply this to a tenant label, a lookalike or a lure.
+    root, _, tld = t.host.removeprefix("www.").partition(".")
+    place = (
+        root
+        if not suffix
+        and root in CONFIG["place_names"]
+        and re.fullmatch("[a-z]{2}", tld)
+        else None
+    )
     matches = []
     for word in sorted(candidates):
         shape = skeleton(word)
@@ -156,7 +166,12 @@ def brand_signal(t: Target, name: str) -> list[Finding]:
                 rank = 1
             else:
                 continue
+            # Generic retail terms are weak context for dictionary words.
+            if common:
+                context -= GENERIC_COMMERCE
             lure = min(context & LURES, default="")
+            if word == alias == place and not lure:
+                continue
             if common and not lure and not (masked and len(alias) >= 4):
                 continue
             matches.append((rank, key, lure))
