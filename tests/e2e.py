@@ -766,3 +766,49 @@ def test_offline_decisions_b(browser, static_site):
     page.reload()
     verify_regressions(page)
     page.close()
+
+
+def test_message_context_c(browser, static_site):
+    from pathlib import Path
+
+    cases = json.loads(Path("docs/avaliacao-121-c.json").read_text())["errors"]
+    assert len(cases) == 13
+    vectors = [
+        (raw, group == "positivas")
+        for group, _, raw, _ in cases
+        if group in ("positivas", "negativas")
+    ] + [
+        ("Já paguei a tarifa do pacote, está tudo certo.", False),
+        ("O pagamento da multa foi confirmado.", False),
+        ("Sua multa foi quitada via Pix.", False),
+        ("Consegui pagar a multa pelo celular.", False),
+        ("Paguei a multa. Acesse o link para pagar outra taxa.", True),
+        ("Vou compartilhar minha tela no curso.", False),
+        ("Tô compartilhando a tela na aula de hoje.", False),
+        ("Você pode compartilhar a tela com o suporte?", True),
+        ("Preciso da sua senha para atualizar o aplicativo.", True),
+        ("Preciso trocar minha senha no banco.", False),
+        ("Suporte, preciso da sua ajuda com o aplicativo.", False),
+        ("Preciso do seu código por SMS para recuperar a conta.", True),
+        ("Poderia compartilhar sua tela com nosso técnico?", True),
+        (
+            "A taxa foi paga. Para receber a encomenda, precisa pagar outra tarifa.",
+            True,
+        ),
+        ("O banco nunca pede seu token, mesmo que seu cartão seja clonado.", False),
+        ("Cartão clonado! Disque o número da nossa central.", True),
+        ("Meu cartão foi clonado no fim de semana.", False),
+        ("Não há rendimento garantido em aplicações de risco.", False),
+        ("Invista com rendimento garantido. Fale com nossa equipe.", True),
+        ("Prazo até 12h para pagar o imposto do pacote.", True),
+    ]
+    page = browser.new_page(service_workers="block")
+    page.goto(static_site)
+    page.evaluate("loadLexical()")
+    errors = [
+        raw
+        for raw, expected in vectors
+        if bool(page.evaluate("s=>message(s).score", raw)) != expected
+    ]
+    page.close()
+    assert not errors, errors
