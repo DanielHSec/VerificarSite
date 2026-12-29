@@ -74,7 +74,7 @@ function identity(name, owns, place) {
         opts.add(combo);
     }
   const terms = new Set([...opts].flatMap((w) => splitKnown(compact(w)) || []));
-  const gov = owns(["gov.br", "gov"]);
+  const gov = owns(catalog.governmentSuffixes);
   if (gov) {
     terms.delete("gov");
     terms.delete("govbr");
@@ -116,7 +116,10 @@ function identity(name, owns, place) {
         rank = 1;
       else continue;
       const lure =
-        context.filter((w) => catalog.lures.includes(w)).sort()[0] || "";
+        context
+          .filter((w) => catalog.lures.includes(w) &&
+            (!common || !catalog.genericCommerce.includes(w)))
+          .sort()[0] || "";
       if (word === alias && alias === place && !lure) continue;
       if (common && !lure && !(hidden && alias.length >= 4)) continue;
       if (

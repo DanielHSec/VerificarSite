@@ -46,7 +46,7 @@ def test_disjoint_frozen_sets():
     seen = set()
     hosts = set()
     texts = set()
-    for group in ["avaliacao", "avaliacao-b", "avaliacao-c"]:
+    for group in ["avaliacao", "avaliacao-b", "avaliacao-c", "avaliacao-d"]:
         folder = Path("tests/fixtures") / group
         paths = set()
         for line in folder.with_suffix(".sha256").read_text().splitlines():
@@ -62,7 +62,7 @@ def test_disjoint_frozen_sets():
         for rows in values:
             for raw in rows:
                 host = parse(raw).host.removeprefix("www.")
-                if group == "avaliacao-c":
+                if group in {"avaliacao-c", "avaliacao-d"}:
                     assert host not in hosts
                 hosts.add(host)
         for name in ["positivas.txt", "negativas.txt"]:
@@ -70,7 +70,7 @@ def test_disjoint_frozen_sets():
             assert len(messages) == 60
             for msg in messages:
                 text = re.sub(r"\W", "", unicodedata.normalize("NFKC", msg).casefold())
-                if group == "avaliacao-c":
+                if group in {"avaliacao-c", "avaliacao-d"}:
                     assert text and text not in texts
                 texts.add(text)
             values.append(messages)
@@ -110,3 +110,39 @@ def test_context_b(raw, verdict):
     # Only compare the lexical score. The browser stays neutral for zero points.
     assert result["official"] is None
     assert result["verdict"] == verdict
+
+
+@pytest.mark.parametrize(
+    "raw,alert",
+    [
+        ("itauparavoce.test", True),
+        ("ifoodvale.test", True),
+        ("recebacorreios.test", True),
+        ("xbox-gamepass.test", True),
+        ("resgate-de-valores.test", True),
+        ("loja-oi-bebe.test/cliente", False),
+        ("www.cityoflondon.gov.uk", False),
+        ("lojas-inter-moveis.test/pix", False),
+        ("shop-neon-design.test/cadastro", False),
+        ("oi-loja-pix.test", True),
+        ("portal.gov.uk.example.test", True),
+        ("nubank-token.gov.uk", True),
+        ("login.xbox.com.fora.test", True),
+        ("valeshopee.test", True),
+        ("bradescoparavoces.test", True),
+        ("resgatedevalores.test", True),
+        ("resgate-de-animais.test", False),
+        ("cartao-de-visita.test", False),
+    ],
+)
+def test_context_c(raw, alert):
+    t = parse(raw)
+    result = report(t, inspect(t), [])
+    assert (result["score"] > 0) is alert
+    assert result["official"] is None
+
+
+def test_game_service_does_not_endorse_user_content():
+    t = parse("www.xbox.com/pt-BR/xbox-game-pass")
+    assert report(t, inspect(t), [])["score"] == 0
+    assert not report(t, inspect(t), [])["official"]

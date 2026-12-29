@@ -1,5 +1,22 @@
 {
-  "version": 6,
+  "version": 7,
+  "government_suffixes": ["gov.br", "gov", "gov.uk"],
+  "generic_commerce": [
+    "loja",
+    "lojas",
+    "shop",
+    "service",
+    "services",
+    "servico",
+    "servicos",
+    "cliente",
+    "clientes",
+    "brasil",
+    "online",
+    "site",
+    "digital",
+    "sign"
+  ],
   "place_names": ["santander"],
   "sources": {
     "nubank": [
@@ -288,7 +305,8 @@
       "https://microsoft365.com/",
       "https://cloud.microsoft/",
       "https://outlook.office.com/",
-      "https://hotmail.com/"
+      "https://hotmail.com/",
+      "https://xbox.com/"
     ],
     "picpay": [
       "https://picpay.com/"
@@ -572,6 +590,7 @@
     ]
   },
   "references": {
+    "xbox.com": "https://www.xbox.com/pt-BR/xbox-game-pass",
     "paypal.me": "https://www.paypal.com/paypalme",
     "bancosantander.es": "https://www.bancosantander.es/aviso-legal",
     "mercadopago.com": "https://www.mercadopago.com/index.html",
@@ -801,7 +820,8 @@
     ],
     "microsoft": [
       "outlook",
-      "hotmail"
+      "hotmail",
+      "xbox"
     ],
     "google": [
       "gmail"
@@ -1101,6 +1121,8 @@
     "recadastrar",
     "recadastro",
     "recarga",
+    "receba",
+    "recebam",
     "receber",
     "receberagora",
     "recovery",
@@ -1203,8 +1225,10 @@
     "wallet",
     "web"
   ],
+  "review_dates": {"xbox.com": "2026-12-29"},
   "catalog_review": "2026-12-27",
   "shared": [
+    "xbox.com",
     "sites.google.com",
     "docs.google.com",
     "forms.google.com",
@@ -1277,7 +1301,11 @@
     "gov",
     "govbr",
     "valoresquecido",
-    "valoresesquecidos"
+    "valoresesquecidos",
+    "resgatedevalores",
+    "resgateseusvalores",
+    "resgatarvalores",
+    "valoresdisponiveis"
   ],
   "connectors": [
     "meu",
@@ -1367,7 +1395,13 @@
     "recursos",
     "recorrer",
     "contestacao",
-    "contestar"
+    "contestar",
+    "voce",
+    "voces",
+    "vale",
+    "vales",
+    "valecompra",
+    "valecompras"
   ],
   "public_agencies": [
     "govbr",

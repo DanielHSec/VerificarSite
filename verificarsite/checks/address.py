@@ -7,8 +7,8 @@ from ..catalog import ALIASES as ALIASES
 from ..catalog import BRANDS as BRANDS
 from ..catalog import COMMON as COMMON
 from ..catalog import CONFIG as CONFIG
+from ..catalog import GENERIC_COMMERCE, GOVERNMENT_SUFFIXES, infrastructure_suffix
 from ..catalog import LURES as LURES
-from ..catalog import infrastructure_suffix
 from ..catalog import owners as owners
 from ..rules import Finding, bi, finding
 from ..validation import Target, under
@@ -109,7 +109,7 @@ def brand_signal(t: Target, name: str) -> list[Finding]:
     terms: set[str] = set()
     for word in candidates:
         terms.update(split_known(compact(word)) or [])
-    official_gov = under(t.host, ("gov.br", "gov"))
+    official_gov = under(t.host, GOVERNMENT_SUFFIXES)
     if official_gov:
         terms -= {"gov", "govbr"}
     recognized = owners(t.host)
@@ -166,6 +166,9 @@ def brand_signal(t: Target, name: str) -> list[Finding]:
                 rank = 1
             else:
                 continue
+            # Generic retail terms are weak context for dictionary words.
+            if common:
+                context -= GENERIC_COMMERCE
             lure = min(context & LURES, default="")
             if word == alias == place and not lure:
                 continue
