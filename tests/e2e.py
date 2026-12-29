@@ -702,3 +702,50 @@ def test_language_name_matches_visible_label(browser, static_site):
         expect(button).to_have_text(code)
         assert button.get_attribute("aria-label").startswith(code + " ")
     page.close()
+
+
+def test_regression_b(browser, static_site):
+    from pathlib import Path
+
+    cases = json.loads(Path("docs/avaliacao-120-b.json").read_text())["errors"]
+    assert len(cases) == 7
+    page = browser.new_page(service_workers="block")
+    page.goto(static_site)
+    page.evaluate("loadLexical()")
+    vectors = [
+        (
+            "message" if group in {"positivas", "negativas"} else "url",
+            raw,
+            {"inicio": "brand", "positivas": "center"}.get(group),
+        )
+        for group, _, raw, _ in cases
+    ] + [
+        ("url", "santander.xx", None),
+        ("url", "pix.santander.es", "brand"),
+        ("url", "santanderr.es", "typo"),
+        ("url", "santander.es.outro.test", "brand"),
+        ("url", "santander.github.io", "brand"),
+        ("url", "atendeserasa.test", "brand"),
+        ("url", "claro-empresas.test", None),
+        ("message", "Notamos uma movimentação atípica. Ligue agora.", "center"),
+        ("message", "Operação incomum no seu cartão, disque 0800.", "center"),
+        ("message", "Vi uma compra estranha ontem.", None),
+        ("message", "A ligação estava estranha. Fiz uma compra na feira.", None),
+        ("message", "O valor do cartão está no extrato. Ligue amanhã.", None),
+        ("message", "Ganhei uma medalha avaliando redações.", None),
+        ("message", "Ganhei um livro! Ganhe R$ 300 por dia curtindo fotos.", "jobs"),
+        ("message", "Ganhe dinheiro fazendo avaliações online.", "jobs"),
+        ("message", "Ganhei dinheiro avaliando produtos. Chame no Telegram.", "jobs"),
+    ]
+    errors = []
+    for kind, raw, expected in vectors:
+        result = page.evaluate("([kind,s])=>readers.get(kind)(s)", [kind, raw])
+        signals = {f["id"] for f in result["findings"] if f["weight"]}
+        if expected:
+            ok = expected in signals and result["verdict"] in {"attention", "high"}
+        else:
+            ok = not signals and result["verdict"] == "unknown"
+        if not ok or result["official"]:
+            errors.append((raw, expected, signals))
+    page.close()
+    assert not errors, errors

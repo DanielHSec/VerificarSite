@@ -112,6 +112,10 @@ function situations(raw, hasLink, hasPhone) {
   const denial = has(
     /\b(nao (?:foi|reconhe|autoriz|realiz|fez|efetu|confirma|e voce|e vc)|desconhec|indevid|contest|suspeit|fraude|invasao|invadid|cancel|estorn|bloquei|negue|not you|didn.t)/,
   );
+  // Attach the adjective to the transaction, not to an unrelated sentence.
+  const unusual = has(
+    /\b(?:(?:transac(?:ao|oes)|movimentac(?:ao|oes)|operac(?:ao|oes)|compras?|debitos?|saques?|pagamentos?|transferencias?|pix) (?:estranh[ao]s?|atipic[ao]s?|incomu(?:m|ns)|inusitad[ao]s?)|unusual (?:activity|transactions?|payments?|charges?))\b/,
+  );
   const delivery = has(
     /\b(correio|encom|entreg|pacot|objet|rastrei|remessa|mercadoria|alfandeg|postal|pedido|transportadora|shipping|delivery|parcel|package)/,
   );
@@ -124,8 +128,9 @@ function situations(raw, hasLink, hasPhone) {
   const task = has(
     /\b(curt|lik[e]|avali|video|coment|seguind|inscrev|tarefa|cliques|postagens|pesquisas|compartilhando|testar produto|assistindo|reviews?)/,
   );
+  // A first-person past tense alone does not promise a payout.
   const easy = has(
-    /\b(ganh|gan[ea]|receba|dinheiro facil|comissa|renda|por dia|ao dia|diari|por hora|reais|remuner|pagamos|pagamento|salario|deposit|taxa|antecipad|sem experiencia|whats|telegram|earn|daily|paid)|r\s*\$/,
+    /\b(ganh(?:e|a|o|os|ar|ando|ara|ariam|aria)\b|gan[ea]\b|receba|dinheiro facil|comissa|renda|por dia|ao dia|diari|por hora|reais|remuner|pagamos|pagamento|salario|deposit|taxa|antecipad|sem experiencia|whats|telegram|earn|daily|paid)|r\s*\$/,
   );
   const prize = has(
     /\b(ganhou|ganhaste|venceu|vencedor|sortead|premiad|contemplad|premi[oa]|brinde|sorteio|vale.?compr|cupom|presente|parabens|cashback|winner|prize|won a)/,
@@ -203,7 +208,7 @@ function situations(raw, hasLink, hasPhone) {
       65,
     );
     add(
-      event && denial && call,
+      ((event && denial) || unusual) && call,
       "center",
       "Possível falsa central",
       "Possible fake call center",
