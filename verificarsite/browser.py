@@ -40,6 +40,7 @@ def catalog_js() -> str:
         agencies=address.CONFIG["public_agencies"],
         aliases=address.ALIASES,
         common=sorted(address.COMMON),
+        placeNames=address.CONFIG["place_names"],
         lures=sorted(address.LURES),
         themes=address.CONFIG["themes"],
         connectors=address.CONFIG["connectors"],

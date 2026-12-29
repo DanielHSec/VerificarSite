@@ -64,3 +64,34 @@ def test_disjoint_frozen_sets():
                 key = " ".join(row.casefold().split())
                 assert key and key not in seen
                 seen.add(key)
+
+
+@pytest.mark.parametrize(
+    "raw, verdict",
+    [
+        ("bradescoatende.test", "attention"),
+        ("serasalimpar.test", "attention"),
+        ("sicoobempresas.test", "attention"),
+        ("instagramrecurso.test", "attention"),
+        ("www.santander.es", "clear"),
+        ("santander.es", "clear"),
+        ("www.santander.xx", "clear"),
+        ("santander.es.fora.test", "attention"),
+        ("santander.vercel.app", "attention"),
+        ("santanderr.es", "attention"),
+        ("login.santander.es", "high"),
+        ("santanderpix.es", "high"),
+        ("serasarecursos.test", "attention"),
+        ("empresasbradesco.test", "attention"),
+        ("atendeinstagramseguro.test", "high"),
+        ("recurso-caixa.test/pagamento", "clear"),
+        ("claro-empresas.test", "clear"),
+        ("arquivoempresasteste.test", "clear"),
+    ],
+)
+def test_context_b(raw, verdict):
+    t = parse(raw)
+    result = report(t, inspect(t), [])
+    # Only compare the lexical score. The browser stays neutral for zero points.
+    assert result["official"] is None
+    assert result["verdict"] == verdict

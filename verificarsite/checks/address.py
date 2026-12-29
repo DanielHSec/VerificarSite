@@ -116,6 +116,16 @@ def brand_signal(t: Target, name: str) -> list[Finding]:
     if under(t.host, ("gov.br",)):
         # A local public agency can share the government's namespace.
         recognized.update(CONFIG["public_agencies"])
+    # A place name alone under a two-letter TLD can refer to a municipality.
+    # Never apply this to a tenant label, a lookalike or a lure.
+    root, _, tld = t.host.removeprefix("www.").partition(".")
+    place = (
+        root
+        if not suffix
+        and root in CONFIG["place_names"]
+        and re.fullmatch("[a-z]{2}", tld)
+        else None
+    )
     matches = []
     for word in sorted(candidates):
         shape = skeleton(word)
@@ -157,6 +167,8 @@ def brand_signal(t: Target, name: str) -> list[Finding]:
             else:
                 continue
             lure = min(context & LURES, default="")
+            if word == alias == place and not lure:
+                continue
             if common and not lure and not (masked and len(alias) >= 4):
                 continue
             matches.append((rank, key, lure))

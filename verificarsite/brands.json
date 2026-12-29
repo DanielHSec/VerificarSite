@@ -1,5 +1,6 @@
 {
-  "version": 5,
+  "version": 6,
+  "place_names": ["santander"],
   "sources": {
     "nubank": [
       "https://nubank.com.br/",
@@ -1353,7 +1354,20 @@
     "clubes",
     "associado",
     "associados",
-    "membership"
+    "membership",
+    "atende",
+    "atender",
+    "atenda",
+    "empresa",
+    "empresas",
+    "empresarial",
+    "limpar",
+    "limpeza",
+    "recurso",
+    "recursos",
+    "recorrer",
+    "contestacao",
+    "contestar"
   ],
   "public_agencies": [
     "govbr",

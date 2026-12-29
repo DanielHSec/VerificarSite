@@ -61,7 +61,7 @@ function splitKnown(word) {
   }
   return parts.get(0);
 }
-function identity(name, owns) {
+function identity(name, owns, place) {
   const tokens = words(name),
     opts = new Set(tokens);
   for (let i = 0; i < tokens.length; i++)
@@ -117,6 +117,7 @@ function identity(name, owns) {
       else continue;
       const lure =
         context.filter((w) => catalog.lures.includes(w)).sort()[0] || "";
+      if (word === alias && alias === place && !lure) continue;
       if (common && !lure && !(hidden && alias.length >= 4)) continue;
       if (
         !best ||
@@ -231,7 +232,10 @@ function lexical(raw) {
   const candidate = boundary
     ? name.split(".").slice(0, -boundary.split(".").length).join(".")
     : name;
-  const match = !ip && identity(candidate, owns);
+  // Match only an unmodified geographic name at the root, never a tenant.
+  const root = host.replace(/^www\./, "").match(/^([a-z]+)\.[a-z]{2}$/)?.[1];
+  const place = !boundary && catalog.placeNames.includes(root) ? root : null;
+  const match = !ip && identity(candidate, owns, place);
   if (mixed)
     add("mixed", host, match && !match.theme ? "informativo" : "sinal");
   if (match?.theme) add("theme", host);
